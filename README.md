@@ -18,12 +18,12 @@ An accessibility-focused Android project intended to help blind and low-vision u
 This is an active engineering foundation, not a finished end-user application.
 
 ### Android
-- Accessible launch screen, video document picker, and video share-intent entry points.
+- Accessible launch screen, Khmer/English UI resources with system-Khmer default and persistent manual language switch, video document picker, and video share-intent entry points.
 - Persistent user toggle for adult-scene descriptions; safety restrictions remain non-disableable.
 - Bounded first-audio-track extraction, PCM decoding/normalization, timestamped audio-window assembly, and heuristic energy-based voice activity detection.
 - Extensive validated data models for video evidence, event timelines, human cues, speaker continuity, and expressive voice planning.
 - Unit tests for the audio pipeline and data models.
-- The Android app is **not yet connected** to the backend; selected videos are not yet processed end-to-end. Physical-device and TalkBack validation remain outstanding.
+- The Android app is connected to the authenticated backend speech endpoint for a bounded first-60-second audio transcription request. Each request requires both the cloud preference and a fresh explicit consent checkbox. This is only a speech-transcription path, not full video understanding or end-to-end dubbing. Physical-device and TalkBack validation remain outstanding.
 
 ### Backend
 - FastAPI foundation with Bearer-token authentication, request-size limits, capability reporting, and provider routing preview.
@@ -34,7 +34,7 @@ This is an active engineering foundation, not a finished end-user application.
 - Gemini, Claude, and offline provider adapters remain placeholders until their processing implementations are added and validated.
 
 ### Build verification
-GitHub Actions Android unit tests/debug APK build and backend tests have passed on the latest recorded CI runs. A successful CI build does not establish physical-device compatibility or end-to-end feature readiness. The debug APK is available from the latest successful Android CI run's artifact.
+GitHub Actions Android unit tests and debug APK build/upload passed for commit `b54e7a367d31e09ece6d780ba5a3c36a0c990df9` on 2026-12-24. The uploaded debug APK was retrieved and verified as an Android package (1,002,010 bytes). A successful CI build does not establish physical-device compatibility or end-to-end feature readiness. Backend CI has not yet been verified for this commit.
 
 ## Project documentation
 - [Product requirements](docs/PRODUCT_REQUIREMENTS.md)
