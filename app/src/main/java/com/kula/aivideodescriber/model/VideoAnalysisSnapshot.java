@@ -17,7 +17,7 @@ public final class VideoAnalysisSnapshot {
     private final VideoStoryContext storyContext;
     private final VideoEvidenceReview evidenceReview;
     private final VideoNarrativeContext narrativeContext;
-    private final VideoTerminologyGlossary terminologyGlossary;
+    private final VideoTerminologyGlossary terminologyGlossary;\n    private final VideoContinuityMemory continuityMemory;
     private final List<String> eventIds;
 
     private VideoAnalysisSnapshot(VideoTimeline timeline,
@@ -31,7 +31,7 @@ public final class VideoAnalysisSnapshot {
         this.storyContext = storyContext;
         this.evidenceReview = evidenceReview;
         this.narrativeContext = narrativeContext;
-        this.terminologyGlossary = terminologyGlossary;
+        this.terminologyGlossary = terminologyGlossary;\n        this.continuityMemory = VideoContinuityMemory.from(storyContext);
         List<String> ids = new ArrayList<>();
         for (VideoEvent event : timeline.getEvents()) {
             ids.add(event.getId());
@@ -89,7 +89,7 @@ public final class VideoAnalysisSnapshot {
     public VideoStoryContext getStoryContext() { return storyContext; }
     public VideoEvidenceReview getEvidenceReview() { return evidenceReview; }
     public VideoNarrativeContext getNarrativeContext() { return narrativeContext; }
-    public VideoTerminologyGlossary getTerminologyGlossary() { return terminologyGlossary; }
+    public VideoTerminologyGlossary getTerminologyGlossary() { return terminologyGlossary; }\n    public VideoContinuityMemory getContinuityMemory() { return continuityMemory; }
     public List<String> getEventIds() { return eventIds; }
     public long getDurationMs() { return timeline.getDurationMs(); }
 }
