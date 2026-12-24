@@ -46,15 +46,16 @@ class OfflineKhmerOcrEngine(context: Context) : AutoCloseable {
     }
 
     /** Recognise text regions in a bitmap. Run on a worker thread. */
-    fun recognize(bitmap: Bitmap, maxLines: Int = 80): List<LineResult> {
+    fun recognize(bitmap: Bitmap, maxLines: Int = 80, minRecognitionConfidence: Float = 0.65f): List<LineResult> {
         require(bitmap.width > 0 && bitmap.height > 0)
         require(maxLines in 1..300)
+        require(minRecognitionConfidence in 0f..1f)
         val boxes = detectBoxes(bitmap).take(maxLines)
         return boxes.mapNotNull { box ->
             val crop = Bitmap.createBitmap(bitmap, box.left, box.top, box.width(), box.height())
             try {
                 val result = recognizer.recognizeLine(crop)
-                if (result.text.isBlank()) null
+                if (result.text.isBlank() || result.confidence < minRecognitionConfidence) null
                 else LineResult(result.text, result.confidence, android.graphics.Rect(box))
             } finally {
                 if (crop !== bitmap) crop.recycle()
