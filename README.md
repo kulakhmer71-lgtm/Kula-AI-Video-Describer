@@ -10,13 +10,15 @@ An accessible Android application designed to help blind and low-vision users un
 - Mix Khmer speech with original video audio using independent volume controls.
 - Provide cloud-assisted and on-device modes, clearly communicating capability differences.
 - Make every screen and control usable with TalkBack.
+- Require explicit consent before cloud media processing; Offline mode must keep media on-device.
 
 ## Current status
-This repository is in the foundation phase. Product requirements and architecture are being documented before service/API integration. No AI provider, model, or offline capability is considered integrated until implemented and tested.
+This repository is in the foundation phase. The Android app currently provides a basic accessible launch screen and video selection/share entry points. AI processing, backend services, cloud consent, deletion controls, and offline models are not yet integrated. No AI provider, model, or offline capability is considered integrated until implemented and tested.
 
 ## Project documentation
 - [Product requirements](docs/PRODUCT_REQUIREMENTS.md)
 - [Architecture and privacy](docs/ARCHITECTURE.md)
+- [Privacy policy and data protection](docs/PRIVACY_POLICY.md)
 - [Development roadmap](docs/ROADMAP.md)
 
 ## Important limitations
