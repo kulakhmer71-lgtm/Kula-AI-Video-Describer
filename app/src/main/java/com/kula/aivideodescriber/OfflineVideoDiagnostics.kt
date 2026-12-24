@@ -77,6 +77,7 @@ object OfflineVideoDiagnostics {
         }
 
         var audioMime: String? = null
+        var videoMime: String? = null
         val extractor = MediaExtractor()
         try {
             when (uri.scheme?.lowercase(Locale.ROOT)) {
@@ -87,10 +88,8 @@ object OfflineVideoDiagnostics {
             for (index in 0 until extractor.trackCount) {
                 val format = extractor.getTrackFormat(index)
                 val mime = format.getString(MediaFormat.KEY_MIME) ?: continue
-                if (mime.startsWith("audio/")) {
-                    audioMime = mime
-                    break
-                }
+                if (mime.startsWith("audio/") && audioMime == null) audioMime = mime
+                if (mime.startsWith("video/") && videoMime == null) videoMime = mime
             }
         } finally {
             extractor.release()
@@ -121,7 +120,7 @@ object OfflineVideoDiagnostics {
             durationMs = duration,
             width = width,
             height = height,
-            videoMime = "video track checked by Android decoder",
+            videoMime = videoMime,
             audioMime = audioMime,
             decodedFrameCount = frames,
             decodedAudioBytes = audioBytes,
