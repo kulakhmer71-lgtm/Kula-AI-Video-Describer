@@ -1,4 +1,4 @@
-"""Provider-neutral API foundation. No AI provider is called from this service yet."""
+"""Secure API foundation with an optional backend-only OpenAI transcription adapter."""
 from __future__ import annotations
 
 import hmac
@@ -14,8 +14,8 @@ from app.openai_speech import MAX_AUDIO_BYTES, OpenAISpeechAdapter, SpeechProvid
 
 app = FastAPI(
     title="Kula AI Video Describer Backend",
-    version="0.2.0",
-    description="Secure API and provider-routing foundation; AI processing is not configured yet.",
+    version="0.3.0",
+    description="Secure API foundation with optional OpenAI speech transcription; other AI tasks remain unconfigured.",
 )
 
 MAX_REQUEST_BYTES = int(os.getenv("BACKEND_MAX_REQUEST_BYTES", "16384"))
@@ -65,6 +65,9 @@ def require_api_token(
 async def enforce_request_size(request: Request, call_next):
     content_length = request.headers.get("content-length")
     request_limit = MAX_AUDIO_REQUEST_BYTES if request.url.path == "/v1/speech/transcribe" else MAX_REQUEST_BYTES
+    if request.url.path == "/v1/speech/transcribe" and not content_length:
+        from fastapi.responses import JSONResponse
+        return JSONResponse(status_code=411, content={"detail": {"code": "content_length_required"}})
     if content_length:
         try:
             if int(content_length) > request_limit:
@@ -106,13 +109,21 @@ async def capabilities():
         }
         for item in provider_router.statuses()
     }
+    openai_speech_ready = OpenAISpeechAdapter().is_configured
+    provider_status["openai"] = {
+        "adapter_implemented": openai_speech_ready,
+        "supported_tasks": ["speech_transcription"] if openai_speech_ready else [],
+        "model": "gpt-transcribe" if openai_speech_ready else None,
+        "word_timestamps": False,
+        "speaker_diarization": False,
+    }
     return {
         "backend_api": True,
-        "provider_processing": False,
+        "provider_processing": openai_speech_ready,
         "providers": provider_status,
         "tasks": {
             "video_analysis": False,
-            "speech_transcription": False,
+            "speech_transcription": openai_speech_ready,
             "khmer_translation": False,
             "ocr": False,
             "khmer_dubbing": False,
@@ -137,7 +148,7 @@ async def routing_preview(payload: RoutingPreviewRequest):
 @app.post("/v1/speech/transcribe", dependencies=[Depends(require_api_token)])
 async def transcribe_speech(
     file: UploadFile = File(...),
-    languages: list[str] = Form(default=[]),
+    languages: list[str] = Form(default=[], alias="languages[]"),
     chunk_start_ms: int = Form(default=0, ge=0),
     full_audio_duration_ms: int | None = Form(default=None, gt=0),
 ):
