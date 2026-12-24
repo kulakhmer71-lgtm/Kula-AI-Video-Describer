@@ -1,8 +1,8 @@
 package com.kula.aivideodescriber.video
 
 import android.content.Context
+import android.os.Build
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import com.kula.aivideodescriber.model.VideoFrameSamplingPlan
@@ -84,10 +84,31 @@ class AndroidVideoFrameExtractor(
                     } else {
                         request.timestampMs * 1_000L
                     }
-                    retriever.getFrameAtTime(
-                        timestampUs,
-                        MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
-                    )
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                        val sourceWidth = retriever.extractMetadata(
+                            MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH
+                        )?.toIntOrNull()?.coerceAtLeast(1) ?: maxEdgePixels
+                        val sourceHeight = retriever.extractMetadata(
+                            MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT
+                        )?.toIntOrNull()?.coerceAtLeast(1) ?: maxEdgePixels
+                        val scale = minOf(
+                            1f,
+                            maxEdgePixels.toFloat() / maxOf(sourceWidth, sourceHeight).toFloat(),
+                        )
+                        val targetWidth = (sourceWidth * scale).toInt().coerceAtLeast(1)
+                        val targetHeight = (sourceHeight * scale).toInt().coerceAtLeast(1)
+                        retriever.getScaledFrameAtTime(
+                            timestampUs,
+                            MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
+                            targetWidth,
+                            targetHeight,
+                        )
+                    } else {
+                        retriever.getFrameAtTime(
+                            timestampUs,
+                            MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
+                        )
+                    }
                 } catch (_: RuntimeException) {
                     null
                 }
