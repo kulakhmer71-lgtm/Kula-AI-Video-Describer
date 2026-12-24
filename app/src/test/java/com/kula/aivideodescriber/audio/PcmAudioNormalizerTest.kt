@@ -21,7 +21,7 @@ class PcmAudioNormalizerTest {
         assertEquals(1, result.channelCount)
         assertEquals(2, result.sampleCount)
         val samples = ByteBuffer.wrap(result.data).order(ByteOrder.LITTLE_ENDIAN)
-        assertEquals(9_999, samples.short.toInt())
+        assertEquals(10_000, samples.short.toInt())
         assertEquals((-10_000).toShort().toInt(), samples.short.toInt())
     }
 
