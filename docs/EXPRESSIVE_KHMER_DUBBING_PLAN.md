@@ -13,7 +13,12 @@ This document defines an implementation plan. The current Android repository con
 - Preserve overlapping speech as overlapping turns; do not force two simultaneous speakers into one sequence.
 - Store the evidence segment, model/version, confidence, and uncertainty for each output.
 
-## 1A. Timestamped speech-turn representation
+## 1A. Bounded audio segmentation
+- Split the source audio timeline into bounded windows with configurable overlap so speech at a segment boundary is less likely to be cut off.
+- Retain exact source timestamps and stable segment indices; cap the number of windows and explicitly report when the budget leaves part of the media unprocessed.
+- The Android-side `AudioSegmentationPlan` currently creates deterministic timestamp windows only. It does not decode, resample, or extract audio samples.
+
+## 1B. Timestamped speech-turn representation
 - Represent each detected speech turn or non-speech vocal event with start/end timestamps, audio evidence reference, transcript/language when applicable, confidence, and optional job-local speaker reference.
 - Keep turns with unknown speaker assignment explicitly unassigned until evidence is sufficient; do not guess a speaker.
 - Preserve overlapping turns from different speakers. Do not serialize simultaneous dialogue into a false non-overlapping sequence.
@@ -93,5 +98,6 @@ Have Khmer speakers and blind/low-vision users evaluate outputs. Keep a neutral 
 - Data model for stable per-speaker synthetic voice assignment and user override source: added.
 - Capability-aware mapping from source delivery profiles to bounded synthesis controls, including neutral fallback when the selected engine lacks a feature: added (planning model only).
 - Product requirements and roadmap: updated.
+- Bounded, overlapping audio-window planning with explicit sample-budget completeness: added (timestamp planning only).
 - Timestamped speech/non-speech turn data model and overlap-preserving chronological timeline: added (data foundation only).
 - Actual audio decoding, voice activity detection, ASR, diarization, delivery classification, translation, expressive TTS integration, and listening evaluation: not implemented yet.
