@@ -53,7 +53,12 @@ See [EXPRESSIVE_KHMER_DUBBING_PLAN.md](EXPRESSIVE_KHMER_DUBBING_PLAN.md) for spe
 - [ ] Evaluate speaker consistency and expressive voice options.
 
 ## Phase 4 – Offline processing
-- [ ] Benchmark candidate on-device models.
+- [x] Select Karna-base for Khmer/English offline ASR and Anaksor OCR for Khmer/English text detection and recognition; verify model formats, licensing, and model split requirements.
+- [x] Add Microsoft ONNX Runtime Android dependency (1.32.0) and restrict packaged native ABIs to ARM32/ARM64 for the intended Android device range.
+- [ ] Implement verified, resumable model downloads with pinned revisions and SHA-256 checks (Karna model/vocabulary/config; Anaksor detector/recognizer/dictionary).
+- [ ] Implement Karna audio preprocessing, ONNX inference, CTC decoding, and Khmer transcript output on-device.
+- [ ] Implement Anaksor image preprocessing, DBNet++ text detection, SVTRv2 recognition, Khmer CTC decoding, and OCR output on-device.
+- [ ] Benchmark candidate on-device models for memory, speed, thermal load, and accuracy on target Android devices.
 - [ ] Add local OCR, speech recognition, and TTS where supported.
 - [ ] Add explicit capability indicators and network fallback.
 
