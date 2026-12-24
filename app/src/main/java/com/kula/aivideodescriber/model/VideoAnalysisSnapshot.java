@@ -24,6 +24,7 @@ public final class VideoAnalysisSnapshot {
     private final List<VideoHumanMotion> humanMotions;
     private final List<VideoHumanAffect> humanAffects;
     private final List<VideoApparentAge> apparentAges;
+    private final List<VideoHumanInteraction> humanInteractions;
     private final List<String> eventIds;
 
     private VideoAnalysisSnapshot(VideoTimeline timeline,
@@ -36,7 +37,8 @@ public final class VideoAnalysisSnapshot {
                                   List<VideoPersonAppearance> personAppearances,
                                   List<VideoHumanMotion> humanMotions,
                                   List<VideoHumanAffect> humanAffects,
-                                  List<VideoApparentAge> apparentAges) {
+                                  List<VideoApparentAge> apparentAges,
+                                  List<VideoHumanInteraction> humanInteractions) {
         this.timeline = timeline;
         this.evidenceIndex = evidenceIndex;
         this.storyContext = storyContext;
@@ -50,6 +52,7 @@ public final class VideoAnalysisSnapshot {
         this.humanMotions = Collections.unmodifiableList(new ArrayList<>(humanMotions));
         this.humanAffects = Collections.unmodifiableList(new ArrayList<>(humanAffects));
         this.apparentAges = Collections.unmodifiableList(new ArrayList<>(apparentAges));
+        this.humanInteractions = Collections.unmodifiableList(new ArrayList<>(humanInteractions));
         List<String> ids = new ArrayList<>();
         for (VideoEvent event : timeline.getEvents()) {
             ids.add(event.getId());
@@ -162,6 +165,25 @@ public final class VideoAnalysisSnapshot {
             List<VideoHumanMotion> humanMotions,
             List<VideoHumanAffect> humanAffects,
             List<VideoApparentAge> apparentAges) {
+        return create(durationMs, events, evidence, findings, claims, glossaryEntries,
+                relations, personAppearances, humanMotions, humanAffects, apparentAges,
+                Collections.<VideoHumanInteraction>emptyList());
+    }
+
+    /** Creates a snapshot including evidence-grounded interactions between tracked people. */
+    public static VideoAnalysisSnapshot create(
+            long durationMs,
+            List<VideoEvent> events,
+            List<EvidenceReference> evidence,
+            List<VideoEvidenceReview.Finding> findings,
+            List<VideoNarrativeContext.Claim> claims,
+            List<VideoTerminologyGlossary.Entry> glossaryEntries,
+            List<VideoEventRelationGraph.Relation> relations,
+            List<VideoPersonAppearance> personAppearances,
+            List<VideoHumanMotion> humanMotions,
+            List<VideoHumanAffect> humanAffects,
+            List<VideoApparentAge> apparentAges,
+            List<VideoHumanInteraction> humanInteractions) {
         VideoTimeline timeline = VideoTimeline.create(durationMs, events);
         VideoEvidenceIndex evidenceIndex = VideoEvidenceIndex.create(timeline, evidence);
         VideoStoryContext storyContext = VideoStoryContext.from(timeline);
@@ -241,9 +263,27 @@ public final class VideoAnalysisSnapshot {
                 }
             }
         }
+        if (humanInteractions == null) {
+            throw new IllegalArgumentException("humanInteractions must not be null.");
+        }
+        for (VideoHumanInteraction interaction : humanInteractions) {
+            if (interaction == null || interaction.getEndMs() > durationMs) {
+                throw new IllegalArgumentException("Human interaction must be non-null and within video duration.");
+            }
+            for (String evidenceId : interaction.getEvidenceIds()) {
+                EvidenceReference reference = evidenceIndex.getEvidence(evidenceId);
+                if (reference == null || reference.getModality() != EvidenceReference.Modality.VISUAL_FRAME) {
+                    throw new IllegalArgumentException("Human interaction must reference visual-frame evidence: " + evidenceId);
+                }
+                if (interaction.getStartMs() > reference.getEndMs()
+                        || reference.getStartMs() > interaction.getEndMs()) {
+                    throw new IllegalArgumentException("Human interaction evidence must overlap its time range: " + evidenceId);
+                }
+            }
+        }
         return new VideoAnalysisSnapshot(timeline, evidenceIndex, storyContext,
                 evidenceReview, narrativeContext, terminologyGlossary, relationGraph,
-                personAppearances, humanMotions, humanAffects, apparentAges);
+                personAppearances, humanMotions, humanAffects, apparentAges, humanInteractions);
     }
 
     public VideoTimeline getTimeline() { return timeline; }
@@ -258,6 +298,7 @@ public final class VideoAnalysisSnapshot {
     public List<VideoHumanMotion> getHumanMotions() { return humanMotions; }
     public List<VideoHumanAffect> getHumanAffects() { return humanAffects; }
     public List<VideoApparentAge> getApparentAges() { return apparentAges; }
+    public List<VideoHumanInteraction> getHumanInteractions() { return humanInteractions; }
     public List<String> getEventIds() { return eventIds; }
     public long getDurationMs() { return timeline.getDurationMs(); }
 
