@@ -50,4 +50,21 @@
     <string name="backend_partial_audio">បានបញ្ចប់ការបម្លែងសំឡេងដែលអាចរកបាន។ ការស្រង់សំឡេងបានឈប់ដោយសារ៖ %1$s។</string>
     <string name="backend_failed">ការបម្លែងសំឡេងនៅ Backend បរាជ័យ។ មិនទទួលបានលទ្ធផលទេ។</string>
     <string name="backend_failed_detail">កំហុស៖ %1$s</string>
+    <string name="offline_scan_button">សាកល្បងពិនិត្យវីដេអូ Offline</string>
+    <string name="offline_scan_accessibility">ពិនិត្យវីដេអូដែលបានជ្រើសរើសនៅលើទូរស័ព្ទ ដោយមិនប្រើអ៊ីនធឺណិត។ វាសាកល្បងតែព័ត៌មានវីដេអូ ការអានរូបភាពតាមស៊ុម និងការបំប្លែងសំឡេងប៉ុណ្ណោះ មិនទាន់បង្កើតការពិពណ៌នាឈុតឆាក ឬអត្ថបទសន្ទនាដោយ AI ទេ។</string>
+    <string name="offline_scan_running">កំពុងសាកល្បងពិនិត្យវីដេអូនៅលើទូរស័ព្ទ។ មិនមានឯកសារត្រូវបានផ្ញើចេញទេ។</string>
+    <string name="offline_scan_complete">ការសាកល្បងវីដេអូ Offline បានបញ្ចប់។</string>
+    <string name="offline_scan_failed">ការសាកល្បងវីដេអូ Offline បរាជ័យ។</string>
+    <string name="offline_scan_failed_detail">កំហុសពេលសាកល្បង Offline៖ %1$s</string>
+    <string name="offline_report_title">របាយការណ៍ពិនិត្យមេឌៀក្នុងទូរស័ព្ទ (មិនមែនការវិភាគ AI)</string>
+    <string name="offline_report_duration">រយៈពេលវីដេអូ៖ %1$s វិនាទី</string>
+    <string name="offline_report_resolution">ទំហំវីដេអូ៖ %1$s × %2$s</string>
+    <string name="offline_report_video_codec">ផ្លូវវីដេអូ៖ %1$s</string>
+    <string name="offline_report_audio_codec">ផ្លូវសំឡេង៖ %1$s</string>
+    <string name="offline_report_no_audio">រកមិនឃើញផ្លូវសំឡេងទេ</string>
+    <string name="offline_report_frames">ចំនួនស៊ុមវីដេអូដែលបានអានក្នុងទូរស័ព្ទ៖ %1$d</string>
+    <string name="offline_report_audio_bytes">ទំហំសំឡេងដែលបានបំប្លែង (អតិបរមា ៦០ វិនាទី)៖ %1$d bytes</string>
+    <string name="offline_report_audio_format">ទម្រង់សំឡេង៖ %1$d Hz, %2$d channels</string>
+    <string name="offline_report_stop_reason">លទ្ធផលម៉ាស៊ីនបំប្លែងសំឡេង៖ %1$s</string>
+    <string name="offline_report_limitations">ការសាកល្បង Offline នេះមិនទាន់ស្គាល់សំឡេងនិយាយ បកប្រែជាខ្មែរ ពិពណ៌នាឈុតឆាក សម្គាល់អ្នកនិយាយ ឬអានអក្សរខ្មែរទេ។ ម៉ូដែល AI ទាំងនោះមិនទាន់បានភ្ជាប់។ គ្មានវីដេអូ ឬសំឡេងណាមួយត្រូវបានផ្ញើចេញទេ។</string>
 </resources>
