@@ -34,6 +34,11 @@ object OfflineOcrModelStore {
             "khmer_rec_svtrv2_latest.onnx",
             "afe130ebd442b35cff553efc91213219d33afc5f1c1883a0ddad402a8d1c96ec",
             128L * 1024 * 1024
+        ),
+        ModelFile(
+            "khmer_dict_v3.txt",
+            "c1b460ce84665af03d92fb43e64752ca11afe0a72ba163cbcea48ecd08d57483",
+            16L * 1024
         )
     )
 
