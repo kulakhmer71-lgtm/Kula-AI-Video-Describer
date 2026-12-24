@@ -170,3 +170,10 @@ The glossary does not translate terms, identify a person, infer that two differe
 The Android foundation includes `VideoContinuityMemory`, derived from explicit scene groups and analyzer-assigned temporary entity/speaker references. Each track records first/last timestamps, scene indices, supporting event IDs, evidence IDs, and average event confidence. This allows later narration to refer consistently to the same tracked entity or speaker across scenes.
 
 Only an identical opaque reference supplied by the analyzer is linked. Missing references remain unlinked; different references are never merged based on appearance, voice similarity, names, or assumptions. The memory is immutable and limited to one analysis job. It does not recognize people, identify real-world speakers, infer relationships, or create descriptive names.
+
+
+## Analyzer-reported event relationship graph
+
+The Android foundation includes `VideoEventRelationGraph`, an immutable graph of explicitly reported relationships between known timeline events. Supported relationship labels are `PRECEDES`, `CONTINUES`, `RESPONDS_TO`, `SAME_ACTIVITY`, and `CONTRASTS_WITH`. Each link has a stable job-local ID, source and target event IDs, a short explanation, and confidence. The graph supports incoming and outgoing lookup for narration planning.
+
+Every endpoint must resolve to the same validated timeline; self-links and duplicate relation IDs are rejected. A `PRECEDES` link must agree with event timestamps. The graph does not infer relationships, prove causation, or convert an interpretation into an observation. These links must be supplied by a future analyzer and remain hypotheses when their confidence is limited. `VideoAnalysisSnapshot` now accepts and validates the graph alongside the other job-level models.
