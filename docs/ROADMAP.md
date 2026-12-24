@@ -5,6 +5,7 @@
 - [x] Create repository documentation for requirements, architecture, privacy, and milestones.
 - [ ] Establish Android app skeleton and CI build.
 - [ ] Establish backend service skeleton and local development instructions.
+- [ ] Integrate Gemini, OpenAI, and Claude through secure backend-only provider adapters; add optional on-device offline AI. See [AI_PROVIDER_INTEGRATION_PLAN.md](AI_PROVIDER_INTEGRATION_PLAN.md).
 
 ## Phase 1 – Accessible Android foundation
 - [ ] App navigation and TalkBack-first controls.
