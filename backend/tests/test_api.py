@@ -80,3 +80,49 @@ def test_oversized_request_is_rejected(monkeypatch):
         json={"task": "video_analysis", "client_request_id": "x" * 100},
     )
     assert response.status_code == 413
+
+
+
+def test_transcript_validation_endpoint_accepts_timestamped_segments():
+    payload = {
+        "audio_duration_ms": 3000,
+        "detected_languages": ["en", "km-KH"],
+        "segments": [
+            {
+                "start_ms": 100,
+                "end_ms": 900,
+                "text": "Hello.",
+                "language": "en",
+                "confidence": 0.95,
+                "speaker_id": "speaker_1",
+            },
+            {
+                "start_ms": 950,
+                "end_ms": 1600,
+                "text": "សួស្តី",
+                "language": "km-KH",
+                "confidence": 0.92,
+                "speaker_id": "speaker_2",
+            },
+        ],
+    }
+    assert client.post("/v1/transcripts/validate", json=payload).status_code == 401
+    response = client.post("/v1/transcripts/validate", headers=AUTH, json=payload)
+    assert response.status_code == 200
+    assert response.json()["segment_count"] == 2
+    assert response.json()["speaker_ids"] == ["speaker_1", "speaker_2"]
+    assert response.json()["recognition_executed"] is False
+
+
+def test_transcript_validation_rejects_bad_timestamps():
+    response = client.post(
+        "/v1/transcripts/validate",
+        headers=AUTH,
+        json={
+            "audio_duration_ms": 1000,
+            "segments": [
+                {"start_ms": 500, "end_ms": 200, "text": "Bad", "language": "en"}
+            ],
+        },
+    )
+    assert response.status_code == 422
