@@ -20,7 +20,12 @@ app = FastAPI(
 
 MAX_REQUEST_BYTES = int(os.getenv("BACKEND_MAX_REQUEST_BYTES", "16384"))
 MAX_AUDIO_REQUEST_BYTES = MAX_AUDIO_BYTES + 128 * 1024
-provider_router = ProviderRouter(adapters=[\n    PlannedProviderAdapter(ProviderName.GEMINI),\n    OpenAISpeechAdapter(),\n    PlannedProviderAdapter(ProviderName.CLAUDE),\n    PlannedProviderAdapter(ProviderName.OFFLINE),\n])
+provider_router = ProviderRouter(adapters=[
+    PlannedProviderAdapter(ProviderName.GEMINI),
+    OpenAISpeechAdapter(),
+    PlannedProviderAdapter(ProviderName.CLAUDE),
+    PlannedProviderAdapter(ProviderName.OFFLINE),
+])
 
 
 class TaskType(str):
