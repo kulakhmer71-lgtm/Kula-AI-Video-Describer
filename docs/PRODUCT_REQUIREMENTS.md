@@ -24,7 +24,7 @@ Build an Android app that makes video content more understandable to blind and l
 - Handle multiple languages and language changes within one video.
 - Transcribe speech, identify speaker turns, and translate supported speech into natural Khmer.
 - Preserve names, places, numbers, technical terms, intent, and tone where context permits.
-- Generate time-aligned descriptions of visible scenes, actions, setting, and meaningful changes.
+- Generate time-aligned descriptions of visible scenes, actions, setting, and meaningful changes.\n- Describe visible people in detail when the video evidence supports it: face shape and visible facial features, hair, expression, body build, posture, movement, clothing, and the visibility of individual body parts.\n- Track left/right body-part visibility, including head, face, torso, arms, hands, fingers, legs, feet, and toes; distinguish clearly visible, partly visible, occluded, out-of-frame, and unclear parts.\n- Use neutral descriptions of people; never infer sex/gender, identity, ethnicity, age, health, personality, or relationships from appearance.
 - Read subtitles and other visible text with OCR; translate recognized text into Khmer.
 - Mark low-confidence results and avoid inventing dialogue or visual details.
 - Never infer a person's ethnicity or identity from appearance.
