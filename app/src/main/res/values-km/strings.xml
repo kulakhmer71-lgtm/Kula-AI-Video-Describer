@@ -51,14 +51,14 @@
     <string name="backend_failed">ការបម្លែងសំឡេងនៅ Backend បរាជ័យ។ មិនទទួលបានលទ្ធផលទេ។</string>
     <string name="backend_failed_detail">កំហុស៖ %1$s</string>
     <string name="offline_ocr_heading">ម៉ូឌែល OCR ខ្មែរដំណើរការក្នុងទូរស័ព្ទ</string>
-    <string name="offline_ocr_help">ទាញយកម៉ូឌែលស្គាល់អក្សរខ្មែរ Anaksor ម្តង។ ឯកសារម៉ូឌែល និងវចនានុក្រមតួអក្សរត្រូវបានរក្សាទុកជាឯកជនក្នុងទូរស័ព្ទនេះ មានទំហំប្រហែល ៩៥ MB។ ការទាញយកម៉ូឌែលមិនទាន់ធ្វើឱ្យការស្គាល់អក្សរដំណើរការទេ ព្រោះប្រព័ន្ធ OCR កំពុងស្ថិតក្នុងការអភិវឌ្ឍ។</string>
+    <string name="offline_ocr_help">ទាញយកម៉ូឌែលស្គាល់អក្សរខ្មែរ Anaksor ម្តង។ ឯកសារម៉ូឌែល និងវចនានុក្រមតួអក្សរត្រូវបានរក្សាទុកជាឯកជនក្នុងទូរស័ព្ទនេះ មានទំហំប្រហែល ៩៥ MB។ បន្ទាប់ពីផ្ទៀងផ្ទាត់រួច អ្នកអាចសាកល្បងស្គាល់អក្សរដោយមិនប្រើអ៊ីនធឺណិត លើស៊ុមដំបូងដែលអាចស្រង់បានពីវីដេអូដែលបានជ្រើស។ កំណែដំបូងនេះប្រើប្រអប់អក្សរត្រង់ ដូច្នេះអក្សរបង្វិល ឬកោងអាចមិនត្រូវបានរកឃើញ។</string>
     <string name="offline_ocr_not_downloaded">មិនទាន់បានទាញយក និងផ្ទៀងផ្ទាត់ម៉ូឌែល OCR នៅលើទូរស័ព្ទនេះទេ។</string>
     <string name="offline_ocr_download_button">ទាញយក ឬផ្ទៀងផ្ទាត់ម៉ូឌែល OCR</string>
     <string name="offline_ocr_download_accessibility">ទាញយកឯកសារម៉ូឌែល OCR ខ្មែរ Anaksor ចំនួនពីរ និងវចនានុក្រមតួអក្សរមួយ តាម HTTPS ផ្ទៀងផ្ទាត់លេខសម្គាល់ SHA-256 ហើយរក្សាទុកជាឯកជនក្នុងទូរស័ព្ទនេះ។ មិនមានវីដេអូត្រូវបានផ្ញើចេញទេ ហើយមុខងារ OCR មិនទាន់ដំណើរការនៅឡើយទេ។</string>
     <string name="offline_ocr_downloading">កំពុងទាញយក និងផ្ទៀងផ្ទាត់ម៉ូឌែល OCR Offline។ មិនមានវីដេអូត្រូវបានផ្ញើចេញទេ។</string>
     <string name="offline_ocr_progress">កំពុងទាញយកម៉ូឌែល OCR ទី %1$d ក្នុងចំណោម ៣៖ %2$d ភាគរយ។</string>
     <string name="offline_ocr_progress_unknown">កំពុងទាញយកម៉ូឌែល OCR ទី %1$d ក្នុងចំណោម ៣។</string>
-    <string name="offline_ocr_download_complete">បានទាញយក និងផ្ទៀងផ្ទាត់ឯកសារម៉ូឌែល OCR និងវចនានុក្រមតួអក្សរទាំងបីរួចហើយ។ មុខងារស្គាល់អក្សរ OCR មិនទាន់បានភ្ជាប់នៅឡើយទេ។</string>
+    <string name="offline_ocr_download_complete">បានទាញយក និងផ្ទៀងផ្ទាត់ SHA-256 របស់ម៉ូឌែល OCR ទាំងពីរ និងវចនានុក្រមតួអក្សរខ្មែររួចហើយ។ ឥឡូវនេះអ្នកអាចសាកល្បង OCR Offline លើស៊ុមដំបូងនៃវីដេអូដែលបានជ្រើស។</string>
     <string name="offline_ocr_download_failed">ការទាញយក ឬផ្ទៀងផ្ទាត់ម៉ូឌែល OCR បរាជ័យ។</string>
     <string name="offline_ocr_download_failed_detail">ការទាញយក ឬផ្ទៀងផ្ទាត់ម៉ូឌែល OCR បរាជ័យ៖ %1$s</string>
     <string name="offline_ocr_test_button">សាកល្បងបើកម៉ូឌែល OCR</string>
@@ -86,4 +86,13 @@
     <string name="offline_report_audio_format">ទម្រង់សំឡេង៖ %1$d Hz, %2$d channels</string>
     <string name="offline_report_stop_reason">លទ្ធផលម៉ាស៊ីនបំប្លែងសំឡេង៖ %1$s</string>
     <string name="offline_report_limitations">ការសាកល្បង Offline នេះមិនទាន់ស្គាល់សំឡេងនិយាយ បកប្រែជាខ្មែរ ពិពណ៌នាឈុតឆាក សម្គាល់អ្នកនិយាយ ឬអានអក្សរខ្មែរទេ។ ម៉ូដែល AI ទាំងនោះមិនទាន់បានភ្ជាប់។ គ្មានវីដេអូ ឬសំឡេងណាមួយត្រូវបានផ្ញើចេញទេ។</string>
+    <string name="offline_ocr_run_button">ស្គាល់អក្សរនៅស៊ុមដំបូងនៃវីដេអូ</string>
+    <string name="offline_ocr_run_accessibility">ដំណើរការម៉ូឌែល OCR ទាំងពីរនៅក្នុងទូរស័ព្ទនេះទាំងស្រុង។ ស្រង់ស៊ុមវីដេអូដំបូងដែលអាចរកបាន រកតំបន់អក្សរ ហើយអានអក្សរខ្មែរ ឬឡាតាំង។ មិនផ្ញើវីដេអូទៅក្រៅទេ។ កំណែដំបូងនេះប្រើប្រអប់អក្សរត្រង់។</string>
+    <string name="offline_ocr_running">កំពុងស្គាល់អក្សរពីស៊ុមដំបូងនៃវីដេអូដោយមិនប្រើអ៊ីនធឺណិត។ សូមរង់ចាំបន្តិច។</string>
+    <string name="offline_ocr_frame_failed">មិនអាចស្រង់ស៊ុមរូបភាពពីវីដេអូនេះបានទេ។</string>
+    <string name="offline_ocr_no_text">មិនបានរកឃើញអក្សរដែលអាចអានបាននៅក្នុងស៊ុមដំបូងនៃវីដេអូទេ។</string>
+    <string name="offline_ocr_result">លទ្ធផល OCR Offline ពីស៊ុមដំបូងនៃវីដេអូ៖\n%1$s</string>
+    <string name="offline_ocr_complete">បានបញ្ចប់ OCR Offline លើស៊ុមដំបូងនៃវីដេអូ។</string>
+    <string name="offline_ocr_run_failed">មិនអាចដំណើរការ OCR Offline លើស៊ុមវីដេអូនេះបានទេ។</string>
+    <string name="offline_ocr_run_failed_detail">OCR Offline បរាជ័យ៖ %1$s</string>
 </resources>
