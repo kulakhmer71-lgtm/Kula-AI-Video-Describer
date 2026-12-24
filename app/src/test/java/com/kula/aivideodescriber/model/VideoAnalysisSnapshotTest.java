@@ -101,9 +101,14 @@ public class VideoAnalysisSnapshotTest {
                         evidence("evidence_scene", EvidenceReference.Modality.VISUAL_FRAME, 0, 0),
                         evidence("evidence_action", EvidenceReference.Modality.VISUAL_FRAME, 100, 300)),
                 Collections.<VideoEvidenceReview.Finding>emptyList(),
-                Collections.singletonList(claim));
+                Collections.singletonList(claim),
+                Collections.singletonList(new VideoTerminologyGlossary.Entry(
+                        "person_name", "Sokha", "សុខា", "km",
+                        VideoTerminologyGlossary.Category.PERSON_NAME,
+                        Collections.<String>emptyList(), Collections.singletonList("action"), 0.9)));
         assertEquals(1, snapshot.getNarrativeContext().getClaimsForScene(0).size());
         assertEquals("claim", snapshot.getNarrativeContext().getClaimsForScene(0).get(0).getId());
+        assertEquals("សុខា", snapshot.getTerminologyGlossary().find("Sokha").getKhmerTerm());
     }
 
 }
