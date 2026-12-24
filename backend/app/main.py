@@ -41,6 +41,8 @@ class JobRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     task: str = Field(pattern="^(video_analysis|speech_transcription|khmer_translation|ocr|khmer_dubbing)$")
     client_request_id: str | None = Field(default=None, max_length=80)
+    cloud_processing_consent: bool
+    consent_notice_version: str = Field(min_length=1, max_length=32)
 
 
 class RoutingPreviewRequest(BaseModel):
@@ -171,8 +173,13 @@ async def transcribe_speech(
     languages: list[str] = Form(default=[], alias="languages[]"),
     chunk_start_ms: int = Form(default=0, ge=0),
     full_audio_duration_ms: int | None = Form(default=None, gt=0),
+    cloud_processing_consent: bool = Form(...),
+    consent_notice_version: str = Form(..., min_length=1, max_length=32),
 ):
-    """Transcribe one bounded PCM16 WAV chunk; timestamps are chunk-level only."""
+    """Transcribe one bounded PCM16 WAV chunk; requires per-upload cloud consent."""
+    if not cloud_processing_consent:
+        await file.close()
+        raise HTTPException(status_code=403, detail={"code": "cloud_processing_consent_required"})
     audio_bytes = await file.read(MAX_AUDIO_BYTES + 1)
     await file.close()
     if not audio_bytes or len(audio_bytes) > MAX_AUDIO_BYTES:
@@ -232,6 +239,8 @@ async def assemble_transcripts(payload: TranscriptAssemblyRequest):
 @app.post("/v1/jobs", status_code=status.HTTP_501_NOT_IMPLEMENTED,
           dependencies=[Depends(require_api_token)])
 async def submit_job(payload: JobRequest):
+    if not payload.cloud_processing_consent:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail={"code": "cloud_processing_consent_required"})
     raise HTTPException(
         status_code=status.HTTP_501_NOT_IMPLEMENTED,
         detail={
