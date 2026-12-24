@@ -40,3 +40,15 @@
 
 ## Delivery rule
 Report source changes, CI build results, and physical-device test results separately. Never describe a build as device-tested unless it has actually been installed and tested.
+
+
+## Phase 2A – Deep understanding quality
+- [ ] Define timestamped event/evidence schema and confidence policy.
+- [ ] Build scene segmentation, adaptive frame sampling, and audio segmentation.
+- [ ] Add visual grounding, OCR, ASR, language detection, speaker-turn and sound-event adapters.
+- [ ] Fuse multimodal evidence into a chronological event timeline.
+- [ ] Add cross-segment context memory and glossary for names/terms.
+- [ ] Add semantic topic/activity/intent interpretation with observation-vs-inference separation.
+- [ ] Add selective verification for contradictions and uncertain/high-impact events.
+- [ ] Add Khmer narration planner that avoids dialogue overlap and prioritizes accessibility.
+- [ ] Create diverse benchmark clips and human evaluation with Khmer speakers and blind/low-vision users.
