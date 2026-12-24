@@ -25,6 +25,7 @@ class PcmWindowAssembler(
     private var bufferedSamples = 0
     private var bufferStartUs = 0L
     private var hasStart = false
+    private var hasEmittedWindow = false
     private var nextWindowIndex = 0
 
     init {
@@ -56,6 +57,7 @@ class PcmWindowAssembler(
             if (abs(chunk.presentationTimeUs - expectedUs) > continuityToleranceMs * 1_000L) {
                 bufferedSamples = 0
                 hasStart = false
+                hasEmittedWindow = false
             }
         }
         if (!hasStart) {
@@ -68,6 +70,7 @@ class PcmWindowAssembler(
             buffer[bufferedSamples++] = input.short
             if (bufferedSamples == windowSamples) {
                 results += emitWindow(windowSamples)
+                hasEmittedWindow = true
                 if (overlapSamples > 0) {
                     buffer.copyInto(
                         destination = buffer,
@@ -86,9 +89,16 @@ class PcmWindowAssembler(
     /** Emits the remaining tail, if any, and resets the assembler for a new stream. */
     fun flush(): PcmAudioWindow? {
         if (!hasStart || bufferedSamples == 0) return null
+        if (hasEmittedWindow && bufferedSamples <= overlapSamples) {
+            bufferedSamples = 0
+            hasStart = false
+            hasEmittedWindow = false
+            return null
+        }
         val result = emitWindow(bufferedSamples)
         bufferedSamples = 0
         hasStart = false
+        hasEmittedWindow = false
         return result
     }
 
@@ -96,6 +106,7 @@ class PcmWindowAssembler(
     fun reset() {
         bufferedSamples = 0
         hasStart = false
+        hasEmittedWindow = false
         bufferStartUs = 0L
         nextWindowIndex = 0
     }
