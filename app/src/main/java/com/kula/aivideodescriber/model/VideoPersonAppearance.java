@@ -143,4 +143,38 @@ public final class VideoPersonAppearance {
     public String getMovementDescription() { return movementDescription; }
     public String getClothingDescription() { return clothingDescription; }
     public Map<BodyPart, Visibility> getBodyPartVisibility() { return bodyPartVisibility; }
+
+    /**
+     * Returns a complete checklist for every declared body part. Missing analyzer
+     * observations are explicitly UNCLEAR rather than silently treated as visible
+     * or absent. The returned map always contains every BodyPart enum value.
+     */
+    public Map<BodyPart, Visibility> getCompleteBodyPartVisibility() {
+        Map<BodyPart, Visibility> complete = new EnumMap<>(BodyPart.class);
+        for (BodyPart part : BodyPart.values()) {
+            Visibility visibility = bodyPartVisibility.get(part);
+            complete.put(part, visibility == null ? Visibility.UNCLEAR : visibility);
+        }
+        return Collections.unmodifiableMap(complete);
+    }
+
+    /** Returns body parts for which the analyzer supplied no explicit observation. */
+    public List<BodyPart> getUnreportedBodyParts() {
+        List<BodyPart> missing = new ArrayList<>();
+        for (BodyPart part : BodyPart.values()) {
+            if (!bodyPartVisibility.containsKey(part)) {
+                missing.add(part);
+            }
+        }
+        return Collections.unmodifiableList(missing);
+    }
+
+    /** Returns the recorded state, or UNCLEAR when no observation was supplied. */
+    public Visibility getVisibilityOrUnclear(BodyPart part) {
+        if (part == null) {
+            throw new IllegalArgumentException("part must not be null.");
+        }
+        Visibility visibility = bodyPartVisibility.get(part);
+        return visibility == null ? Visibility.UNCLEAR : visibility;
+    }
 }
