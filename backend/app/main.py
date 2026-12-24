@@ -21,6 +21,7 @@ app = FastAPI(
 
 MAX_REQUEST_BYTES = int(os.getenv("BACKEND_MAX_REQUEST_BYTES", "16384"))
 MAX_AUDIO_REQUEST_BYTES = MAX_AUDIO_BYTES + 128 * 1024
+CLOUD_CONSENT_NOTICE_VERSION = os.getenv("CLOUD_CONSENT_NOTICE_VERSION", "2026-12-24")
 provider_router = ProviderRouter(adapters=[
     PlannedProviderAdapter(ProviderName.GEMINI),
     OpenAISpeechAdapter(),
@@ -180,6 +181,9 @@ async def transcribe_speech(
     if not cloud_processing_consent:
         await file.close()
         raise HTTPException(status_code=403, detail={"code": "cloud_processing_consent_required"})
+    if consent_notice_version != CLOUD_CONSENT_NOTICE_VERSION:
+        await file.close()
+        raise HTTPException(status_code=409, detail={"code": "cloud_consent_notice_outdated"})
     audio_bytes = await file.read(MAX_AUDIO_BYTES + 1)
     await file.close()
     if not audio_bytes or len(audio_bytes) > MAX_AUDIO_BYTES:
@@ -241,6 +245,8 @@ async def assemble_transcripts(payload: TranscriptAssemblyRequest):
 async def submit_job(payload: JobRequest):
     if not payload.cloud_processing_consent:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail={"code": "cloud_processing_consent_required"})
+    if payload.consent_notice_version != CLOUD_CONSENT_NOTICE_VERSION:
+        raise HTTPException(status_code=409, detail={"code": "cloud_consent_notice_outdated"})
     raise HTTPException(
         status_code=status.HTTP_501_NOT_IMPLEMENTED,
         detail={
