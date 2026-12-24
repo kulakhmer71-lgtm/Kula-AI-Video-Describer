@@ -74,6 +74,16 @@ def test_routing_preview_is_authenticated_and_does_not_fake_provider(monkeypatch
     assert response.json()["detail"]["code"] == "no_provider_available"
 
 
+def test_unauthenticated_request_is_rejected_before_body_size_processing(monkeypatch):
+    monkeypatch.setattr("app.main.MAX_REQUEST_BYTES", 32)
+    response = client.post(
+        "/v1/jobs",
+        json={"task": "video_analysis", "client_request_id": "x" * 100},
+    )
+    assert response.status_code == 401
+    assert response.json()["detail"]["code"] == "invalid_or_missing_bearer_token"
+
+
 def test_oversized_request_is_rejected(monkeypatch):
     monkeypatch.setattr("app.main.MAX_REQUEST_BYTES", 32)
     response = client.post(
