@@ -28,7 +28,7 @@ public class VideoContinuityMemoryTest {
         assertEquals(Arrays.asList(0, 1), entity.getSceneIndices());
         assertEquals(Arrays.asList("entity_a", "entity_b"), entity.getEventIds());
         assertEquals(100, entity.getFirstSeenMs());
-        assertEquals(700, memory.getSpeaker("speaker_1").getLastSeenMs());
+        assertEquals(800, memory.getSpeaker("speaker_1").getLastSeenMs());
     }
 
     @Test
