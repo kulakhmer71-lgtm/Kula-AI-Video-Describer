@@ -420,7 +420,8 @@ class MainActivity : Activity() {
         return header.array() + pcm
     }
 
-    private fun updateStatus(message: String) {\n        statusView.text = message
+    private fun updateStatus(message: String) {
+        statusView.text = message
         statusView.sendAccessibilityEvent(AccessibilityEvent.TYPE_ANNOUNCEMENT)
     }
 }
