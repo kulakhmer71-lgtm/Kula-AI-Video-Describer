@@ -28,6 +28,9 @@ jobs:
         with:
           gradle-version: '9.6.0'
 
+      - name: Run unit tests
+        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest
+
       - name: Build debug APK
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 
