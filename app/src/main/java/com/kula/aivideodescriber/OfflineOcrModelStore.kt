@@ -53,7 +53,7 @@ object OfflineOcrModelStore {
      * Call from a worker thread. Existing valid files are reused. Downloads are
      * written to .part files and atomically renamed only after checksum validation.
      */
-    fun download(context: Context, onProgress: (String, Long, Long) -> Unit = {}) {
+    fun download(context: Context, onProgress: (String, Long, Long) -> Unit = { _, _, _ -> }) {
         val directory = modelDirectory(context)
         for (model in requiredFiles) {
             val destination = File(directory, model.fileName)
