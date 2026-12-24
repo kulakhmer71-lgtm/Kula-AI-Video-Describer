@@ -125,3 +125,12 @@ The index validates that:
 - evidence can be grouped by modality for cross-modal review.
 
 The source reference is an opaque, job-scoped handle, not a filesystem path or embedded media. The model stores references and metadata only; it does not decode frames, transcribe speech, run OCR, align audio, judge semantic agreement, or infer that two sources describe the same real-world person or object. Unlinked evidence may be retained for later analyzer review, but it is not silently attached to an event.
+
+
+## Unified video analysis snapshot
+
+`VideoAnalysisSnapshot` is the immutable job-level boundary that combines the validated timeline, typed evidence index, explicit scene grouping, continuity index, and analyzer-supplied uncertainty/contradiction review. It is created as one unit so every component is validated against the same timeline and video duration.
+
+The snapshot exposes the chronological event IDs and read-only access to each foundation model. It rejects missing evidence references, out-of-range evidence, mismatched evidence/event time ranges, and review findings that point to unknown events. Empty inputs are permitted for a job that has not yet been analyzed; an empty snapshot must never be presented as a successful or complete understanding of the video.
+
+This aggregate does not itself summarize a story, infer intent, translate speech, run OCR, identify speakers, or generate Khmer narration. It is the consistent, validated input that future perception and reasoning services can consume. The Android app must distinguish a job that is merely created from one whose analysis stages have actually completed.
