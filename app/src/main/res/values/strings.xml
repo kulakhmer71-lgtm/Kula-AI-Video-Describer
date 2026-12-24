@@ -50,4 +50,21 @@
     <string name="backend_partial_audio">Transcription completed for available audio. Extraction stopped: %1$s.</string>
     <string name="backend_failed">Backend transcription failed. No result was received.</string>
     <string name="backend_failed_detail">Error: %1$s</string>
+    <string name="offline_scan_button">Run offline media test</string>
+    <string name="offline_scan_accessibility">Analyze the selected video locally without internet. This tests video metadata, frame decoding, and audio decoding only; it does not generate AI scene descriptions or transcripts.</string>
+    <string name="offline_scan_running">Testing the selected video locally. No media is uploaded.</string>
+    <string name="offline_scan_complete">Offline media test completed.</string>
+    <string name="offline_scan_failed">Offline media test failed.</string>
+    <string name="offline_scan_failed_detail">Offline test error: %1$s</string>
+    <string name="offline_report_title">Local media diagnostic report (not AI analysis)</string>
+    <string name="offline_report_duration">Video duration: %1$s seconds</string>
+    <string name="offline_report_resolution">Video dimensions: %1$s × %2$s</string>
+    <string name="offline_report_video_codec">Video stream: %1$s</string>
+    <string name="offline_report_audio_codec">Audio stream: %1$s</string>
+    <string name="offline_report_no_audio">No audio track found</string>
+    <string name="offline_report_frames">Video frames decoded locally: %1$d</string>
+    <string name="offline_report_audio_bytes">Decoded audio bytes (up to 60 seconds): %1$d</string>
+    <string name="offline_report_audio_format">Decoded audio format: %1$d Hz, %2$d channels</string>
+    <string name="offline_report_stop_reason">Audio decoder result: %1$s</string>
+    <string name="offline_report_limitations">This experimental offline test does not recognize speech, translate Khmer, describe scenes, identify speakers, or read Khmer text. Those AI models are not integrated yet. No video or audio is uploaded.</string>
 </resources>
