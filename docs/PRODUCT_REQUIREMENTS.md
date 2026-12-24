@@ -110,3 +110,16 @@ The app must aim to understand the meaning and purpose of a video, not merely li
 
 ### Evaluation
 Build a benchmark set covering films, news, tutorials, sports, comedy, documentaries, daily-life clips, animations, and videos with multiple languages, fast cuts, background noise, and on-screen text. Score factual grounding, event order, omission/hallucination rate, Khmer fluency, translation fidelity, timing, speaker consistency, and accessibility. Require human review by Khmer speakers and blind/low-vision users before release.
+
+
+### Adult and sexual-content accessibility
+- Provide a user-controlled option to identify and describe relevant sexual-content cues and adult scenes for accessibility; do not silently suppress a relevant scene solely because its subject is intimate or sexual.
+- Describe observable actions and context factually: nudity or clothing state when clearly visible, physical proximity, body positioning, contact, kissing, undressing, and other visible sexual behavior, with timestamps and supporting frame evidence. Keep wording neutral and proportional to the user's selected detail level; do not eroticize or embellish.
+- The system may report visible physiological or behavioral cues that could be associated with sexual arousal only as observations (for example, a visible bodily response or a stated verbal cue) and must clearly say when the cue is ambiguous. It must never claim to know a person's internal arousal, desire, pleasure, consent, or intention from appearance or movement alone.
+- Separate observed behavior, possible interpretation, and unknown information. Arousal is an internal state; absent direct self-report, do not present it as a verified fact.
+- Never infer consent from stillness, reciprocation, facial expression, or body movement. Describe observable responses and uncertainty; do not label them as consent.
+- Do not infer that a person is an adult from appearance. If age is uncertain or a person may be under 18, do not generate explicit sexualized descriptions; use a brief, non-graphic safety classification and apply the platform's child-safety restrictions.
+- Do not identify participants or infer their relationship, sexual orientation, gender identity, or private sexual history. Do not generate erotic roleplay or embellishment as part of accessibility narration.
+- Provide a clear optional content setting so users can choose whether adult-content descriptions are included, while preserving the app's safety restrictions and the user's control over narration detail.
+- All descriptions must be grounded in timestamped visual/audio evidence, confidence, and uncertainty. If body regions are covered, occluded, out of frame, or unclear, say so rather than guessing.
+
