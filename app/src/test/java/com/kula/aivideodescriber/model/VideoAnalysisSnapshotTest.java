@@ -111,4 +111,27 @@ public class VideoAnalysisSnapshotTest {
         assertEquals("សុខា", snapshot.getTerminologyGlossary().find("Sokha").getKhmerTerm());
     }
 
+
+    @Test
+    public void includesValidatedEventRelationshipsInSnapshot() {
+        VideoEvent first = event("approach", 100, 200, VideoEvent.Kind.ACTION, "e1");
+        VideoEvent second = event("open", 300, 400, VideoEvent.Kind.ACTION, "e2");
+        VideoEventRelationGraph.Relation relation = new VideoEventRelationGraph.Relation(
+                "relation_1", "approach", "open",
+                VideoEventRelationGraph.RelationType.PRECEDES,
+                "The approach happens before the door opens.", 0.9);
+        VideoAnalysisSnapshot snapshot = VideoAnalysisSnapshot.create(
+                1000, Arrays.asList(first, second),
+                Arrays.asList(
+                        evidence("e1", EvidenceReference.Modality.VISUAL_FRAME, 100, 200),
+                        evidence("e2", EvidenceReference.Modality.VISUAL_FRAME, 300, 400)),
+                Collections.<VideoEvidenceReview.Finding>emptyList(),
+                Collections.<VideoNarrativeContext.Claim>emptyList(),
+                Collections.<VideoTerminologyGlossary.Entry>emptyList(),
+                Collections.singletonList(relation));
+        assertEquals(1, snapshot.getRelationGraph().getOutgoing("approach").size());
+        assertEquals("relation_1",
+                snapshot.getRelationGraph().getIncoming("open").get(0).getId());
+    }
+
 }
