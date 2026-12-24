@@ -61,6 +61,13 @@
     <string name="offline_ocr_download_complete">បានទាញយក និងផ្ទៀងផ្ទាត់ឯកសារម៉ូឌែល OCR ទាំងពីររួចហើយ។ មុខងារស្គាល់អក្សរ OCR មិនទាន់បានភ្ជាប់នៅឡើយទេ។</string>
     <string name="offline_ocr_download_failed">ការទាញយក ឬផ្ទៀងផ្ទាត់ម៉ូឌែល OCR បរាជ័យ។</string>
     <string name="offline_ocr_download_failed_detail">ការទាញយក ឬផ្ទៀងផ្ទាត់ម៉ូឌែល OCR បរាជ័យ៖ %1$s</string>
+    <string name="offline_ocr_test_button">សាកល្បងបើកម៉ូឌែល OCR</string>
+    <string name="offline_ocr_test_accessibility">បើកឯកសារម៉ូឌែល ONNX OCR ទាំងពីរដោយប្រើ ONNX Runtime ក្នុងទូរស័ព្ទ ហើយរាយការណ៍ឈ្មោះទិន្នន័យបញ្ចូល និងទិន្នន័យចេញ។ នេះមិនមែនជាការសាកល្បងស្គាល់អក្សរ OCR ទេ។</string>
+    <string name="offline_ocr_testing_models">កំពុងពិនិត្យថាតើអាចបើកម៉ូឌែល OCR ទាំងពីរបានឬអត់។</string>
+    <string name="offline_ocr_graph_loaded">បានបើកម៉ូឌែលទី %1$d។ ទិន្នន័យបញ្ចូល៖ %2$s។ ទិន្នន័យចេញ៖ %3$s។</string>
+    <string name="offline_ocr_models_load_success">បានបើកម៉ូឌែល OCR ទាំងពីរដោយជោគជ័យ។ មិនទាន់បានសាកល្បងការស្គាល់អក្សរទេ។</string>
+    <string name="offline_ocr_models_load_failed">មិនអាចបើកម៉ូឌែល OCR មួយ ឬទាំងពីរបានទេ។</string>
+    <string name="offline_ocr_models_load_failed_detail">ការបើកម៉ូឌែល OCR បរាជ័យ៖ %1$s</string>
     <string name="offline_ocr_verification_failed">មិនអាចផ្ទៀងផ្ទាត់ម៉ូឌែល OCR ដែលបានទាញយកបានទេ។</string>
     <string name="offline_scan_button">សាកល្បងពិនិត្យវីដេអូ Offline</string>
     <string name="offline_scan_accessibility">ពិនិត្យវីដេអូដែលបានជ្រើសរើសនៅលើទូរស័ព្ទ ដោយមិនប្រើអ៊ីនធឺណិត។ វាសាកល្បងតែព័ត៌មានវីដេអូ ការអានរូបភាពតាមស៊ុម និងការបំប្លែងសំឡេងប៉ុណ្ណោះ មិនទាន់បង្កើតការពិពណ៌នាឈុតឆាក ឬអត្ថបទសន្ទនាដោយ AI ទេ។</string>
