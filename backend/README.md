@@ -39,6 +39,7 @@ The backend test suite runs both synchronous API validation and asynchronous pro
 - `POST /v1/routing/preview`: authenticated single-provider routing preview.
 - `POST /v1/speech/transcribe`: authenticated upload of one PCM16 WAV chunk, maximum 25,000,000 bytes, to OpenAI `gpt-transcribe`.
 - `POST /v1/transcripts/validate`: validates a supplied timestamped transcript contract; it does not perform ASR.
+- `POST /v1/transcripts/assemble`: combines up to 256 chunk-level transcript results that share one full-audio duration and absolute timeline.
 - `POST /v1/jobs`: returns HTTP 501 until the general job queue and processors are implemented.
 
 Speech upload requires a known `Content-Length`, Bearer authentication, and a WAV file containing mono or stereo signed PCM16 audio. Optional repeated `languages[]` form fields provide language hints. `chunk_start_ms` and `full_audio_duration_ms` map each independently transcribed chunk onto the original video's audio timeline.
@@ -47,7 +48,7 @@ Speech upload requires a known `Content-Length`, Bearer authentication, and a WA
 
 The OpenAI adapter calls the current `gpt-transcribe` file-transcription endpoint. It detects and returns language information when the provider supplies it. It currently produces one transcript segment covering the submitted audio chunk; it does **not** claim word-level timestamps, speaker diarization, or per-sentence language boundaries. If multiple languages are detected for one chunk, the segment language is marked `und` while the detected language list is retained. Khmer recognition quality and supported-language behavior still require evaluation with real Khmer recordings before the app can promise accuracy.
 
-The API key is read only by the backend. Provider errors are returned as sanitized error codes; uploaded audio and credentials are not included in API error responses. The endpoint does not retain audio as an application record; FastAPI may temporarily spool an upload to a temporary file, which is closed after the request. The current service has no durable media store or retention workflow.
+The API key is read only by the backend. Provider errors are returned as sanitized error codes; uploaded audio and credentials are not included in API error responses. The assembly endpoint sorts segments by their absolute start time and unions detected-language tags. It deliberately preserves overlaps and warns that duplicate text may remain: chunk-level timestamps are too coarse to safely deduplicate words or infer exact speech boundaries. This is transcript assembly only, not an automatic upload queue or end-to-end long-video processor. The endpoint does not retain audio as an application record; FastAPI may temporarily spool an upload to a temporary file, which is closed after the request. The current service has no durable media store or retention workflow.
 
 ## Provider routing
 
