@@ -66,3 +66,34 @@ Build an Android app that makes video content more understandable to blind and l
 
 ## Acceptance principles
 A feature is not complete merely because its UI exists. It must be implemented, tested on supported devices, verified with TalkBack, and documented with known limitations.
+
+
+## Deep video understanding (required quality direction)
+
+The app must aim to understand the meaning and purpose of a video, not merely list detected objects.
+
+### Layered understanding
+1. **Media inspection:** establish duration, frame rate, scene boundaries, audio tracks, subtitle tracks, orientation, and available metadata. Treat metadata as hints, not truth.
+2. **Visual grounding:** sample frames adaptively around scene changes and meaningful motion. Identify visible objects, people as generic participants, actions, interactions, locations/settings, text, and changes over time. Ground every claim in visible evidence.
+3. **Audio understanding:** detect speech segments, language per segment, speaker turns, non-speech sounds, music, and relevant environmental audio. Keep uncertainty when the signal is weak.
+4. **Temporal narrative:** connect events across shots and time. Track recurring entities using neutral temporary labels (for example, “the person in the blue shirt”) only when continuity is supported. Distinguish what is directly visible from what is inferred.
+5. **Semantic interpretation:** infer the likely topic, activity, relationships between events, emotional tone, and communicative intent only when supported by combined audio/visual context. Do not state guesses as facts.
+6. **Khmer delivery planning:** decide what a blind listener needs to know, prioritize essential action/context, avoid repeating dialogue, and schedule concise Khmer descriptions in natural pauses.
+7. **Consistency and review:** maintain a per-video glossary for names/terms, compare later segments with earlier context, detect contradictions, and request a second model review only for low-confidence, ambiguous, or important segments.
+
+### Evidence and confidence
+- Every generated statement should retain an internal evidence record: time range, source modality (frame/audio/OCR/metadata), model/provider, and confidence.
+- Use calibrated confidence bands. Low confidence must trigger cautious wording or omission, never fabricated detail.
+- Separate observation (“a red car stops”) from interpretation (“the driver is angry”). Emotion, intent, relationships, and causality require stronger evidence and cautious language.
+- If audio and visuals conflict, do not silently choose one; report the discrepancy or omit the disputed claim.
+- Avoid identity recognition, sensitive-trait inference, and unsupported claims about age, ethnicity, health, or relationships.
+
+### Adaptive intelligence
+- Use coarse low-cost analysis first, then increase frame/audio sampling only around fast action, scene transitions, dense dialogue, text, or uncertainty.
+- Choose models by task capability, language quality, latency, privacy, and cost; do not send all media to every provider.
+- Preserve context across chunks with timestamps, a concise event timeline, speaker map, glossary, and unresolved questions.
+- Offer description density modes (brief, balanced, detailed) and a user-adjustable narration frequency.
+- When a user asks “what is this video about?”, produce a coherent Khmer overview plus a chronological explanation of key events, not an unstructured object list.
+
+### Evaluation
+Build a benchmark set covering films, news, tutorials, sports, comedy, documentaries, daily-life clips, animations, and videos with multiple languages, fast cuts, background noise, and on-screen text. Score factual grounding, event order, omission/hallucination rate, Khmer fluency, translation fidelity, timing, speaker consistency, and accessibility. Require human review by Khmer speakers and blind/low-vision users before release.
