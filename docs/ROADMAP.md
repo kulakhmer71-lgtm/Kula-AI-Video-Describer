@@ -1,0 +1,42 @@
+# Development roadmap
+
+## Phase 0 – Foundation
+- [x] Confirm product scope and core user requirements.
+- [x] Create repository documentation for requirements, architecture, privacy, and milestones.
+- [ ] Establish Android app skeleton and CI build.
+- [ ] Establish backend service skeleton and local development instructions.
+
+## Phase 1 – Accessible Android foundation
+- [ ] App navigation and TalkBack-first controls.
+- [ ] Local video picker and supported share-intent handling.
+- [ ] Playback shell, permission/consent UX, and accessible error states.
+- [ ] Persistent independent feature and audio settings.
+
+## Phase 2 – Online processing
+- [ ] Backend authentication, job API, upload limits, and retention controls.
+- [ ] Speech recognition and automatic language detection.
+- [ ] Khmer contextual translation and speaker-turn labels.
+- [ ] Scene description and OCR pipeline.
+- [ ] Time-aligned result delivery.
+
+## Phase 3 – Khmer voice and mixing
+- [ ] Detect compatible Khmer TTS engines on the device.
+- [ ] Integrate selectable app-supported voice output.
+- [ ] Add dubbing timeline and synchronization.
+- [ ] Add independent original/Khmer volume controls and mix modes.
+- [ ] Evaluate speaker consistency and expressive voice options.
+
+## Phase 4 – Offline processing
+- [ ] Benchmark candidate on-device models.
+- [ ] Add local OCR, speech recognition, and TTS where supported.
+- [ ] Add explicit capability indicators and network fallback.
+
+## Phase 5 – Validation and release
+- [ ] Test on multiple Android versions and device classes.
+- [ ] Verify TalkBack navigation and audio coexistence.
+- [ ] Test supported/unsupported video sources and DRM restrictions.
+- [ ] Measure latency, memory, battery, data usage, and backend cost.
+- [ ] Publish release notes and reproducible APK artifacts.
+
+## Delivery rule
+Report source changes, CI build results, and physical-device test results separately. Never describe a build as device-tested unless it has actually been installed and tested.
