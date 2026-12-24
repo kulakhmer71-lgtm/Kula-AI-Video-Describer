@@ -97,7 +97,9 @@ public class VideoAnalysisSnapshotTest {
                 VideoNarrativeContext.Scope.SCENE, 0, "A person opens a box.", 0.95,
                 Collections.singletonList("action"), Collections.<String>emptyList());
         VideoAnalysisSnapshot snapshot = VideoAnalysisSnapshot.create(1000,
-                Arrays.asList(scene, action), Collections.<EvidenceReference>emptyList(),
+                Arrays.asList(scene, action), Arrays.asList(
+                        evidence("evidence_scene", EvidenceReference.Modality.VISUAL_FRAME, 0, 0),
+                        evidence("evidence_action", EvidenceReference.Modality.VISUAL_FRAME, 100, 300)),
                 Collections.<VideoEvidenceReview.Finding>emptyList(),
                 Collections.singletonList(claim));
         assertEquals(1, snapshot.getNarrativeContext().getClaimsForScene(0).size());
