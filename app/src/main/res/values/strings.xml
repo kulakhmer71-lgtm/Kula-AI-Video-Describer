@@ -36,6 +36,8 @@
     <string name="backend_transcribe_button">Send audio for transcription</string>
     <string name="backend_transcribe_accessibility">Send up to 60 seconds of selected video audio for speech transcription.</string>
     <string name="backend_transcript_empty">Transcription result will appear here.</string>
+    <string name="backend_detected_languages">Detected languages: %1$s</string>
+    <string name="backend_no_speech_detected">No speech was detected in the submitted audio.</string>
     <string name="backend_no_video">Select a video first.</string>
     <string name="backend_cloud_setting_required">Turn on the general cloud-processing preference first. No media was sent.</string>
     <string name="backend_consent_required">Enable the per-request consent checkbox before sending. No media was sent.</string>
