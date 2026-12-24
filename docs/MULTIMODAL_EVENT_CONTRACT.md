@@ -92,3 +92,8 @@ Before a result is released, validate:
 
 ## Privacy and retention
 Evidence references should point to short-lived job-scoped media derivatives. Apply deletion policy to source uploads, sampled frames, audio chunks, transcripts, and derived artifacts. Do not include raw media or full transcripts in routine logs.
+
+
+## Android foundation status
+
+The Android project currently contains validated event and timeline models plus a job-local continuity index. These classes organize analyzer-provided evidence and references; they do not perform video recognition, speaker diarization, identity matching, translation, or narration. A repeated entity or speaker reference must be assigned by a future analyzer only when its evidence supports continuity. Missing references remain unlinked rather than being guessed.
