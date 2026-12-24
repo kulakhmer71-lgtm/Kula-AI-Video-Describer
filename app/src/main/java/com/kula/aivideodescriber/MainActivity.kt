@@ -19,7 +19,6 @@ import android.widget.Switch
 import com.kula.aivideodescriber.audio.AndroidPcmAudioDecoder
 import com.kula.aivideodescriber.audio.AudioDecodeLimits
 import com.kula.aivideodescriber.audio.PcmAudioNormalizer
-import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import org.json.JSONObject
@@ -383,15 +382,14 @@ class MainActivity : Activity() {
         updateStatus(getString(R.string.backend_extracting_audio))
         Thread {
             try {
-                val pcmOutput = ByteArrayOutputStream()
+                val pcmOutput = com.kula.aivideodescriber.audio.PcmTimelineAssembler(CLOUD_SAMPLE_RATE_HZ, MAX_CLOUD_PCM_BYTES)
                 val decodeResult = AndroidPcmAudioDecoder().decode(
                     this, uri,
                     limits = AudioDecodeLimits(maxDurationMs = MAX_CLOUD_AUDIO_DURATION_MS, maxCompressedBytes = MAX_CLOUD_COMPRESSED_BYTES, maxPcmBytes = MAX_CLOUD_PCM_BYTES),
                     isCancelled = { Thread.currentThread().isInterrupted }
                 ) { chunk ->
                     val normalized = PcmAudioNormalizer.normalize(chunk, CLOUD_SAMPLE_RATE_HZ)
-                    if (pcmOutput.size().toLong() + normalized.data.size > MAX_CLOUD_PCM_BYTES) throw IllegalStateException("Audio exceeds upload size limit.")
-                    pcmOutput.write(normalized.data)
+                    pcmOutput.append(normalized)
                 }
                 val pcm = pcmOutput.toByteArray()
                 if (pcm.isEmpty()) throw IllegalStateException("No decodable audio was found.")
