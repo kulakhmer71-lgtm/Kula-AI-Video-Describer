@@ -442,9 +442,9 @@ class MainActivity : Activity() {
             buildString {
                 if (languageLabels.isNotEmpty()) {
                     append(getString(R.string.backend_detected_languages, languageLabels.joinToString(", ")))
-                    append("\\n\\n")
+                    append("\n\n")
                 }
-                append(if (lines.isEmpty()) getString(R.string.backend_no_speech_detected) else lines.joinToString("\\n"))
+                append(if (lines.isEmpty()) getString(R.string.backend_no_speech_detected) else lines.joinToString("\n"))
             }
         }.getOrElse { response }
     }
