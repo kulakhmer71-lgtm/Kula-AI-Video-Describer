@@ -226,3 +226,67 @@ def test_speech_endpoint_rejects_invalid_wav(monkeypatch):
     )
     assert response.status_code == 422
     assert response.json()["detail"]["code"] == "invalid_audio_request"
+
+
+
+def test_transcript_assembly_endpoint_merges_absolute_timeline_and_preserves_overlap():
+    payload = {
+        "chunks": [
+            {
+                "chunk_start_ms": 10000,
+                "chunk_end_ms": 20000,
+                "transcript": {
+                    "audio_duration_ms": 30000,
+                    "detected_languages": ["km-KH"],
+                    "segments": [
+                        {"start_ms": 10000, "end_ms": 20000, "text": "second", "language": "km-KH"}
+                    ],
+                },
+            },
+            {
+                "chunk_start_ms": 0,
+                "chunk_end_ms": 12000,
+                "transcript": {
+                    "audio_duration_ms": 30000,
+                    "detected_languages": ["en"],
+                    "segments": [
+                        {"start_ms": 0, "end_ms": 12000, "text": "first", "language": "en"}
+                    ],
+                },
+            },
+        ]
+    }
+    assert client.post("/v1/transcripts/assemble", json=payload).status_code == 401
+    response = client.post("/v1/transcripts/assemble", headers=AUTH, json=payload)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["recognition_executed"] is False
+    assert data["overlap_duplicates_may_exist"] is True
+    assert [s["text"] for s in data["transcript"]["segments"]] == ["first", "second"]
+    assert data["transcript"]["detected_languages"] == ["km-KH", "en"]
+
+
+def test_transcript_assembly_rejects_mismatched_audio_durations():
+    payload = {
+        "chunks": [
+            {
+                "chunk_start_ms": 0,
+                "chunk_end_ms": 5000,
+                "transcript": {
+                    "audio_duration_ms": 10000,
+                    "segments": [{"start_ms": 0, "end_ms": 5000, "text": "one", "language": "en"}],
+                },
+            },
+            {
+                "chunk_start_ms": 5000,
+                "chunk_end_ms": 10000,
+                "transcript": {
+                    "audio_duration_ms": 11000,
+                    "segments": [{"start_ms": 5000, "end_ms": 10000, "text": "two", "language": "en"}],
+                },
+            },
+        ]
+    }
+    response = client.post("/v1/transcripts/assemble", headers=AUTH, json=payload)
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "incompatible_transcript_chunks"
