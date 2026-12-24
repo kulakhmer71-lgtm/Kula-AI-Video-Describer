@@ -41,3 +41,28 @@ Use replaceable interfaces for local OCR, speech recognition, language detection
 
 ## External playback constraints
 Android capture and source-app policies vary. DRM-protected media, authenticated streams, and apps that disallow playback capture may not be accessible. Prefer local files and explicit share flows; present clear compatibility feedback for unsupported sources.
+
+
+## Deep semantic understanding pipeline
+
+The AI must build a time-aware representation of the whole video rather than independently captioning isolated frames.
+
+### Processing stages
+- **Ingest and inspect:** validate source, probe tracks/duration, preserve timestamps, and establish a bounded processing plan.
+- **Segment:** split into timestamped visual scenes and audio speech/non-speech regions; keep overlapping context windows at boundaries.
+- **Perception:** run visual scene/action recognition, OCR, ASR, language identification, speaker-turn estimation, and audio-event detection through replaceable adapters.
+- **Fusion:** align frame, speech, OCR, and sound evidence on a common timeline. Store observations separately from interpretations.
+- **Memory/context:** maintain a compact event graph/timeline, temporary visual entity references, speaker map, vocabulary glossary, and unresolved ambiguities across chunks.
+- **Reasoning:** infer topic, activity, causal sequence, and intent only when evidence supports it. Use selective verifier/reviewer calls for contradictions or low-confidence/high-impact content.
+- **Narration planning:** rank information by importance to a blind listener, avoid dialogue duplication, fit descriptions into pauses, and preserve critical action/context.
+- **Khmer rendering:** translate and generate natural Khmer descriptions/dialogue with stable terminology and timestamp alignment.
+- **Quality gate:** check unsupported claims, contradictions, timestamp drift, missing segments, duplicate narration, and Khmer text/audio consistency before delivery.
+
+### Internal result contract
+Each event should include start/end timestamps, event type, concise observation, optional interpretation, evidence references (frame/audio/OCR IDs), confidence, speaker/entity references when justified, and narration priority. The client should receive only user-facing results and necessary playback timing; provider prompts, credentials, and internal chain-of-thought must never be exposed.
+
+### Model routing and safeguards
+Use task-specific model adapters and a capability registry. Select a video-capable model only when its current API supports the required input. For long videos, use chunked processing with overlap and context summaries. Apply deterministic checks and a separate reviewer to uncertain claims; do not ask multiple models to vote on every frame. If providers disagree, prefer directly grounded observations and downgrade or omit uncertain interpretation.
+
+### Cost, privacy, and reliability
+Use adaptive frame sampling, audio VAD, caching of non-sensitive derived metadata, bounded concurrency, cancellation, and per-job budgets. Obtain explicit consent before cloud media transfer. Make no silent cloud fallback from offline mode. Delete raw uploads and temporary derivatives according to a disclosed retention policy. Never log raw media or full transcripts by default.
