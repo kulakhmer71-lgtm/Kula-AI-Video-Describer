@@ -4,7 +4,7 @@
 - [x] Confirm product scope and core user requirements.
 - [x] Create repository documentation for requirements, architecture, privacy, and milestones.
 - [ ] Establish Android app skeleton and CI build.
-- [ ] Establish backend service skeleton and local development instructions.
+- [x] Establish provider-neutral backend API skeleton, bearer-token protection, request-size guard, capability reporting, local setup guide, and automated tests. AI processing and provider adapters are not connected yet.
 - [ ] Integrate Gemini, OpenAI, and Claude through secure backend-only provider adapters; add optional on-device offline AI. See [AI_PROVIDER_INTEGRATION_PLAN.md](AI_PROVIDER_INTEGRATION_PLAN.md).
 
 ## Phase 1 – Accessible Android foundation
@@ -31,7 +31,9 @@ See [EXPRESSIVE_KHMER_DUBBING_PLAN.md](EXPRESSIVE_KHMER_DUBBING_PLAN.md) for spe
 - [x] Add bounded MediaCodec decoding of the first audio track into timestamped PCM chunks (device-codec dependent; no resampling or AI recognition yet).
 - [x] Add bounded per-chunk PCM normalization to mono signed 16-bit audio at a configurable target sample rate (currently 16 kHz default; pure conversion/downmix/resampling only).
 - [x] Add bounded timestamp-aware PCM window assembly with configurable overlap, continuity-gap reset, and partial-tail flushing (windowing only; no VAD or speech recognition).
-- [x] Add bounded energy-based voice activity detection baseline for timestamped mono PCM16 windows (heuristic only; speech recognition, speaker diarization, and vocal-delivery recognition remain pending). See [ENERGY_VOICE_ACTIVITY_DETECTION.md](ENERGY_VOICE_ACTIVITY_DETECTION.md).\n- [ ] Evaluate VAD on Khmer/multilingual speech, music, noise, and quiet speech; integrate a validated neural VAD if quality requires it.\n- [ ] Implement speech recognition, speaker diarization, and vocal-delivery recognition with calibrated confidence.
+- [x] Add bounded energy-based voice activity detection baseline for timestamped mono PCM16 windows (heuristic only; speech recognition, speaker diarization, and vocal-delivery recognition remain pending). See [ENERGY_VOICE_ACTIVITY_DETECTION.md](ENERGY_VOICE_ACTIVITY_DETECTION.md).
+- [ ] Evaluate VAD on Khmer/multilingual speech, music, noise, and quiet speech; integrate a validated neural VAD if quality requires it.
+- [ ] Implement speech recognition, speaker diarization, and vocal-delivery recognition with calibrated confidence.
 - [ ] Connect delivery profiles and stable speaker assignments to licensed Khmer expressive TTS voices.
 - [ ] Evaluate timing, speaker consistency, intelligibility, voice presentation, and expressive fidelity with Khmer listeners, including blind/low-vision users.
 - [ ] Detect compatible Khmer TTS engines on the device.
@@ -54,7 +56,6 @@ See [EXPRESSIVE_KHMER_DUBBING_PLAN.md](EXPRESSIVE_KHMER_DUBBING_PLAN.md) for spe
 
 ## Delivery rule
 Report source changes, CI build results, and physical-device test results separately. Never describe a build as device-tested unless it has actually been installed and tested.
-
 
 ## Phase 2A – Deep understanding quality
 - [x] Define timestamped event/evidence schema and confidence policy.
