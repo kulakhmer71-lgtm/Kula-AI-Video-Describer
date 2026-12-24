@@ -104,3 +104,10 @@ The Android project currently contains validated event and timeline models plus 
 The Android foundation also includes `VideoStoryContext`. It groups the validated timeline into chronological scene windows using only explicit `SCENE_CHANGE` event timestamps. Each event is assigned to the scene containing its start timestamp; this keeps the grouping deterministic even when an event overlaps a boundary. Events at the exact video-end timestamp remain in the final scene.
 
 The story context exposes the existing `VideoContextIndex` for entity and speaker continuity. It does not generate scene summaries, infer plot or intent, decide that two unlinked references are the same person/object, or resolve contradictions. Those tasks require future multimodal analyzers and evidence-backed reasoning services. Empty or uncertain evidence must remain empty or explicitly uncertain rather than being filled with guesses.
+
+
+## Uncertainty and contradiction review model
+
+The Android foundation includes `VideoEvidenceReview`, a validated container for findings explicitly supplied by a future analyzer. A finding is either an uncertainty or a contradiction, carries a severity and explanation, and references one or more known timeline event IDs. Contradictions must cite at least two distinct events. Unknown event references and duplicate finding IDs are rejected.
+
+This model does not automatically decide that two claims conflict, assign severity, or resolve disagreements. The analyzer must provide those judgments and evidence links. An empty review means no findings were supplied; it is not proof that the video is fully understood or error-free. The app should preserve uncertainty in user-facing narration rather than silently choosing one unsupported claim.
