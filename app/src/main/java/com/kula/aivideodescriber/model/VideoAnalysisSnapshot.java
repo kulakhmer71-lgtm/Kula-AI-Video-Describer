@@ -19,6 +19,7 @@ public final class VideoAnalysisSnapshot {
     private final VideoNarrativeContext narrativeContext;
     private final VideoTerminologyGlossary terminologyGlossary;
     private final VideoContinuityMemory continuityMemory;
+    private final VideoEventRelationGraph relationGraph;
     private final List<String> eventIds;
 
     private VideoAnalysisSnapshot(VideoTimeline timeline,
@@ -26,7 +27,8 @@ public final class VideoAnalysisSnapshot {
                                   VideoStoryContext storyContext,
                                   VideoEvidenceReview evidenceReview,
                                   VideoNarrativeContext narrativeContext,
-                                  VideoTerminologyGlossary terminologyGlossary) {
+                                  VideoTerminologyGlossary terminologyGlossary,
+                                  VideoEventRelationGraph relationGraph) {
         this.timeline = timeline;
         this.evidenceIndex = evidenceIndex;
         this.storyContext = storyContext;
@@ -34,6 +36,7 @@ public final class VideoAnalysisSnapshot {
         this.narrativeContext = narrativeContext;
         this.terminologyGlossary = terminologyGlossary;
         this.continuityMemory = VideoContinuityMemory.from(storyContext);
+        this.relationGraph = relationGraph;
         List<String> ids = new ArrayList<>();
         for (VideoEvent event : timeline.getEvents()) {
             ids.add(event.getId());
@@ -74,6 +77,19 @@ public final class VideoAnalysisSnapshot {
             List<VideoEvidenceReview.Finding> findings,
             List<VideoNarrativeContext.Claim> claims,
             List<VideoTerminologyGlossary.Entry> glossaryEntries) {
+        return create(durationMs, events, evidence, findings, claims, glossaryEntries,
+                Collections.<VideoEventRelationGraph.Relation>emptyList());
+    }
+
+    /** Creates a snapshot with explicitly analyzer-reported event relationships. */
+    public static VideoAnalysisSnapshot create(
+            long durationMs,
+            List<VideoEvent> events,
+            List<EvidenceReference> evidence,
+            List<VideoEvidenceReview.Finding> findings,
+            List<VideoNarrativeContext.Claim> claims,
+            List<VideoTerminologyGlossary.Entry> glossaryEntries,
+            List<VideoEventRelationGraph.Relation> relations) {
         VideoTimeline timeline = VideoTimeline.create(durationMs, events);
         VideoEvidenceIndex evidenceIndex = VideoEvidenceIndex.create(timeline, evidence);
         VideoStoryContext storyContext = VideoStoryContext.from(timeline);
@@ -83,7 +99,7 @@ public final class VideoAnalysisSnapshot {
         VideoTerminologyGlossary terminologyGlossary = VideoTerminologyGlossary.create(
                 timeline, glossaryEntries);
         return new VideoAnalysisSnapshot(timeline, evidenceIndex, storyContext,
-                evidenceReview, narrativeContext, terminologyGlossary);
+                evidenceReview, narrativeContext, terminologyGlossary, relationGraph);
     }
 
     public VideoTimeline getTimeline() { return timeline; }
@@ -93,6 +109,7 @@ public final class VideoAnalysisSnapshot {
     public VideoNarrativeContext getNarrativeContext() { return narrativeContext; }
     public VideoTerminologyGlossary getTerminologyGlossary() { return terminologyGlossary; }
     public VideoContinuityMemory getContinuityMemory() { return continuityMemory; }
+    public VideoEventRelationGraph getRelationGraph() { return relationGraph; }
     public List<String> getEventIds() { return eventIds; }
     public long getDurationMs() { return timeline.getDurationMs(); }
 }
