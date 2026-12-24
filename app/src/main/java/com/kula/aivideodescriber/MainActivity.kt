@@ -175,6 +175,7 @@ class MainActivity : Activity() {
             contentDescription = getString(R.string.backend_token_accessibility)
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
             singleLine = true
+            isSaveEnabled = false
         }
         cloudJobConsent = CheckBox(this).apply {
             text = getString(R.string.backend_job_consent)
@@ -373,6 +374,7 @@ class MainActivity : Activity() {
         if (!cloudJobConsent.isChecked) { updateStatus(getString(R.string.backend_consent_required)); return }
         val baseUrl = backendUrlInput.text.toString().trim()
         val token = backendTokenInput.text.toString()
+        backendTokenInput.text.clear()
         if (baseUrl.isBlank() || token.isBlank()) { updateStatus(getString(R.string.backend_credentials_required)); return }
         transcribeButton.isEnabled = false
         cloudJobConsent.isChecked = false
@@ -418,7 +420,7 @@ class MainActivity : Activity() {
         return header.array() + pcm
     }
 
-    private fun updateStatus(message: String) {        statusView.text = message
+    private fun updateStatus(message: String) {\n        statusView.text = message
         statusView.sendAccessibilityEvent(AccessibilityEvent.TYPE_ANNOUNCEMENT)
     }
 }
