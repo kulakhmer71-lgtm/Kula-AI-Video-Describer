@@ -35,17 +35,26 @@ def test_job_submission_does_not_claim_to_process():
     response = client.post(
         "/v1/jobs",
         headers=AUTH,
-        json={"task": "khmer_translation"},
+        json={"task": "khmer_translation", "cloud_processing_consent": True, "consent_notice_version": "2026-12-24"},
     )
     assert response.status_code == 501
     assert response.json()["detail"]["code"] == "processing_not_implemented"
 
 
+def test_job_submission_requires_explicit_cloud_consent():
+    response = client.post(
+        "/v1/jobs",
+        headers=AUTH,
+        json={"task": "speech_transcription", "cloud_processing_consent": False, "consent_notice_version": "2026-12-24"},
+    )
+    assert response.status_code == 403
+    assert response.json()["detail"]["code"] == "cloud_processing_consent_required"
+
 def test_unknown_request_fields_are_rejected():
     response = client.post(
         "/v1/jobs",
         headers=AUTH,
-        json={"task": "ocr", "api_key": "should-not-be-accepted"},
+        json={"task": "ocr", "api_key": "should-not-be-accepted", "cloud_processing_consent": True, "consent_notice_version": "2026-12-24"},
     )
     assert response.status_code == 422
 
@@ -166,10 +175,27 @@ def test_speech_endpoint_requires_auth_and_provider_key(monkeypatch):
         "/v1/speech/transcribe",
         headers=AUTH,
         files={"file": ("clip.wav", wav_bytes, "audio/wav")},
+        data={"cloud_processing_consent": "true", "consent_notice_version": "2026-12-24"},
     )
     assert response.status_code == 503
     assert response.json()["detail"]["code"] == "openai_speech_not_configured"
 
+
+def test_speech_upload_requires_per_request_cloud_consent(monkeypatch):
+    from app import main
+
+    class FakeAdapter:
+        is_configured = True
+
+    monkeypatch.setattr(main, "OpenAISpeechAdapter", FakeAdapter)
+    response = client.post(
+        "/v1/speech/transcribe",
+        headers=AUTH,
+        files={"file": ("clip.wav", make_test_wav(), "audio/wav")},
+        data={"cloud_processing_consent": "false", "consent_notice_version": "2026-12-24"},
+    )
+    assert response.status_code == 403
+    assert response.json()["detail"]["code"] == "cloud_processing_consent_required"
 
 def test_speech_endpoint_returns_explicit_chunk_timestamp_limits(monkeypatch):
     import asyncio
@@ -198,7 +224,7 @@ def test_speech_endpoint_returns_explicit_chunk_timestamp_limits(monkeypatch):
         "/v1/speech/transcribe",
         headers=AUTH,
         files={"file": ("clip.wav", make_test_wav(), "audio/wav")},
-        data={"chunk_start_ms": "500", "full_audio_duration_ms": "2000"},
+        data={"chunk_start_ms": "500", "full_audio_duration_ms": "2000", "cloud_processing_consent": "true", "consent_notice_version": "2026-12-24"},
     )
     assert response.status_code == 200
     data = response.json()
@@ -223,6 +249,7 @@ def test_speech_endpoint_rejects_invalid_wav(monkeypatch):
         "/v1/speech/transcribe",
         headers=AUTH,
         files={"file": ("bad.wav", b"not wav", "audio/wav")},
+        data={"cloud_processing_consent": "true", "consent_notice_version": "2026-12-24"},
     )
     assert response.status_code == 422
     assert response.json()["detail"]["code"] == "invalid_audio_request"
