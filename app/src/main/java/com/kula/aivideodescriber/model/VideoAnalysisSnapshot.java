@@ -17,18 +17,21 @@ public final class VideoAnalysisSnapshot {
     private final VideoStoryContext storyContext;
     private final VideoEvidenceReview evidenceReview;
     private final VideoNarrativeContext narrativeContext;
+    private final VideoTerminologyGlossary terminologyGlossary;
     private final List<String> eventIds;
 
     private VideoAnalysisSnapshot(VideoTimeline timeline,
                                   VideoEvidenceIndex evidenceIndex,
                                   VideoStoryContext storyContext,
                                   VideoEvidenceReview evidenceReview,
-                                  VideoNarrativeContext narrativeContext) {
+                                  VideoNarrativeContext narrativeContext,
+                                  VideoTerminologyGlossary terminologyGlossary) {
         this.timeline = timeline;
         this.evidenceIndex = evidenceIndex;
         this.storyContext = storyContext;
         this.evidenceReview = evidenceReview;
         this.narrativeContext = narrativeContext;
+        this.terminologyGlossary = terminologyGlossary;
         List<String> ids = new ArrayList<>();
         for (VideoEvent event : timeline.getEvents()) {
             ids.add(event.getId());
@@ -46,7 +49,8 @@ public final class VideoAnalysisSnapshot {
             List<EvidenceReference> evidence,
             List<VideoEvidenceReview.Finding> findings) {
         return create(durationMs, events, evidence, findings,
-                Collections.<VideoNarrativeContext.Claim>emptyList());
+                Collections.<VideoNarrativeContext.Claim>emptyList(),
+                Collections.<VideoTerminologyGlossary.Entry>emptyList());
     }
 
     /** Creates a snapshot with optional analyzer-supplied narrative claims. */
@@ -56,14 +60,28 @@ public final class VideoAnalysisSnapshot {
             List<EvidenceReference> evidence,
             List<VideoEvidenceReview.Finding> findings,
             List<VideoNarrativeContext.Claim> claims) {
+        return create(durationMs, events, evidence, findings, claims,
+                Collections.<VideoTerminologyGlossary.Entry>emptyList());
+    }
+
+    /** Creates a snapshot with narrative claims and approved terminology mappings. */
+    public static VideoAnalysisSnapshot create(
+            long durationMs,
+            List<VideoEvent> events,
+            List<EvidenceReference> evidence,
+            List<VideoEvidenceReview.Finding> findings,
+            List<VideoNarrativeContext.Claim> claims,
+            List<VideoTerminologyGlossary.Entry> glossaryEntries) {
         VideoTimeline timeline = VideoTimeline.create(durationMs, events);
         VideoEvidenceIndex evidenceIndex = VideoEvidenceIndex.create(timeline, evidence);
         VideoStoryContext storyContext = VideoStoryContext.from(timeline);
         VideoEvidenceReview evidenceReview = VideoEvidenceReview.create(timeline, findings);
         VideoNarrativeContext narrativeContext = VideoNarrativeContext.create(
                 storyContext, evidenceReview, claims);
+        VideoTerminologyGlossary terminologyGlossary = VideoTerminologyGlossary.create(
+                timeline, glossaryEntries);
         return new VideoAnalysisSnapshot(timeline, evidenceIndex, storyContext,
-                evidenceReview, narrativeContext);
+                evidenceReview, narrativeContext, terminologyGlossary);
     }
 
     public VideoTimeline getTimeline() { return timeline; }
@@ -71,6 +89,7 @@ public final class VideoAnalysisSnapshot {
     public VideoStoryContext getStoryContext() { return storyContext; }
     public VideoEvidenceReview getEvidenceReview() { return evidenceReview; }
     public VideoNarrativeContext getNarrativeContext() { return narrativeContext; }
+    public VideoTerminologyGlossary getTerminologyGlossary() { return terminologyGlossary; }
     public List<String> getEventIds() { return eventIds; }
     public long getDurationMs() { return timeline.getDurationMs(); }
 }
