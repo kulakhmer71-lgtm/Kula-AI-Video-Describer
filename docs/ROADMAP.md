@@ -24,6 +24,7 @@ See [EXPRESSIVE_KHMER_DUBBING_PLAN.md](EXPRESSIVE_KHMER_DUBBING_PLAN.md) for spe
 
 - [x] Add evidence-backed vocal-delivery profile data model for timestamped speaker segments (data foundation only; no audio classifier or speech synthesis yet).
 - [x] Add stable per-speaker synthetic voice assignment model with user override and neutral/masculine/feminine voice presentation choices.
+- [x] Add capability-aware expressive performance planning that clamps supported controls and records neutral fallback when a voice engine lacks a feature (planning model only).
 - [ ] Implement audio speaker diarization and vocal-delivery recognition with calibrated confidence.
 - [ ] Connect delivery profiles and stable speaker assignments to licensed Khmer expressive TTS voices.
 - [ ] Evaluate timing, speaker consistency, intelligibility, voice presentation, and expressive fidelity with Khmer listeners, including blind/low-vision users.
