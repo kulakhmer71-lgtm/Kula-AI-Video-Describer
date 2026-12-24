@@ -98,6 +98,7 @@ public final class VideoAnalysisSnapshot {
                 storyContext, evidenceReview, claims);
         VideoTerminologyGlossary terminologyGlossary = VideoTerminologyGlossary.create(
                 timeline, glossaryEntries);
+        VideoEventRelationGraph relationGraph = VideoEventRelationGraph.create(timeline, relations);
         return new VideoAnalysisSnapshot(timeline, evidenceIndex, storyContext,
                 evidenceReview, narrativeContext, terminologyGlossary, relationGraph);
     }
