@@ -3,23 +3,24 @@ from __future__ import annotations
 
 import hmac
 import os
-from enum import Enum
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.providers import NoProviderAvailable, ProviderName, ProviderRouter
+
 app = FastAPI(
     title="Kula AI Video Describer Backend",
-    version="0.1.0",
-    description="Secure API foundation; AI processing is not configured yet.",
+    version="0.2.0",
+    description="Secure API and provider-routing foundation; AI processing is not configured yet.",
 )
 
 MAX_REQUEST_BYTES = int(os.getenv("BACKEND_MAX_REQUEST_BYTES", "16384"))
+provider_router = ProviderRouter()
 
 
-class TaskType(str, Enum):
-    CAPABILITIES = "capabilities"
+class TaskType(str):
     VIDEO_ANALYSIS = "video_analysis"
     SPEECH_TRANSCRIPTION = "speech_transcription"
     KHMER_TRANSLATION = "khmer_translation"
@@ -29,8 +30,14 @@ class TaskType(str, Enum):
 
 class JobRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    task: TaskType
+    task: str = Field(pattern="^(video_analysis|speech_transcription|khmer_translation|ocr|khmer_dubbing)$")
     client_request_id: str | None = Field(default=None, max_length=80)
+
+
+class RoutingPreviewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    task: str = Field(pattern="^(video_analysis|speech_transcription|khmer_translation|ocr|khmer_dubbing)$")
+    preferred_provider: ProviderName | None = None
 
 
 def require_api_token(
@@ -63,9 +70,10 @@ async def enforce_request_size(request: Request, call_next):
     body = await request.body()
     if len(body) > MAX_REQUEST_BYTES:
         return await _too_large_response()
-    # Re-expose the consumed body to downstream request parsing.
+
     async def receive():
         return {"type": "http.request", "body": body, "more_body": False}
+
     request._receive = receive
     return await call_next(request)
 
@@ -82,21 +90,22 @@ async def _bad_length_response():
 
 @app.get("/health")
 async def health():
-    # Deliberately reveals no credentials, provider status, or deployment details.
     return {"status": "ok", "service": "kula-ai-video-describer"}
 
 
 @app.get("/v1/capabilities", dependencies=[Depends(require_api_token)])
 async def capabilities():
+    provider_status = {
+        item.name.value: {
+            "adapter_implemented": item.implemented,
+            "supported_tasks": list(item.supported_tasks),
+        }
+        for item in provider_router.statuses()
+    }
     return {
         "backend_api": True,
         "provider_processing": False,
-        "providers": {
-            "gemini": {"configured": False},
-            "openai": {"configured": False},
-            "claude": {"configured": False},
-            "offline": {"available": False},
-        },
+        "providers": provider_status,
         "tasks": {
             "video_analysis": False,
             "speech_transcription": False,
@@ -107,15 +116,27 @@ async def capabilities():
     }
 
 
+@app.post("/v1/routing/preview", dependencies=[Depends(require_api_token)])
+async def routing_preview(payload: RoutingPreviewRequest):
+    """Preview routing only; this endpoint does not execute an AI task."""
+    try:
+        selected = provider_router.select(payload.task, payload.preferred_provider)
+    except NoProviderAvailable:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={"code": "no_provider_available", "task": payload.task},
+        )
+    return {"task": payload.task, "selected_provider": selected.name.value, "executed": False}
+
+
 @app.post("/v1/jobs", status_code=status.HTTP_501_NOT_IMPLEMENTED,
           dependencies=[Depends(require_api_token)])
 async def submit_job(payload: JobRequest):
-    # Do not pretend to enqueue work until storage, queueing, and processors exist.
     raise HTTPException(
         status_code=status.HTTP_501_NOT_IMPLEMENTED,
         detail={
             "code": "processing_not_implemented",
-            "message": "The secure API foundation exists, but AI job processing is not connected yet.",
-            "requested_task": payload.task.value,
+            "message": "The secure API and routing contract exist, but AI job processing is not connected yet.",
+            "requested_task": payload.task,
         },
     )
