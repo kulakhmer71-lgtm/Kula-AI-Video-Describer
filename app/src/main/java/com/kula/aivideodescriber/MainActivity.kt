@@ -32,6 +32,7 @@ class MainActivity : Activity() {
     private lateinit var videoPreview: VideoView
     private lateinit var playVideoButton: Button
     private lateinit var pauseVideoButton: Button
+    private lateinit var offlineScanButton: Button
     private var selectedVideoUri: Uri? = null
     private lateinit var backendUrlInput: EditText
     private lateinit var backendTokenInput: EditText
@@ -146,6 +147,13 @@ class MainActivity : Activity() {
             }
         }
 
+        offlineScanButton = Button(this).apply {
+            text = getString(R.string.offline_scan_button)
+            contentDescription = getString(R.string.offline_scan_accessibility)
+            isEnabled = false
+            setOnClickListener { runOfflineMediaScan() }
+        }
+
         val cloudProcessingSetting = Switch(this).apply {
             text = getString(R.string.setting_cloud_processing)
             contentDescription = getString(R.string.setting_cloud_processing_accessibility)
@@ -241,6 +249,7 @@ class MainActivity : Activity() {
         ))
         root.addView(playVideoButton)
         root.addView(pauseVideoButton)
+        root.addView(offlineScanButton)
         root.addView(cloudProcessingSetting)
         root.addView(cloudProcessingHelp)
         root.addView(adultSceneSetting)
@@ -356,8 +365,37 @@ class MainActivity : Activity() {
         videoPreview.visibility = View.VISIBLE
         playVideoButton.isEnabled = true
         pauseVideoButton.isEnabled = true
+        offlineScanButton.isEnabled = true
         transcribeButton.isEnabled = true
         videoPreview.setVideoURI(uri)
+    }
+
+    private fun runOfflineMediaScan() {
+        val uri = selectedVideoUri ?: run {
+            updateStatus(getString(R.string.backend_no_video))
+            return
+        }
+        offlineScanButton.isEnabled = false
+        transcriptView.text = getString(R.string.offline_scan_running)
+        updateStatus(getString(R.string.offline_scan_running))
+        Thread {
+            val result = runCatching {
+                OfflineVideoDiagnostics.scan(this, uri)
+            }
+            runOnUiThread {
+                result.onSuccess { report ->
+                    transcriptView.text = report.toLocalizedText(this)
+                    updateStatus(getString(R.string.offline_scan_complete))
+                }.onFailure { error ->
+                    transcriptView.text = getString(
+                        R.string.offline_scan_failed_detail,
+                        error.message ?: error.javaClass.simpleName
+                    )
+                    updateStatus(getString(R.string.offline_scan_failed))
+                }
+                offlineScanButton.isEnabled = selectedVideoUri != null
+            }
+        }.start()
     }
 
     private fun acceptVideoUri(uri: Uri, intentMimeType: String?): Boolean {
