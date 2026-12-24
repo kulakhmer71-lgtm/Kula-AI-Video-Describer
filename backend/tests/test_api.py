@@ -126,3 +126,91 @@ def test_transcript_validation_rejects_bad_timestamps():
         },
     )
     assert response.status_code == 422
+
+
+
+def make_test_wav():
+    import io
+    import wave
+
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(16000)
+        wav.writeframes(b"\\x00\\x00" * 16000)
+    return buffer.getvalue()
+
+
+def test_speech_endpoint_requires_auth_and_provider_key(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    wav_bytes = make_test_wav()
+    response = client.post(
+        "/v1/speech/transcribe",
+        files={"file": ("clip.wav", wav_bytes, "audio/wav")},
+    )
+    assert response.status_code == 401
+    response = client.post(
+        "/v1/speech/transcribe",
+        headers=AUTH,
+        files={"file": ("clip.wav", wav_bytes, "audio/wav")},
+    )
+    assert response.status_code == 503
+    assert response.json()["detail"]["code"] == "openai_speech_not_configured"
+
+
+def test_speech_endpoint_returns_explicit_chunk_timestamp_limits(monkeypatch):
+    import asyncio
+    from app import main
+    from app.speech import TranscriptResult, TranscriptSegment
+
+    class FakeAdapter:
+        is_configured = True
+
+        async def transcribe_wav(self, audio_bytes, **kwargs):
+            return TranscriptResult(
+                audio_duration_ms=2000,
+                detected_languages=("en",),
+                segments=(
+                    TranscriptSegment(
+                        start_ms=500,
+                        end_ms=1500,
+                        text="A test transcript",
+                        language="en",
+                    ),
+                ),
+            )
+
+    monkeypatch.setattr(main, "OpenAISpeechAdapter", FakeAdapter)
+    response = client.post(
+        "/v1/speech/transcribe",
+        headers=AUTH,
+        files={"file": ("clip.wav", make_test_wav(), "audio/wav")},
+        data={"chunk_start_ms": "500", "full_audio_duration_ms": "2000"},
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["recognition_executed"] is True
+    assert data["timestamp_granularity"] == "audio_chunk"
+    assert data["word_timestamps_available"] is False
+    assert data["speaker_diarization_available"] is False
+    assert data["transcript"]["segments"][0]["start_ms"] == 500
+
+
+def test_speech_endpoint_rejects_invalid_wav(monkeypatch):
+    from app import main
+
+    class FakeAdapter:
+        is_configured = True
+
+        async def transcribe_wav(self, audio_bytes, **kwargs):
+            raise ValueError("bad wav")
+
+    monkeypatch.setattr(main, "OpenAISpeechAdapter", FakeAdapter)
+    response = client.post(
+        "/v1/speech/transcribe",
+        headers=AUTH,
+        files={"file": ("bad.wav", b"not wav", "audio/wav")},
+    )
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "invalid_audio_request"
