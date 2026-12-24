@@ -6,6 +6,7 @@ from app.main import app
 
 client = TestClient(app)
 TOKEN = "test-secret-token"
+AUTH = {"Authorization": f"Bearer {TOKEN}"}
 
 
 def setup_function():
@@ -18,22 +19,21 @@ def test_health_is_available_without_auth():
     assert response.json()["status"] == "ok"
 
 
-def test_capabilities_requires_auth():
+def test_capabilities_requires_auth_and_reports_placeholders():
     assert client.get("/v1/capabilities").status_code == 401
-    response = client.get("/v1/capabilities", headers={"Authorization": f"Bearer {TOKEN}"})
+    response = client.get("/v1/capabilities", headers=AUTH)
     assert response.status_code == 200
     data = response.json()
     assert data["provider_processing"] is False
-    assert data["providers"]["gemini"]["configured"] is False
-    assert data["providers"]["openai"]["configured"] is False
-    assert data["providers"]["claude"]["configured"] is False
-    assert data["providers"]["offline"]["available"] is False
+    for name in ("gemini", "openai", "claude", "offline"):
+        assert data["providers"][name]["adapter_implemented"] is False
+        assert data["providers"][name]["supported_tasks"] == []
 
 
 def test_job_submission_does_not_claim_to_process():
     response = client.post(
         "/v1/jobs",
-        headers={"Authorization": f"Bearer {TOKEN}"},
+        headers=AUTH,
         json={"task": "khmer_translation"},
     )
     assert response.status_code == 501
@@ -43,17 +43,40 @@ def test_job_submission_does_not_claim_to_process():
 def test_unknown_request_fields_are_rejected():
     response = client.post(
         "/v1/jobs",
-        headers={"Authorization": f"Bearer {TOKEN}"},
+        headers=AUTH,
         json={"task": "ocr", "api_key": "should-not-be-accepted"},
     )
     assert response.status_code == 422
+
+
+def test_unsupported_task_is_rejected():
+    response = client.post(
+        "/v1/jobs",
+        headers=AUTH,
+        json={"task": "invented_task"},
+    )
+    assert response.status_code == 422
+
+
+def test_routing_preview_is_authenticated_and_does_not_fake_provider():
+    assert client.post(
+        "/v1/routing/preview",
+        json={"task": "speech_transcription"},
+    ).status_code == 401
+    response = client.post(
+        "/v1/routing/preview",
+        headers=AUTH,
+        json={"task": "speech_transcription", "preferred_provider": "openai"},
+    )
+    assert response.status_code == 503
+    assert response.json()["detail"]["code"] == "no_provider_available"
 
 
 def test_oversized_request_is_rejected(monkeypatch):
     monkeypatch.setattr("app.main.MAX_REQUEST_BYTES", 32)
     response = client.post(
         "/v1/jobs",
-        headers={"Authorization": f"Bearer {TOKEN}"},
+        headers=AUTH,
         json={"task": "video_analysis", "client_request_id": "x" * 100},
     )
     assert response.status_code == 413
