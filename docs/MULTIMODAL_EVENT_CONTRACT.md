@@ -149,3 +149,17 @@ Validation rules:
 - Claims are exposed in chronological order and immutable collections.
 
 The model does not generate summaries, infer intent, decide whether events are causally related, or improve the analyzer's confidence. In particular, an interpretation remains an analyzer-supplied hypothesis and must not be narrated as a directly observed fact. Empty narrative claims mean no narrative claims were supplied, not that the video has no story. `VideoAnalysisSnapshot` now optionally accepts these claims and validates them against the same timeline, scene grouping, and review findings.
+
+
+## Consistent terminology and Khmer glossary
+
+`VideoTerminologyGlossary` stores job-local term mappings supplied by a future analyzer or translation service. Each entry contains the source term, its approved Khmer rendering, source language, category, aliases, confidence, and one or more supporting timeline event IDs.
+
+The glossary:
+- Uses exact source-term/alias lookup with case-insensitive matching for Latin-script terms.
+- Rejects duplicate IDs, duplicate source terms/aliases, invalid confidence, and unknown event references.
+- Keeps entries and aliases immutable.
+- Returns no mapping for an unknown term; callers must not invent a Khmer rendering or silently select a similar entry.
+- Keeps names, speaker labels, place names, organizations, objects, and technical/general terms categorized separately.
+
+The glossary does not translate terms, identify a person, infer that two different names refer to the same entity, or persist information outside the current video job. A future translator may use approved entries to keep names and terminology consistent across scenes while preserving the source meaning.
