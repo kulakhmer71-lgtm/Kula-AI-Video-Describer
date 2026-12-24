@@ -45,7 +45,8 @@ Report source changes, CI build results, and physical-device test results separa
 ## Phase 2A – Deep understanding quality
 - [x] Define timestamped event/evidence schema and confidence policy.
 - [x] Add validated scene-scoped and whole-video narrative claim context.
-- [ ] Build scene segmentation, adaptive frame sampling, and audio segmentation.
+- [x] Add deterministic, budget-limited adaptive frame-sampling plan using uniform coverage, scene-transition windows, and high-priority event timestamps (planning model only; no frame decoding or scene detection).
+- [ ] Implement scene segmentation, execute frame extraction from sampling plans, and add audio segmentation.
 - [ ] Add visual grounding, OCR, ASR, language detection, speaker-turn and sound-event adapters.
 - [ ] Fuse multimodal evidence into a chronological event timeline.
 - [x] Add validated analyzer-reported event relationship graph (non-causal relation types).
