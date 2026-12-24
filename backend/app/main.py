@@ -5,11 +5,12 @@ import hmac
 import os
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.providers import NoProviderAvailable, ProviderName, ProviderRouter
 from app.speech import TranscriptResult
+from app.openai_speech import MAX_AUDIO_BYTES, OpenAISpeechAdapter, SpeechProviderError
 
 app = FastAPI(
     title="Kula AI Video Describer Backend",
@@ -18,6 +19,7 @@ app = FastAPI(
 )
 
 MAX_REQUEST_BYTES = int(os.getenv("BACKEND_MAX_REQUEST_BYTES", "16384"))
+MAX_AUDIO_REQUEST_BYTES = MAX_AUDIO_BYTES + 128 * 1024
 provider_router = ProviderRouter()
 
 
@@ -62,14 +64,15 @@ def require_api_token(
 @app.middleware("http")
 async def enforce_request_size(request: Request, call_next):
     content_length = request.headers.get("content-length")
+    request_limit = MAX_AUDIO_REQUEST_BYTES if request.url.path == "/v1/speech/transcribe" else MAX_REQUEST_BYTES
     if content_length:
         try:
-            if int(content_length) > MAX_REQUEST_BYTES:
+            if int(content_length) > request_limit:
                 return await _too_large_response()
         except ValueError:
             return await _bad_length_response()
     body = await request.body()
-    if len(body) > MAX_REQUEST_BYTES:
+    if len(body) > request_limit:
         return await _too_large_response()
 
     async def receive():
@@ -129,6 +132,36 @@ async def routing_preview(payload: RoutingPreviewRequest):
         )
     return {"task": payload.task, "selected_provider": selected.name.value, "executed": False}
 
+
+
+@app.post("/v1/speech/transcribe", dependencies=[Depends(require_api_token)])
+async def transcribe_speech(
+    file: UploadFile = File(...),
+    languages: list[str] = Form(default=[]),
+    chunk_start_ms: int = Form(default=0, ge=0),
+    full_audio_duration_ms: int | None = Form(default=None, gt=0),
+):
+    """Transcribe one bounded PCM16 WAV chunk; timestamps are chunk-level only."""
+    audio_bytes = await file.read(MAX_AUDIO_BYTES + 1)
+    await file.close()
+    if not audio_bytes or len(audio_bytes) > MAX_AUDIO_BYTES:
+        raise HTTPException(status_code=413, detail={"code": "audio_file_too_large_or_empty", "max_bytes": MAX_AUDIO_BYTES})
+    adapter = OpenAISpeechAdapter()
+    if not adapter.is_configured:
+        raise HTTPException(status_code=503, detail={"code": "openai_speech_not_configured"})
+    try:
+        transcript = await adapter.transcribe_wav(audio_bytes, chunk_start_ms=chunk_start_ms, full_audio_duration_ms=full_audio_duration_ms, language_hints=languages)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail={"code": "invalid_audio_request"}) from exc
+    except SpeechProviderError as exc:
+        raise HTTPException(status_code=502, detail={"code": "speech_provider_request_failed"}) from exc
+    return {
+        "recognition_executed": True,
+        "timestamp_granularity": "audio_chunk",
+        "word_timestamps_available": False,
+        "speaker_diarization_available": False,
+        "transcript": transcript.model_dump(mode="json"),
+    }
 
 
 @app.post("/v1/transcripts/validate", dependencies=[Depends(require_api_token)])
