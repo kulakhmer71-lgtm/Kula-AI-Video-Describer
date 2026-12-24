@@ -23,7 +23,7 @@ public class VideoTerminologyGlossaryTest {
     @Test
     public void findsSourceTermAndAliasesCaseInsensitively() {
         VideoTerminologyGlossary glossary = VideoTerminologyGlossary.create(timeline(),
-                Collections.singletonList(entry("name_1", "Sokha", "សុខា", "Mr. Sokha", "SOKHA")));
+                Collections.singletonList(entry("name_1", "Sokha", "សុខា", "Mr. Sokha")));
         assertEquals("សុខា", glossary.find(" sokha ").getKhmerTerm());
         assertEquals("សុខា", glossary.find("MR. SOKHA").getKhmerTerm());
     }
@@ -31,7 +31,7 @@ public class VideoTerminologyGlossaryTest {
     @Test(expected = IllegalArgumentException.class)
     public void rejectsUnknownEventReferences() {
         VideoTerminologyGlossary.Entry bad = new VideoTerminologyGlossary.Entry(
-                "term", "quantum", "ឃ្វాంటុំ", "en",
+                "term", "quantum", "ក្វង់តុំ", "en",
                 VideoTerminologyGlossary.Category.TECHNICAL_TERM,
                 Collections.<String>emptyList(), Collections.singletonList("missing"), 0.8);
         VideoTerminologyGlossary.create(timeline(), Collections.singletonList(bad));
