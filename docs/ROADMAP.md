@@ -27,7 +27,8 @@ See [EXPRESSIVE_KHMER_DUBBING_PLAN.md](EXPRESSIVE_KHMER_DUBBING_PLAN.md) for spe
 - [x] Add capability-aware expressive performance planning that clamps supported controls and records neutral fallback when a voice engine lacks a feature (planning model only).
 - [x] Add timestamped speech/non-speech audio-turn and overlap-preserving chronological timeline models (data foundation only; no audio decoding or recognition yet).
 - [x] Add bounded Android MediaExtractor streaming for compressed packets from the first audio track (extraction only; no PCM decoding or AI recognition).
-- [ ] Implement MediaCodec PCM decoding, voice activity detection, speech recognition, speaker diarization, and vocal-delivery recognition with calibrated confidence.
+- [x] Add bounded MediaCodec decoding of the first audio track into timestamped PCM chunks (device-codec dependent; no resampling or AI recognition yet).
+- [ ] Implement PCM normalization, voice activity detection, speech recognition, speaker diarization, and vocal-delivery recognition with calibrated confidence.
 - [ ] Connect delivery profiles and stable speaker assignments to licensed Khmer expressive TTS voices.
 - [ ] Evaluate timing, speaker consistency, intelligibility, voice presentation, and expressive fidelity with Khmer listeners, including blind/low-vision users.
 - [ ] Detect compatible Khmer TTS engines on the device.
