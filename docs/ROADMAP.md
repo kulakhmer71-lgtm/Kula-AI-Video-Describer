@@ -63,3 +63,15 @@ Report source changes, CI build results, and physical-device test results separa
 - [ ] Add selective verification for contradictions and uncertain/high-impact events.
 - [ ] Add Khmer narration planner that avoids dialogue overlap and prioritizes accessibility.
 - [ ] Create diverse benchmark clips and human evaluation with Khmer speakers and blind/low-vision users.
+
+## Phase 2B – Complete visual coverage and factual reporting
+- [x] Define a complete visual truth policy for people, anatomy, objects, places, text, actions, spatial relationships, and audio context.
+- [ ] Extend body-region observations to distinguish visible, partly visible, clothing-covered, occluded, out-of-frame, and unclear states.
+- [ ] Implement actual body-region and object detection adapters; checklist values must come from model observations, not defaults.
+- [ ] Add evidence-linked detail records for objects, clothing, environment, spatial relationships, and readable text.
+- [ ] Add adaptive frame sampling and targeted re-analysis for important or uncertain intervals.
+- [ ] Calibrate confidence and measure missed detections, false positives, and uncertainty across diverse video conditions.
+- [ ] Validate Khmer narration with blind and low-vision users; ensure relevant observations are not silently omitted.
+- [ ] Show processing-stage status so a data model or partial analysis is never presented as complete understanding.
+
+The detailed requirements are in [COMPLETE_VISUAL_TRUTH_POLICY.md](COMPLETE_VISUAL_TRUTH_POLICY.md).
