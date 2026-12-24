@@ -15,7 +15,12 @@ import android.widget.TextView
 class MainActivity : Activity() {
 
     private lateinit var statusView: TextView
-    private val requestVideo = 1001
+    private var selectedVideoUri: Uri? = null
+
+    companion object {
+        private const val REQUEST_VIDEO = 1001
+        private const val STATE_SELECTED_VIDEO_URI = "selected_video_uri"
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,7 +66,18 @@ class MainActivity : Activity() {
         root.addView(statusView)
         setContentView(root)
 
-        handleIncomingIntent(intent)
+        val restoredUri = savedInstanceState?.getString(STATE_SELECTED_VIDEO_URI)
+        if (restoredUri != null) {
+            selectedVideoUri = Uri.parse(restoredUri)
+            updateStatus(getString(R.string.status_selected))
+        } else {
+            handleIncomingIntent(intent)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        selectedVideoUri?.let { outState.putString(STATE_SELECTED_VIDEO_URI, it.toString()) }
+        super.onSaveInstanceState(outState)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -71,38 +87,89 @@ class MainActivity : Activity() {
     }
 
     private fun openVideoPicker() {
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+        val pickerIntent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "video/*"
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
         }
-        startActivityForResult(intent, requestVideo)
+        startActivityForResult(pickerIntent, REQUEST_VIDEO)
     }
 
-    @Deprecated("Uses the platform activity-result callback for the initial foundation.")
+    @Deprecated("Kept for compatibility with the current minimal Android foundation.")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == requestVideo && resultCode == RESULT_OK) {
-            val uri: Uri = data?.data ?: return
-            try {
-                contentResolver.takePersistableUriPermission(
-                    uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION
-                )
-            } catch (_: SecurityException) {
-                // Some document providers grant only temporary access.
-            }
-            updateStatus(getString(R.string.status_selected))
+        if (requestCode != REQUEST_VIDEO || resultCode != RESULT_OK) return
+
+        val uri = data?.data
+        if (uri == null) {
+            updateStatus(getString(R.string.status_invalid_video))
+            return
         }
+
+        if (!acceptVideoUri(uri, data.type)) return
+        persistReadPermissionIfAvailable(uri, data.flags)
+        selectedVideoUri = uri
+        updateStatus(getString(R.string.status_selected))
     }
 
     private fun handleIncomingIntent(incoming: Intent?) {
-        when (incoming?.action) {
-            Intent.ACTION_SEND, Intent.ACTION_VIEW -> {
-                val sharedUri = incoming.data ?: getSharedStreamUri(incoming)
-                if (sharedUri != null) {
+        if (incoming == null) return
+
+        when (incoming.action) {
+            Intent.ACTION_SEND -> {
+                val sharedUri = getSharedStreamUri(incoming)
+                if (sharedUri == null) {
+                    updateStatus(getString(R.string.status_invalid_video))
+                } else if (acceptVideoUri(sharedUri, incoming.type)) {
+                    persistReadPermissionIfAvailable(sharedUri, incoming.flags)
+                    selectedVideoUri = sharedUri
                     updateStatus(getString(R.string.status_shared))
                 }
             }
+
+            Intent.ACTION_VIEW -> {
+                val uri = incoming.data
+                if (uri == null) {
+                    updateStatus(getString(R.string.status_invalid_video))
+                } else if (uri.scheme.equals("http", ignoreCase = true) ||
+                    uri.scheme.equals("https", ignoreCase = true)
+                ) {
+                    updateStatus(getString(R.string.status_link_not_supported))
+                } else if (acceptVideoUri(uri, incoming.type)) {
+                    persistReadPermissionIfAvailable(uri, incoming.flags)
+                    selectedVideoUri = uri
+                    updateStatus(getString(R.string.status_shared))
+                }
+            }
+        }
+    }
+
+    private fun acceptVideoUri(uri: Uri, intentMimeType: String?): Boolean {
+        val scheme = uri.scheme?.lowercase()
+        if (scheme != "content" && scheme != "file") {
+            updateStatus(getString(R.string.status_invalid_video))
+            return false
+        }
+
+        val resolvedMimeType = runCatching { contentResolver.getType(uri) }.getOrNull()
+        val mimeType = resolvedMimeType ?: intentMimeType
+        if (mimeType.isNullOrBlank() || !mimeType.startsWith("video/", ignoreCase = true)) {
+            updateStatus(getString(R.string.status_invalid_video))
+            return false
+        }
+        return true
+    }
+
+    private fun persistReadPermissionIfAvailable(uri: Uri, intentFlags: Int) {
+        val hasReadGrant = intentFlags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0
+        val hasPersistableGrant = intentFlags and Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION != 0
+        if (!hasReadGrant || !hasPersistableGrant) return
+
+        runCatching {
+            contentResolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION
+            )
         }
     }
 
