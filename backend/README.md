@@ -30,6 +30,8 @@ Run tests:
 pytest -q
 ```
 
+The backend test suite runs both synchronous API validation and asynchronous provider-adapter tests.
+
 ## Endpoints
 
 - `GET /health`: minimal liveness check.
