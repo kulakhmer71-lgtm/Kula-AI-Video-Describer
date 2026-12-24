@@ -20,6 +20,12 @@
 - [ ] Time-aligned result delivery.
 
 ## Phase 3 – Khmer voice and mixing
+
+- [x] Add evidence-backed vocal-delivery profile data model for timestamped speaker segments (data foundation only; no audio classifier or speech synthesis yet).
+- [x] Add stable per-speaker synthetic voice assignment model with user override and neutral/masculine/feminine voice presentation choices.
+- [ ] Implement audio speaker diarization and vocal-delivery recognition with calibrated confidence.
+- [ ] Connect delivery profiles and stable speaker assignments to licensed Khmer expressive TTS voices.
+- [ ] Evaluate timing, speaker consistency, intelligibility, voice presentation, and expressive fidelity with Khmer listeners, including blind/low-vision users.
 - [ ] Detect compatible Khmer TTS engines on the device.
 - [ ] Integrate selectable app-supported voice output.
 - [ ] Add dubbing timeline and synchronization.
