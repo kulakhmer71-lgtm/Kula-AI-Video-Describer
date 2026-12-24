@@ -22,6 +22,8 @@ public final class VideoAnalysisSnapshot {
     private final VideoEventRelationGraph relationGraph;
     private final List<VideoPersonAppearance> personAppearances;
     private final List<VideoHumanMotion> humanMotions;
+    private final List<VideoHumanAffect> humanAffects;
+    private final List<VideoApparentAge> apparentAges;
     private final List<String> eventIds;
 
     private VideoAnalysisSnapshot(VideoTimeline timeline,
@@ -32,7 +34,9 @@ public final class VideoAnalysisSnapshot {
                                   VideoTerminologyGlossary terminologyGlossary,
                                   VideoEventRelationGraph relationGraph,
                                   List<VideoPersonAppearance> personAppearances,
-                                  List<VideoHumanMotion> humanMotions) {
+                                  List<VideoHumanMotion> humanMotions,
+                                  List<VideoHumanAffect> humanAffects,
+                                  List<VideoApparentAge> apparentAges) {
         this.timeline = timeline;
         this.evidenceIndex = evidenceIndex;
         this.storyContext = storyContext;
@@ -44,6 +48,8 @@ public final class VideoAnalysisSnapshot {
         this.personAppearances = Collections.unmodifiableList(
                 new ArrayList<>(personAppearances));
         this.humanMotions = Collections.unmodifiableList(new ArrayList<>(humanMotions));
+        this.humanAffects = Collections.unmodifiableList(new ArrayList<>(humanAffects));
+        this.apparentAges = Collections.unmodifiableList(new ArrayList<>(apparentAges));
         List<String> ids = new ArrayList<>();
         for (VideoEvent event : timeline.getEvents()) {
             ids.add(event.getId());
@@ -107,7 +113,9 @@ public final class VideoAnalysisSnapshot {
                 timeline, glossaryEntries);
         return create(durationMs, events, evidence, findings, claims, glossaryEntries,
                 relations, Collections.<VideoPersonAppearance>emptyList(),
-                Collections.<VideoHumanMotion>emptyList());
+                Collections.<VideoHumanMotion>emptyList(),
+                Collections.<VideoHumanAffect>emptyList(),
+                Collections.<VideoApparentAge>emptyList());
     }
 
     /** Creates a snapshot with evidence-grounded person appearance descriptions. */
@@ -135,6 +143,25 @@ public final class VideoAnalysisSnapshot {
             List<VideoEventRelationGraph.Relation> relations,
             List<VideoPersonAppearance> personAppearances,
             List<VideoHumanMotion> humanMotions) {
+        return create(durationMs, events, evidence, findings, claims, glossaryEntries,
+                relations, personAppearances, humanMotions,
+                Collections.<VideoHumanAffect>emptyList(),
+                Collections.<VideoApparentAge>emptyList());
+    }
+
+    /** Creates a snapshot with appearance, motion, affect, and broad age observations. */
+    public static VideoAnalysisSnapshot create(
+            long durationMs,
+            List<VideoEvent> events,
+            List<EvidenceReference> evidence,
+            List<VideoEvidenceReview.Finding> findings,
+            List<VideoNarrativeContext.Claim> claims,
+            List<VideoTerminologyGlossary.Entry> glossaryEntries,
+            List<VideoEventRelationGraph.Relation> relations,
+            List<VideoPersonAppearance> personAppearances,
+            List<VideoHumanMotion> humanMotions,
+            List<VideoHumanAffect> humanAffects,
+            List<VideoApparentAge> apparentAges) {
         VideoTimeline timeline = VideoTimeline.create(durationMs, events);
         VideoEvidenceIndex evidenceIndex = VideoEvidenceIndex.create(timeline, evidence);
         VideoStoryContext storyContext = VideoStoryContext.from(timeline);
@@ -180,9 +207,43 @@ public final class VideoAnalysisSnapshot {
                 }
             }
         }
+        if (humanAffects == null || apparentAges == null) {
+            throw new IllegalArgumentException("Human affect and apparent age lists must not be null.");
+        }
+        for (VideoHumanAffect affect : humanAffects) {
+            if (affect == null || affect.getEndMs() > durationMs) {
+                throw new IllegalArgumentException("Human affect must be non-null and within video duration.");
+            }
+            for (String evidenceId : affect.getEvidenceIds()) {
+                EvidenceReference reference = evidenceIndex.getEvidence(evidenceId);
+                if (reference == null || !isCompatibleAffectEvidence(
+                        affect.getEvidenceModality(), reference.getModality())) {
+                    throw new IllegalArgumentException("Human affect references incompatible evidence: " + evidenceId);
+                }
+                if (affect.getStartMs() > reference.getEndMs()
+                        || reference.getStartMs() > affect.getEndMs()) {
+                    throw new IllegalArgumentException("Human affect evidence must overlap its time range: " + evidenceId);
+                }
+            }
+        }
+        for (VideoApparentAge age : apparentAges) {
+            if (age == null || age.getEndMs() > durationMs) {
+                throw new IllegalArgumentException("Apparent age must be non-null and within video duration.");
+            }
+            for (String evidenceId : age.getEvidenceIds()) {
+                EvidenceReference reference = evidenceIndex.getEvidence(evidenceId);
+                if (reference == null || reference.getModality() != EvidenceReference.Modality.VISUAL_FRAME) {
+                    throw new IllegalArgumentException("Apparent age must reference visual-frame evidence: " + evidenceId);
+                }
+                if (age.getStartMs() > reference.getEndMs()
+                        || reference.getStartMs() > age.getEndMs()) {
+                    throw new IllegalArgumentException("Apparent age evidence must overlap its time range: " + evidenceId);
+                }
+            }
+        }
         return new VideoAnalysisSnapshot(timeline, evidenceIndex, storyContext,
                 evidenceReview, narrativeContext, terminologyGlossary, relationGraph,
-                personAppearances, humanMotions);
+                personAppearances, humanMotions, humanAffects, apparentAges);
     }
 
     public VideoTimeline getTimeline() { return timeline; }
@@ -195,6 +256,23 @@ public final class VideoAnalysisSnapshot {
     public VideoEventRelationGraph getRelationGraph() { return relationGraph; }
     public List<VideoPersonAppearance> getPersonAppearances() { return personAppearances; }
     public List<VideoHumanMotion> getHumanMotions() { return humanMotions; }
+    public List<VideoHumanAffect> getHumanAffects() { return humanAffects; }
+    public List<VideoApparentAge> getApparentAges() { return apparentAges; }
     public List<String> getEventIds() { return eventIds; }
     public long getDurationMs() { return timeline.getDurationMs(); }
+
+    private static boolean isCompatibleAffectEvidence(
+            VideoHumanAffect.EvidenceModality requested,
+            EvidenceReference.Modality actual) {
+        if (requested == VideoHumanAffect.EvidenceModality.VISUAL) {
+            return actual == EvidenceReference.Modality.VISUAL_FRAME;
+        }
+        if (requested == VideoHumanAffect.EvidenceModality.AUDIO) {
+            return actual == EvidenceReference.Modality.AUDIO_SEGMENT
+                    || actual == EvidenceReference.Modality.SPEECH_TRANSCRIPT;
+        }
+        return actual == EvidenceReference.Modality.VISUAL_FRAME
+                || actual == EvidenceReference.Modality.AUDIO_SEGMENT
+                || actual == EvidenceReference.Modality.SPEECH_TRANSCRIPT;
+    }
 }
