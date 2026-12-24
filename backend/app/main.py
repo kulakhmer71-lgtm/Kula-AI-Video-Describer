@@ -9,6 +9,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.providers import NoProviderAvailable, ProviderName, ProviderRouter
+from app.speech import TranscriptResult
 
 app = FastAPI(
     title="Kula AI Video Describer Backend",
@@ -127,6 +128,22 @@ async def routing_preview(payload: RoutingPreviewRequest):
             detail={"code": "no_provider_available", "task": payload.task},
         )
     return {"task": payload.task, "selected_provider": selected.name.value, "executed": False}
+
+
+
+@app.post("/v1/transcripts/validate", dependencies=[Depends(require_api_token)])
+async def validate_transcript(payload: TranscriptResult):
+    """Validate a timestamped transcript contract; this endpoint does not perform ASR."""
+    return {
+        "valid": True,
+        "audio_duration_ms": payload.audio_duration_ms,
+        "segment_count": len(payload.segments),
+        "detected_languages": list(payload.detected_languages),
+        "speaker_ids": sorted({
+            segment.speaker_id for segment in payload.segments if segment.speaker_id
+        }),
+        "recognition_executed": False,
+    }
 
 
 @app.post("/v1/jobs", status_code=status.HTTP_501_NOT_IMPLEMENTED,
