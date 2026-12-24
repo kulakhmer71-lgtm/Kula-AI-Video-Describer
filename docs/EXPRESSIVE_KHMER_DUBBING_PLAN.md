@@ -55,6 +55,12 @@ Each voice adapter must declare supported capabilities, for example:
 
 The app must not display controls that the selected engine cannot honor. If an engine supports only plain TTS, label it as standard/neutral output and do not imply cinematic performance matching.
 
+## 5A. Capability-aware performance mapping
+- Convert each evidence-backed source delivery profile into a synthesis plan only after reading the selected engine's declared capabilities.
+- Preserve supported delivery/style controls; clamp rate and pitch to the engine's advertised safe ranges.
+- If a capability is missing, use a neutral value and mark that a fallback was applied. Never silently claim the engine reproduced a shout, whisper, or emotional style it cannot synthesize.
+- The Android-side `VoicePerformancePlan` currently implements this deterministic mapping as a provider-neutral planning model; it does not call a TTS engine or create audio.
+
 ## 6. Audio mixing and synchronization
 - Preserve source timestamps and align dubbed phrase boundaries to the original turn.
 - Support independent original-audio and Khmer-dubbing levels, including reduced or muted original speech.
@@ -78,5 +84,6 @@ Have Khmer speakers and blind/low-vision users evaluate outputs. Keep a neutral 
 ## 8. Current implementation status
 - Data model for evidence-backed, timestamped vocal-delivery profiles: added.
 - Data model for stable per-speaker synthetic voice assignment and user override source: added.
+- Capability-aware mapping from source delivery profiles to bounded synthesis controls, including neutral fallback when the selected engine lacks a feature: added (planning model only).
 - Product requirements and roadmap: updated.
 - Actual audio decoding, diarization, delivery classification, translation, expressive TTS integration, and listening evaluation: not implemented yet.
