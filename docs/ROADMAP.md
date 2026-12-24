@@ -49,7 +49,7 @@ Report source changes, CI build results, and physical-device test results separa
 - [ ] Add visual grounding, OCR, ASR, language detection, speaker-turn and sound-event adapters.
 - [ ] Fuse multimodal evidence into a chronological event timeline.
 - [x] Add validated job-local glossary for consistent names and terminology.
-- [ ] Add cross-segment context memory for entity/speaker continuity.
+- [x] Add cross-segment context memory for entity/speaker continuity (reference-grounded foundation).
 - [ ] Add semantic topic/activity/intent interpretation with observation-vs-inference separation.
 - [ ] Add selective verification for contradictions and uncertain/high-impact events.
 - [ ] Add Khmer narration planner that avoids dialogue overlap and prioritizes accessibility.
