@@ -1,6 +1,6 @@
 # Backend foundation
 
-This is a provider-neutral FastAPI service and routing-contract scaffold. It is **not** an AI processing backend yet.
+This is a provider-neutral FastAPI service with authentication, task routing contracts, and speech-transcript validation. It is **not** an AI processing backend yet.
 
 ## Local setup
 
@@ -33,9 +33,17 @@ pytest -q
 
 - `GET /health`: minimal liveness check.
 - `GET /v1/capabilities`: authenticated, explicit capability status.
-- `POST /v1/jobs`: validates a provider-neutral task request, then returns HTTP 501 until a real queue, storage policy, and processor are implemented.
+- `POST /v1/routing/preview`: authenticated routing preview; it never executes a provider.
+- `POST /v1/transcripts/validate`: validates a supplied timestamped transcript contract; it does not recognize speech.
+- `POST /v1/jobs`: validates task metadata, then returns HTTP 501 until a real queue, storage policy, and processor are implemented.
 
-Protected routes require `Authorization: Bearer <BACKEND_API_TOKEN>`. Request bodies are size-limited. Unknown JSON fields are rejected. The current API accepts task metadata only; it does not accept or store video uploads.
+Protected routes require `Authorization: Bearer <BACKEND_API_TOKEN>`. Request bodies are size-limited. Unknown JSON fields are rejected. The current API accepts task metadata and transcript test data only; it does not accept or store video/audio uploads.
+
+## Speech transcript contract
+
+`app/speech.py` defines a provider-neutral ASR interface and immutable transcript schema. Each segment includes start/end milliseconds, text, a BCP-47 language tag, optional confidence, and optional stable speaker reference. Segments must be ordered by start time and remain within the audio duration. Overlapping segments are allowed so simultaneous speakers are not discarded. The schema validates provider output; it does not itself perform recognition, language identification, or diarization.
+
+The audio pipeline currently present in the Android app extracts and decodes audio, normalizes PCM, assembles timestamped windows, and runs a heuristic energy VAD. It does not yet produce recognized words or identify speakers.
 
 ## Provider routing foundation
 
@@ -45,4 +53,4 @@ The Gemini, OpenAI, Claude, and offline entries are currently deliberate placeho
 
 ## Not implemented
 
-No Gemini, OpenAI, or Claude API calls; no offline model; no job queue; no video upload/storage; no speech recognition, translation, OCR, scene analysis, or Khmer synthesis. Capability responses intentionally report these as unavailable.
+No Gemini, OpenAI, or Claude API calls; no offline model; no job queue; no media upload/storage; no real ASR, automatic language identification, speaker diarization, translation, OCR, scene analysis, or Khmer synthesis. Capability responses intentionally report these as unavailable.
