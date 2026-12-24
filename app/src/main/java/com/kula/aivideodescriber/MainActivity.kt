@@ -182,7 +182,7 @@ class MainActivity : Activity() {
                 ocrModelStatus.text = getString(R.string.offline_ocr_downloading)
                 Thread {
                     val result = runCatching {
-                        var lastPercent = -1
+                        val lastPercentByFile = mutableMapOf<String, Int>()
                         OfflineOcrModelStore.download(this@MainActivity) { fileName, downloaded, total ->
                             val fileIndex = OfflineOcrModelStore.requiredFiles.indexOfFirst {
                                 it.fileName == fileName
@@ -190,8 +190,9 @@ class MainActivity : Activity() {
                             val percent = if (total > 0L) {
                                 ((downloaded * 100L) / total).toInt().coerceIn(0, 100)
                             } else -1
-                            if (percent < 0 || percent == 100 || percent >= lastPercent + 5) {
-                                lastPercent = percent
+                            val previousPercent = lastPercentByFile[fileName] ?: -5
+                            if (percent < 0 || percent == 100 || percent >= previousPercent + 5) {
+                                lastPercentByFile[fileName] = percent
                                 runOnUiThread {
                                     ocrModelStatus.text = if (percent >= 0) {
                                         getString(R.string.offline_ocr_progress, fileIndex, percent)
@@ -208,6 +209,7 @@ class MainActivity : Activity() {
                     runOnUiThread {
                         result.onSuccess {
                             ocrModelStatus.text = getString(R.string.offline_ocr_download_complete)
+                            ocrLoadTestButton.isEnabled = true
                             updateStatus(getString(R.string.offline_ocr_download_complete))
                         }.onFailure { error ->
                             ocrModelStatus.text = getString(
@@ -215,6 +217,35 @@ class MainActivity : Activity() {
                                 error.message ?: error.javaClass.simpleName
                             )
                             updateStatus(getString(R.string.offline_ocr_download_failed))
+                        }
+                        isEnabled = true
+                    }
+                }.start()
+            }
+        }
+
+        val ocrLoadTestButton = Button(this).apply {
+            text = getString(R.string.offline_ocr_test_button)
+            contentDescription = getString(R.string.offline_ocr_test_accessibility)
+            isEnabled = false
+            setOnClickListener {
+                isEnabled = false
+                ocrModelStatus.text = getString(R.string.offline_ocr_testing_models)
+                Thread {
+                    val result = runCatching {
+                        OfflineOcrModelDiagnostics.inspect(this@MainActivity)
+                    }
+                    runOnUiThread {
+                        result.onSuccess { report ->
+                            ocrModelStatus.text = getString(R.string.offline_ocr_models_load_success) +
+                                "\\n" + report
+                            updateStatus(getString(R.string.offline_ocr_models_load_success))
+                        }.onFailure { error ->
+                            ocrModelStatus.text = getString(
+                                R.string.offline_ocr_models_load_failed_detail,
+                                error.message ?: error.javaClass.simpleName
+                            )
+                            updateStatus(getString(R.string.offline_ocr_models_load_failed))
                         }
                         isEnabled = true
                     }
@@ -322,6 +353,7 @@ class MainActivity : Activity() {
         root.addView(ocrHelp)
         root.addView(ocrModelStatus)
         root.addView(ocrDownloadButton)
+        root.addView(ocrLoadTestButton)
         root.addView(cloudProcessingSetting)
         root.addView(cloudProcessingHelp)
         root.addView(adultSceneSetting)
