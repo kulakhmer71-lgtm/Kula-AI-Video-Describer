@@ -163,3 +163,10 @@ The glossary:
 - Keeps names, speaker labels, place names, organizations, objects, and technical/general terms categorized separately.
 
 The glossary does not translate terms, identify a person, infer that two different names refer to the same entity, or persist information outside the current video job. A future translator may use approved entries to keep names and terminology consistent across scenes while preserving the source meaning.
+
+
+## Cross-scene continuity memory
+
+The Android foundation includes `VideoContinuityMemory`, derived from explicit scene groups and analyzer-assigned temporary entity/speaker references. Each track records first/last timestamps, scene indices, supporting event IDs, evidence IDs, and average event confidence. This allows later narration to refer consistently to the same tracked entity or speaker across scenes.
+
+Only an identical opaque reference supplied by the analyzer is linked. Missing references remain unlinked; different references are never merged based on appearance, voice similarity, names, or assumptions. The memory is immutable and limited to one analysis job. It does not recognize people, identify real-world speakers, infer relationships, or create descriptive names.
