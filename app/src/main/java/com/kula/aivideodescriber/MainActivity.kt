@@ -423,12 +423,7 @@ class MainActivity : Activity() {
                     val segment = segments.optJSONObject(index) ?: continue
                     val text = segment.optString("text").trim()
                     if (text.isNotEmpty()) {
-                        val startMs = segment.optLong("start_ms", -1L)
-                        val time = if (startMs >= 0L) {
-                            val seconds = startMs / 1000L
-                            "%02d:%02d".format(seconds / 60L, seconds % 60L)
-                        } else null
-                        lines += if (time == null) text else "[$time] $text"
+                        lines += text
                     }
                 }
             }
@@ -440,6 +435,8 @@ class MainActivity : Activity() {
                 }
             }
             buildString {
+                append(getString(R.string.backend_chunk_timing_note))
+                append("\n\n")
                 if (languageLabels.isNotEmpty()) {
                     append(getString(R.string.backend_detected_languages, languageLabels.joinToString(", ")))
                     append("\n\n")
