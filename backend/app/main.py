@@ -68,6 +68,20 @@ def require_api_token(
 
 @app.middleware("http")
 async def enforce_request_size(request: Request, call_next):
+    # Authenticate API requests before reading or buffering their bodies. This
+    # prevents unauthenticated clients from forcing the server to buffer large
+    # audio uploads before the route-level dependency gets a chance to reject them.
+    if request.url.path.startswith("/v1/"):
+        try:
+            require_api_token(request.headers.get("authorization"))
+        except HTTPException as exc:
+            from fastapi.responses import JSONResponse
+            return JSONResponse(
+                status_code=exc.status_code,
+                content={"detail": exc.detail},
+                headers=exc.headers,
+            )
+
     content_length = request.headers.get("content-length")
     request_limit = MAX_AUDIO_REQUEST_BYTES if request.url.path == "/v1/speech/transcribe" else MAX_REQUEST_BYTES
     if request.url.path == "/v1/speech/transcribe" and not content_length:
