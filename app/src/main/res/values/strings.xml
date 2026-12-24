@@ -25,4 +25,25 @@
     <string name="status_shared">Video received from another app. Video analysis is not connected yet.</string>
     <string name="status_invalid_video">This item could not be confirmed as a supported video. Please select a video file.</string>
     <string name="status_link_not_supported">A web link was received. Direct video link processing is not available yet.</string>
+    <string name="backend_connection_heading">Backend connection</string>
+    <string name="backend_connection_help">Enter your deployed HTTPS backend address and bearer token. The token stays in memory only and is not saved. This sends only the first 60 seconds of the selected video audio for speech transcription when you explicitly consent. A backend server must already be deployed and configured.</string>
+    <string name="backend_url_hint">Backend HTTPS URL</string>
+    <string name="backend_url_accessibility">Backend HTTPS base URL</string>
+    <string name="backend_token_hint">Backend bearer token</string>
+    <string name="backend_token_accessibility">Backend bearer token. Secret text field. Not saved.</string>
+    <string name="backend_job_consent">I agree to send up to 60 seconds of this video audio to my configured server for transcription.</string>
+    <string name="backend_job_consent_accessibility">Per-request consent. Off by default. Allows uploading up to 60 seconds of audio from the selected video.</string>
+    <string name="backend_transcribe_button">Send audio for transcription</string>
+    <string name="backend_transcribe_accessibility">Send up to 60 seconds of selected video audio for speech transcription.</string>
+    <string name="backend_transcript_empty">Transcription result will appear here.</string>
+    <string name="backend_no_video">Select a video first.</string>
+    <string name="backend_cloud_setting_required">Turn on the general cloud-processing preference first. No media was sent.</string>
+    <string name="backend_consent_required">Enable the per-request consent checkbox before sending. No media was sent.</string>
+    <string name="backend_credentials_required">Enter the backend HTTPS URL and bearer token. No media was sent.</string>
+    <string name="backend_processing">Processing audio. Please wait.</string>
+    <string name="backend_extracting_audio">Extracting and preparing the first 60 seconds of audio.</string>
+    <string name="backend_complete">Backend transcription request completed.</string>
+    <string name="backend_partial_audio">Transcription completed for available audio. Extraction stopped: %1$s.</string>
+    <string name="backend_failed">Backend transcription failed. No result was received.</string>
+    <string name="backend_failed_detail">Error: %1$s</string>
 </resources>
