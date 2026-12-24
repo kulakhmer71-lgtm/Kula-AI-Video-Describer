@@ -16,7 +16,9 @@
 
 ## Phase 2 – Online processing
 - [ ] Backend authentication, job API, upload limits, and retention controls.
-- [ ] Speech recognition and automatic language detection.
+- [x] Add backend-only OpenAI gpt-transcribe adapter with authenticated, bounded PCM16 WAV upload and detected-language metadata (chunk-level timing only; no word timestamps or diarization).
+- [ ] Evaluate Khmer/multilingual ASR accuracy, language switching, noise/music robustness, and long-video chunk orchestration.
+- [ ] Connect Android audio chunks to the authenticated backend speech endpoint with explicit cloud consent.
 - [ ] Khmer contextual translation and speaker-turn labels.
 - [ ] Scene description and OCR pipeline.
 - [ ] Time-aligned result delivery.
