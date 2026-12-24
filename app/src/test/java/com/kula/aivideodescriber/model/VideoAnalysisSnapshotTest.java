@@ -229,4 +229,58 @@ public class VideoAnalysisSnapshotTest {
                 Collections.singletonList(motion));
     }
 
+
+    @Test
+    public void includesAffectAndBroadAgeWithMatchingEvidence() {
+        VideoHumanAffect affect = new VideoHumanAffect(
+                "person_1", 100, 500,
+                VideoHumanAffect.Affect.JOY,
+                VideoHumanAffect.InteractionTone.ROMANTIC_TONE,
+                VideoHumanAffect.EvidenceModality.AUDIO_VISUAL,
+                "Smiling and speaking gently while holding hands.",
+                Arrays.asList("affect_frame", "affect_audio"), 0.78);
+        VideoApparentAge age = new VideoApparentAge(
+                "person_1", 100, 500, VideoApparentAge.AgeBand.YOUNG_ADULT,
+                Collections.singletonList("age_frame"), 0.62, "Approximate visual range only.");
+        VideoAnalysisSnapshot snapshot = VideoAnalysisSnapshot.create(
+                1000, Collections.<VideoEvent>emptyList(),
+                Arrays.asList(
+                        evidence("affect_frame", EvidenceReference.Modality.VISUAL_FRAME, 100, 500),
+                        evidence("affect_audio", EvidenceReference.Modality.AUDIO_SEGMENT, 100, 500),
+                        evidence("age_frame", EvidenceReference.Modality.VISUAL_FRAME, 100, 500)),
+                Collections.<VideoEvidenceReview.Finding>emptyList(),
+                Collections.<VideoNarrativeContext.Claim>emptyList(),
+                Collections.<VideoTerminologyGlossary.Entry>emptyList(),
+                Collections.<VideoEventRelationGraph.Relation>emptyList(),
+                Collections.<VideoPersonAppearance>emptyList(),
+                Collections.<VideoHumanMotion>emptyList(),
+                Collections.singletonList(affect),
+                Collections.singletonList(age));
+        assertEquals(VideoHumanAffect.Affect.JOY,
+                snapshot.getHumanAffects().get(0).getApparentAffect());
+        assertEquals(VideoHumanAffect.InteractionTone.ROMANTIC_TONE,
+                snapshot.getHumanAffects().get(0).getInteractionTone());
+        assertEquals(VideoApparentAge.AgeBand.YOUNG_ADULT,
+                snapshot.getApparentAges().get(0).getAgeBand());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void rejectsVisualAgeEstimateBasedOnlyOnAudioEvidence() {
+        VideoApparentAge age = new VideoApparentAge(
+                "person_1", 100, 500, VideoApparentAge.AgeBand.ADULT,
+                Collections.singletonList("audio_only"), 0.7, null);
+        VideoAnalysisSnapshot.create(
+                1000, Collections.<VideoEvent>emptyList(),
+                Collections.singletonList(evidence("audio_only",
+                        EvidenceReference.Modality.AUDIO_SEGMENT, 100, 500)),
+                Collections.<VideoEvidenceReview.Finding>emptyList(),
+                Collections.<VideoNarrativeContext.Claim>emptyList(),
+                Collections.<VideoTerminologyGlossary.Entry>emptyList(),
+                Collections.<VideoEventRelationGraph.Relation>emptyList(),
+                Collections.<VideoPersonAppearance>emptyList(),
+                Collections.<VideoHumanMotion>emptyList(),
+                Collections.<VideoHumanAffect>emptyList(),
+                Collections.singletonList(age));
+    }
+
 }
