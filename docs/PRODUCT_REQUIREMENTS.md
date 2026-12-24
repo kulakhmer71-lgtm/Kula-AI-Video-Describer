@@ -42,6 +42,13 @@ Build an Android app that makes video content more understandable to blind and l
 - Do not infer sex or gender identity from appearance, voice, body shape, clothing, anatomy, or movement; use neutral wording unless relevant self-identification is explicitly present in the content.
 - Do not diagnose mental-health conditions or treat apparent affect as a verified internal emotional state.
 
+### Facial expression, body language, and apparent affect
+- Analyze facial cues (for example, mouth/eyebrow/eye changes), gaze direction, posture, gestures, movement, interpersonal distance, observable responses, vocal prosody, and dialogue in timestamped context.
+- Evaluate cues across multiple frames and modalities where available; do not assign an emotion from a single smile, tear, pose, or isolated facial movement.
+- Store direct cues separately from an optional cautious affect interpretation. Use labels such as “appears tense” or “may be excited” only when multiple independent cues support them; otherwise report the visible cues and mark affect unclear.
+- Treat excitement, agitation, surprise, fear, affection, and possible arousal as distinct uncertain interpretations, not interchangeable labels. Do not infer private desire, pleasure, consent, personality, diagnosis, or intent from expression or body language.
+- Test expression and affect models across lighting, camera angle, motion blur, occlusion, skin tones, age bands, disability, neurodiversity, and cultural variation. If performance is not validated, show the feature as unavailable or uncertain rather than presenting it as reliable.
+
 ### Khmer audio
 - Khmer is the target language for translated speech, descriptions, and translated OCR.
 - Provide a standard Android TTS option when an installed engine supports Khmer.
@@ -113,6 +120,10 @@ Build a benchmark set covering films, news, tutorials, sports, comedy, documenta
 
 
 ### Adult and sexual-content accessibility
+- Provide an independent, clearly labeled TalkBack-accessible setting: **Describe permitted adult scenes** (ON/OFF). The setting controls only this category; it must not disable ordinary scene description, dialogue translation, OCR, or general human-action descriptions.
+- Persist the user's choice across sessions and announce the current state accessibly. Choose a conservative default and explain the setting during setup; changing it must take effect for subsequent analysis and narration without requiring unrelated settings to change.
+- When OFF, omit adult-scene detail from narration and results; do not claim the scene was absent. Where appropriate, expose only a neutral status that the category was omitted by user preference. Safety restrictions remain active in either state.
+- When ON, include permitted, evidence-grounded adult-scene observations within the selected narration detail level. ON never authorizes explicit sexualized descriptions where age is uncertain or a participant may be under 18.
 - Provide a user-controlled option to identify and describe relevant sexual-content cues and adult scenes for accessibility; do not silently suppress a relevant scene solely because its subject is intimate or sexual.
 - Describe observable actions and context factually: nudity or clothing state when clearly visible, physical proximity, body positioning, contact, kissing, undressing, and other visible sexual behavior, with timestamps and supporting frame evidence. Keep wording neutral and proportional to the user's selected detail level; do not eroticize or embellish.
 - The system may report visible physiological or behavioral cues that could be associated with sexual arousal only as observations (for example, a visible bodily response or a stated verbal cue) and must clearly say when the cue is ambiguous. It must never claim to know a person's internal arousal, desire, pleasure, consent, or intention from appearance or movement alone.
