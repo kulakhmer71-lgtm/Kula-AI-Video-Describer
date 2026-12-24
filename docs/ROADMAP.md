@@ -10,7 +10,7 @@
 
 ## Phase 1 – Accessible Android foundation
 - [ ] App navigation and TalkBack-first controls.
-- [x] Add complete Khmer-language UI resources and an in-app Khmer/English language switch (automated build and device/TalkBack verification pending).
+- [x] Add complete Khmer-language UI resources and an in-app Khmer/English language switch; latest Android CI build and unit tests passed on 2026-12-24 (physical-device and TalkBack verification pending).
 - [x] Local video picker and supported share-intent handling (URI validation and persistable read grants; device testing pending).
 - [x] Basic local video preview with explicit Play/Pause controls and TalkBack labels (device/codec validation pending).
 - [x] Pause video playback when the activity loses foreground and release playback resources when destroyed (device lifecycle validation pending).
