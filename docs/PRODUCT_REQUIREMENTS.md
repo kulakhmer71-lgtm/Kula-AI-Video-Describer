@@ -24,10 +24,21 @@ Build an Android app that makes video content more understandable to blind and l
 - Handle multiple languages and language changes within one video.
 - Transcribe speech, identify speaker turns, and translate supported speech into natural Khmer.
 - Preserve names, places, numbers, technical terms, intent, and tone where context permits.
-- Generate time-aligned descriptions of visible scenes, actions, setting, and meaningful changes.\n- Describe visible people in detail when the video evidence supports it: face shape and visible facial features, hair, expression, body build, posture, movement, clothing, and the visibility of individual body parts.\n- Track left/right body-part visibility, including head, face, torso, arms, hands, fingers, legs, feet, and toes; distinguish clearly visible, partly visible, occluded, out-of-frame, and unclear parts.\n- Recognize a broad range of human postures and actions, including standing, sitting, kneeling, squatting, crouching, bending, lying down, walking, running, sprinting, jumping, hopping, crawling, climbing, falling, getting up, dancing, swimming, gestures, and object interactions.\n- Track action sequences and posture transitions over time, with timestamps, confidence, involved body parts, and visual evidence.\n- If intimate regions are visible, handle them with privacy-aware, non-graphic content classification; do not produce unnecessary explicit detail or infer sex/gender from appearance.\n- Use neutral descriptions of people; never infer sex/gender, identity, ethnicity, age, health, personality, or relationships from appearance.
+- Generate time-aligned descriptions of visible scenes, actions, setting, and meaningful changes.
+- Describe visible people in detail when the video evidence supports it: face shape and visible facial features, hair, expression, body build, posture, movement, clothing, and the visibility of individual body parts.
+- Track left/right body-part visibility, including head, face, torso, arms, hands, fingers, legs, feet, and toes; distinguish clearly visible, partly visible, occluded, out-of-frame, and unclear parts.
+- Recognize a broad range of human postures and actions, including standing, sitting, kneeling, squatting, crouching, bending, lying down, walking, running, sprinting, jumping, hopping, crawling, climbing, falling, getting up, dancing, swimming, gestures, and object interactions.
+- Track action sequences and posture transitions over time, with timestamps, confidence, involved body parts, and visual evidence.
+- If intimate regions are visible, handle them with privacy-aware, non-graphic content classification; do not produce unnecessary explicit detail or infer sex/gender from appearance.
+- Use neutral descriptions of people; never infer sex/gender, identity, ethnicity, age, health, personality, or relationships from appearance.
 - Read subtitles and other visible text with OCR; translate recognized text into Khmer.
 - Mark low-confidence results and avoid inventing dialogue or visual details.
 - Never infer a person's ethnicity or identity from appearance.
+- Describe observable emotional cues (such as smiling, crying, raised voice, relaxed posture) separately from cautious estimates of apparent affect; support joy, sadness, melancholy, anger, fear, surprise, calm, confusion, excitement, affection, mixed, and unclear states.
+- Describe interaction tone such as friendly, supportive, affectionate, playful, or possibly romantic only when contextual evidence supports it; never assert a relationship, love, or consent from appearance alone.
+- If age estimation is useful, provide only a broad, uncertain visual age band (child, teenager, young adult, adult, older adult, unclear), never an exact age or verified legal-age claim.
+- Do not infer sex or gender identity from appearance, voice, body shape, clothing, anatomy, or movement; use neutral wording unless relevant self-identification is explicitly present in the content.
+- Do not diagnose mental-health conditions or treat apparent affect as a verified internal emotional state.
 
 ### Khmer audio
 - Khmer is the target language for translated speech, descriptions, and translated OCR.
