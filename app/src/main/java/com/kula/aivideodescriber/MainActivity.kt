@@ -5,17 +5,22 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.media.MediaPlayer
 import android.view.Gravity
 import android.view.View
 import android.view.accessibility.AccessibilityEvent
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.VideoView
 import android.widget.Switch
 
 class MainActivity : Activity() {
 
     private lateinit var statusView: TextView
+    private lateinit var videoPreview: VideoView
+    private lateinit var playVideoButton: Button
+    private lateinit var pauseVideoButton: Button
     private var selectedVideoUri: Uri? = null
 
     companion object {
@@ -56,6 +61,42 @@ class MainActivity : Activity() {
             setOnClickListener { openVideoPicker() }
         }
 
+        videoPreview = VideoView(this).apply {
+            contentDescription = getString(R.string.video_preview_accessibility)
+            visibility = View.GONE
+            setOnPreparedListener {
+                updateStatus(getString(R.string.status_preview_ready))
+            }
+            setOnCompletionListener {
+                updateStatus(getString(R.string.status_playback_complete))
+            }
+            setOnErrorListener { _, _, _ ->
+                updateStatus(getString(R.string.status_preview_error))
+                true
+            }
+        }
+
+        playVideoButton = Button(this).apply {
+            text = getString(R.string.play_video)
+            contentDescription = getString(R.string.play_video_accessibility)
+            isEnabled = false
+            setOnClickListener {
+                if (selectedVideoUri != null) {
+                    runCatching { videoPreview.start() }
+                        .onFailure { updateStatus(getString(R.string.status_preview_error)) }
+                }
+            }
+        }
+
+        pauseVideoButton = Button(this).apply {
+            text = getString(R.string.pause_video)
+            contentDescription = getString(R.string.pause_video_accessibility)
+            isEnabled = false
+            setOnClickListener {
+                if (videoPreview.isPlaying) videoPreview.pause()
+            }
+        }
+
         val adultSceneSetting = Switch(this).apply {
             text = getString(R.string.setting_adult_scenes)
             contentDescription = getString(R.string.setting_adult_scenes_accessibility)
@@ -84,6 +125,12 @@ class MainActivity : Activity() {
         root.addView(heading)
         root.addView(description)
         root.addView(selectButton)
+        root.addView(videoPreview, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            (200 * resources.displayMetrics.density).toInt()
+        ))
+        root.addView(playVideoButton)
+        root.addView(pauseVideoButton)
         root.addView(adultSceneSetting)
         root.addView(adultSceneHelp)
         root.addView(statusView)
@@ -92,6 +139,7 @@ class MainActivity : Activity() {
         val restoredUri = savedInstanceState?.getString(STATE_SELECTED_VIDEO_URI)
         if (restoredUri != null) {
             selectedVideoUri = Uri.parse(restoredUri)
+            prepareVideoPreview(selectedVideoUri!!)
             updateStatus(getString(R.string.status_selected))
         } else {
             handleIncomingIntent(intent)
@@ -132,6 +180,7 @@ class MainActivity : Activity() {
         if (!acceptVideoUri(uri, data.type)) return
         persistReadPermissionIfAvailable(uri, data.flags)
         selectedVideoUri = uri
+        prepareVideoPreview(uri)
         updateStatus(getString(R.string.status_selected))
     }
 
@@ -146,6 +195,7 @@ class MainActivity : Activity() {
                 } else if (acceptVideoUri(sharedUri, incoming.type)) {
                     persistReadPermissionIfAvailable(sharedUri, incoming.flags)
                     selectedVideoUri = sharedUri
+                    prepareVideoPreview(sharedUri)
                     updateStatus(getString(R.string.status_shared))
                 }
             }
@@ -161,10 +211,18 @@ class MainActivity : Activity() {
                 } else if (acceptVideoUri(uri, incoming.type)) {
                     persistReadPermissionIfAvailable(uri, incoming.flags)
                     selectedVideoUri = uri
+                    prepareVideoPreview(uri)
                     updateStatus(getString(R.string.status_shared))
                 }
             }
         }
+    }
+
+    private fun prepareVideoPreview(uri: Uri) {
+        videoPreview.visibility = View.VISIBLE
+        playVideoButton.isEnabled = true
+        pauseVideoButton.isEnabled = true
+        videoPreview.setVideoURI(uri)
     }
 
     private fun acceptVideoUri(uri: Uri, intentMimeType: String?): Boolean {
