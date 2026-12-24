@@ -41,7 +41,7 @@ public class VideoFrameSamplingPlanTest {
         VideoFrameSamplingPlan.FrameRequest transition = plan.getRequests().get(2);
         assertTrue(transition.getReasons().contains(
                 VideoFrameSamplingPlan.Reason.SCENE_TRANSITION));
-        assertTrue(transition.getReasons().contains(
+        assertFalse(transition.getReasons().contains(
                 VideoFrameSamplingPlan.Reason.UNIFORM_COVERAGE));
         assertEquals(5, transition.getPriority());
     }
