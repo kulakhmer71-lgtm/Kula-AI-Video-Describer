@@ -9,6 +9,11 @@
     <string name="play_video_accessibility">Play the selected video from the beginning or resume playback.</string>
     <string name="pause_video">Pause video</string>
     <string name="pause_video_accessibility">Pause the selected video.</string>
+    <string name="setting_cloud_processing">Allow cloud processing when available</string>
+    <string name="setting_cloud_processing_accessibility">Allow cloud processing when available. Off by default. This setting only saves your preference; it does not upload media.</string>
+    <string name="setting_cloud_processing_help">When enabled, this records your preference for future cloud features. It does not upload video or audio now. Video analysis and Android-to-backend processing are not connected yet. Any future upload flow must explain what is sent and ask before processing.</string>
+    <string name="status_cloud_preference_on">Cloud processing preference saved as on. No media was uploaded.</string>
+    <string name="status_cloud_preference_off">Cloud processing preference saved as off. No media was uploaded.</string>
     <string name="setting_adult_scenes">Describe permitted adult scenes</string>
     <string name="setting_adult_scenes_accessibility">Describe permitted adult scenes. Turn on or off. This setting affects only adult-scene descriptions.</string>
     <string name="setting_adult_scenes_help">When on, permitted adult-scene descriptions may be included. When off, those details are omitted. Other video description features remain independent. Safety restrictions always apply. Video analysis is not connected yet.</string>
