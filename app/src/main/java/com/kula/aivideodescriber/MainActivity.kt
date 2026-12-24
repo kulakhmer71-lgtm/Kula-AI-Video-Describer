@@ -168,13 +168,13 @@ class MainActivity : Activity() {
             hint = getString(R.string.backend_url_hint)
             contentDescription = getString(R.string.backend_url_accessibility)
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
-            singleLine = true
+            isSingleLine = true
         }
         backendTokenInput = EditText(this).apply {
             hint = getString(R.string.backend_token_hint)
             contentDescription = getString(R.string.backend_token_accessibility)
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
-            singleLine = true
+            isSingleLine = true
             isSaveEnabled = false
         }
         cloudJobConsent = CheckBox(this).apply {
