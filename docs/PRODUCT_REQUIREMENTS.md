@@ -134,3 +134,16 @@ Build a benchmark set covering films, news, tutorials, sports, comedy, documenta
 - Provide a clear optional content setting so users can choose whether adult-content descriptions are included, while preserving the app's safety restrictions and the user's control over narration detail.
 - All descriptions must be grounded in timestamped visual/audio evidence, confidence, and uncertainty. If body regions are covered, occluded, out of frame, or unclear, say so rather than guessing.
 
+
+
+### Expressive Khmer dubbing and consistent character voices
+- Analyze observable source vocal delivery per timestamped speaker turn: soft speech, whispering, ordinary conversation, raised voice, shouting, crying, laughter, breathlessness, trembling, and singing where detectable.
+- Preserve delivery characteristics in Khmer dubbing using synthesis controls supported by the selected voice engine: speaking rate, pitch range, intensity/loudness, pauses, and supported expressive style.
+- Keep vocal delivery separate from inferred emotion. A shout is an observable delivery cue; it does not by itself prove anger. Do not infer private feelings or intentions from prosody alone.
+- Maintain a stable synthetic voice assignment for each temporary speaker reference across scenes, while allowing the user to override the assignment at any time.
+- Offer distinct masculine-presenting, feminine-presenting, and neutral/androgynous synthetic voice choices when licensed Khmer voices are available. These labels describe the generated voice presentation, not a claim about the speaker's gender identity.
+- Prefer an explicitly configured voice assignment; source-voice presentation may be used only as a cautious audio cue, never inferred from appearance, body shape, clothing, or presumed identity.
+- Match expressive intensity to source evidence without making Khmer dubbing unintelligible, excessively loud, or emotionally exaggerated. Provide user controls for expressive intensity and a neutral fallback.
+- Do not clone or imitate an identifiable actor's unique voice without documented authorization. Use licensed synthetic voices with similar broad delivery/style characteristics instead.
+- Preserve dialogue timing and speaker turns; avoid overlapping narration and retain original audio mix controls.
+- When source audio is unclear, the speaker turn is uncertain, or the target TTS engine lacks an expressive control, fall back to clear neutral Khmer speech and expose the limitation rather than inventing a performance.
