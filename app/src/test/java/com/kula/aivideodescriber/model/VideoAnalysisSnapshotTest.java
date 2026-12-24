@@ -88,4 +88,20 @@ public class VideoAnalysisSnapshotTest {
                 Collections.<VideoEvidenceReview.Finding>emptyList())
                 .getEventIds().add("fake");
     }
+    @Test
+    public void includesValidatedNarrativeClaimsWhenProvided() {
+        VideoEvent scene = event("scene", 0, 0, VideoEvent.Kind.SCENE_CHANGE);
+        VideoEvent action = event("action", 100, 300, VideoEvent.Kind.ACTION);
+        VideoNarrativeContext.Claim claim = new VideoNarrativeContext.Claim(
+                "claim", VideoNarrativeContext.ClaimType.OBSERVATION,
+                VideoNarrativeContext.Scope.SCENE, 0, "A person opens a box.", 0.95,
+                Collections.singletonList("action"), Collections.<String>emptyList());
+        VideoAnalysisSnapshot snapshot = VideoAnalysisSnapshot.create(1000,
+                Arrays.asList(scene, action), Collections.<EvidenceReference>emptyList(),
+                Collections.<VideoEvidenceReview.Finding>emptyList(),
+                Collections.singletonList(claim));
+        assertEquals(1, snapshot.getNarrativeContext().getClaimsForScene(0).size());
+        assertEquals("claim", snapshot.getNarrativeContext().getClaimsForScene(0).get(0).getId());
+    }
+
 }
