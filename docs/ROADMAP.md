@@ -121,3 +121,13 @@ See [FACIAL_CUES_AND_AFFECT_ENGINEERING_PLAN.md](FACIAL_CUES_AND_AFFECT_ENGINEER
 - [ ] Show processing-stage status so a data model or partial analysis is never presented as complete understanding.
 
 The detailed requirements are in [COMPLETE_VISUAL_TRUTH_POLICY.md](COMPLETE_VISUAL_TRUTH_POLICY.md).
+
+
+## Offline model integration verification (2026-12-25)
+
+- Added `OfflineOcrModelStore`: downloads the Anaksor DBNet++ detector and SVTRv2 recognizer from the pinned Hugging Face revision `7b88e650814bb93a7a1b78524f980631d5806df8`.
+- Both ONNX files are checked against the upstream SHA-256 values from the model specifications. Downloads are size-limited, written to temporary files, and moved into app-private storage only after checksum verification.
+- The two OCR graphs total approximately 95 MB; they are not bundled into the APK. Users will need internet once to download them, after which the model files remain local.
+- This downloader is model storage only: OCR image preprocessing, DBNet++ post-processing, text-line cropping, SVTRv2 inference and Khmer CTC decoding are still required before OCR can be used.
+- Karna-base is confirmed as a 71M-parameter, 16 kHz mono Khmer/English CTC recognizer, but its exact Android-ready ONNX graph/config/vocabulary package and pinned checksums still need to be verified before implementing its downloader and decoder. Do not claim ASR is integrated until the complete model package is tested.
+- ONNX Runtime Android increases the debug APK substantially (the current runtime-only APK is about 63.4 MB). Evaluate a reduced/custom ORT package before calling the app release-ready.
