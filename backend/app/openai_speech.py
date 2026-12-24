@@ -14,6 +14,7 @@ from typing import Sequence
 import httpx
 
 from app.speech import TranscriptResult, TranscriptSegment
+from app.providers import ProviderName
 
 
 OPENAI_TRANSCRIPTIONS_URL = "https://api.openai.com/v1/audio/transcriptions"
@@ -26,7 +27,24 @@ class SpeechProviderError(RuntimeError):
 
 
 class OpenAISpeechAdapter:
-    name = "openai"
+    name = ProviderName.OPENAI
+
+    def supports(self, task: str) -> bool:
+        return task == "speech_transcription" and self.is_configured
+
+    async def execute(self, task: str, payload: dict) -> dict:
+        if not self.supports(task):
+            raise SpeechProviderError("OpenAI adapter does not support this task.")
+        audio_wav = payload.get("audio_wav")
+        if not isinstance(audio_wav, bytes):
+            raise ValueError("audio_wav bytes are required.")
+        result = await self.transcribe_wav(
+            audio_wav,
+            chunk_start_ms=payload.get("chunk_start_ms", 0),
+            full_audio_duration_ms=payload.get("full_audio_duration_ms"),
+            language_hints=payload.get("language_hints", ()),
+        )
+        return result.model_dump(mode="json")
 
     def __init__(
         self,
@@ -112,6 +130,8 @@ class OpenAISpeechAdapter:
             if owns_client:
                 await client.aclose()
 
+        if not isinstance(payload, dict):
+            raise SpeechProviderError("OpenAI returned an invalid transcription response.")
         text = payload.get("text")
         if not isinstance(text, str):
             raise SpeechProviderError("OpenAI returned an invalid transcription response.")
