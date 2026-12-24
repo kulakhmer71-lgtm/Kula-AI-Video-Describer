@@ -199,3 +199,21 @@ The snapshot validates that each motion references existing visual-frame evidenc
 The appearance model includes a general pelvic/intimate-region visibility marker only for cautious content and privacy handling. It is not a request to generate explicit anatomical descriptions. If intimate content is detected, use a non-graphic safety label or omit unnecessary detail; do not infer a person's sex/gender, age, identity, or other sensitive traits from anatomy or appearance.
 
 This is a validated data foundation, not a pose-estimation or action-recognition engine. Real detection requires future visual models, temporal tracking, and evaluation across camera angles, occlusion, low light, motion blur, different body shapes, mobility aids, and diverse movement patterns.
+
+
+## Human affect, interaction tone, and broad apparent age
+
+The Android foundation includes two separate evidence-backed records:
+
+- `VideoHumanAffect` stores a time-bounded apparent affect (joy, happiness, sadness, melancholy, anger, frustration, fear, anxiety, surprise, disgust, calm, confusion, excitement, affection, tenderness, neutral, mixed, or unclear), an interaction tone (romantic tone, affectionate, friendly, hostile, formal, playful, supportive, or unknown), the evidence modality, observable cues, evidence IDs, and confidence.
+- `VideoApparentAge` stores only a broad visual age band (child, teenager, young adult, adult, older adult, or unclear), supporting visual evidence, confidence, and an uncertainty note. It never stores an exact age.
+
+Affect labels are hypotheses about the expression or tone visible/audible in a particular segment, not facts about someone's private internal feelings or mental health. The analyzer should describe observable cues first (for example, smiling, tears, a raised voice, relaxed posture, or gentle speech) and use cautious wording such as “appears joyful” only when multiple cues support it. A smile alone does not prove happiness; tears do not prove sadness. Mixed, acted, masked, culturally different, or unclear expressions must remain possible.
+
+“Romantic tone” describes a possible tone of an interaction only when contextual cues support it. It must not be used to claim that people are a couple, are in love, or have consented to anything. Do not infer sexuality, gender identity, relationship status, personality, or mental-health diagnosis from appearance or expression.
+
+Age estimates must remain broad and uncertain because lighting, camera angle, makeup, image quality, and individual variation make visual age estimation unreliable. Do not output exact ages or use a visual estimate as proof of legal age. When age matters for safety, use conservative handling and do not assume an adult from appearance alone.
+
+Gender and sex are not inferred from face, voice, body shape, clothing, anatomy, or movement. Use neutral descriptions unless a person explicitly self-identifies in the content and that information is relevant to the user's request. Snapshot validation requires affect evidence to match its declared modality and age estimates to reference overlapping visual-frame evidence.
+
+These are validated data models and integration points, not a trained emotion, relationship, or age detector. Actual recognition still requires model adapters, calibration, bias testing across cultures and presentations, and human evaluation.
