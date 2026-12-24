@@ -90,8 +90,8 @@ public class VideoAnalysisSnapshotTest {
     }
     @Test
     public void includesValidatedNarrativeClaimsWhenProvided() {
-        VideoEvent scene = event("scene", 0, 0, VideoEvent.Kind.SCENE_CHANGE);
-        VideoEvent action = event("action", 100, 300, VideoEvent.Kind.ACTION);
+        VideoEvent scene = event("scene", 0, 0, VideoEvent.Kind.SCENE_CHANGE, "evidence_scene");
+        VideoEvent action = event("action", 100, 300, VideoEvent.Kind.ACTION, "evidence_action");
         VideoNarrativeContext.Claim claim = new VideoNarrativeContext.Claim(
                 "claim", VideoNarrativeContext.ClaimType.OBSERVATION,
                 VideoNarrativeContext.Scope.SCENE, 0, "A person opens a box.", 0.95,
