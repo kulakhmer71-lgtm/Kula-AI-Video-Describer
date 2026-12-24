@@ -134,4 +134,49 @@ public class VideoAnalysisSnapshotTest {
                 snapshot.getRelationGraph().getIncoming("open").get(0).getId());
     }
 
+
+    @Test
+    public void includesPersonAppearanceOnlyWithMatchingVisualEvidence() {
+        VideoEvent action = event("person_action", 100, 500, VideoEvent.Kind.ACTION, "visual_1");
+        VideoPersonAppearance appearance = new VideoPersonAppearance(
+                "person_1", 100, 500, Collections.singletonList("visual_1"), 0.94,
+                "oval", "short dark hair", "eyes open", "arched eyebrows",
+                "straight nose", "smiling", "ears partly visible", null,
+                "smiling", VideoPersonAppearance.BodyBuild.AVERAGE,
+                "average build", "standing upright", "raises the left hand",
+                "blue shirt and dark trousers",
+                Collections.singletonMap(VideoPersonAppearance.BodyPart.LEFT_HAND,
+                        VideoPersonAppearance.Visibility.CLEAR));
+        VideoAnalysisSnapshot snapshot = VideoAnalysisSnapshot.create(
+                1000, Collections.singletonList(action),
+                Collections.singletonList(evidence("visual_1",
+                        EvidenceReference.Modality.VISUAL_FRAME, 100, 500)),
+                Collections.<VideoEvidenceReview.Finding>emptyList(),
+                Collections.<VideoNarrativeContext.Claim>emptyList(),
+                Collections.<VideoTerminologyGlossary.Entry>emptyList(),
+                Collections.<VideoEventRelationGraph.Relation>emptyList(),
+                Collections.singletonList(appearance));
+        assertEquals(1, snapshot.getPersonAppearances().size());
+        assertEquals("person_1", snapshot.getPersonAppearances().get(0).getPersonRef());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void rejectsPersonAppearanceWithoutVisualEvidence() {
+        VideoPersonAppearance appearance = new VideoPersonAppearance(
+                "person_1", 100, 500, Collections.singletonList("audio_1"), 0.9,
+                null, null, null, null, null, null, null, null, null,
+                null, null, null, null, null,
+                Collections.<VideoPersonAppearance.BodyPart,
+                        VideoPersonAppearance.Visibility>emptyMap());
+        VideoAnalysisSnapshot.create(1000,
+                Collections.<VideoEvent>emptyList(),
+                Collections.singletonList(evidence("audio_1",
+                        EvidenceReference.Modality.AUDIO_SEGMENT, 100, 500)),
+                Collections.<VideoEvidenceReview.Finding>emptyList(),
+                Collections.<VideoNarrativeContext.Claim>emptyList(),
+                Collections.<VideoTerminologyGlossary.Entry>emptyList(),
+                Collections.<VideoEventRelationGraph.Relation>emptyList(),
+                Collections.singletonList(appearance));
+    }
+
 }
