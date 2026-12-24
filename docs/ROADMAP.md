@@ -65,6 +65,11 @@ Report source changes, CI build results, and physical-device test results separa
 - [ ] Create diverse benchmark clips and human evaluation with Khmer speakers and blind/low-vision users.
 
 ## Phase 2B – Complete visual coverage and factual reporting
+- [x] Specify independent user control for permitted adult-scene narration, with safety restrictions that cannot be disabled.
+- [x] Specify multi-cue facial-expression, body-language, and cautious apparent-affect analysis requirements.
+- [ ] Implement persistent TalkBack-accessible adult-scene setting and verify ON/OFF behavior independently of other analysis features.
+- [ ] Implement facial-cue and temporal body-language adapters; keep cues separate from uncertain affect interpretation.
+- [ ] Benchmark affect accuracy, calibration, demographic/cultural variation, and false-positive/false-negative rates.
 - [x] Define a complete visual truth policy for people, anatomy, objects, places, text, actions, spatial relationships, and audio context.
 - [ ] Extend body-region observations to distinguish visible, partly visible, clothing-covered, occluded, out-of-frame, and unclear states.
 - [ ] Implement actual body-region and object detection adapters; checklist values must come from model observations, not defaults.
