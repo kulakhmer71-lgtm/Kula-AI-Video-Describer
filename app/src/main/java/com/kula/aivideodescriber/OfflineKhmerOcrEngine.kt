@@ -57,7 +57,7 @@ class OfflineKhmerOcrEngine(context: Context) : AutoCloseable {
                 if (result.text.isBlank()) null
                 else LineResult(result.text, result.confidence, android.graphics.Rect(box))
             } finally {
-                crop.recycle()
+                if (crop !== bitmap) crop.recycle()
             }
         }
     }
