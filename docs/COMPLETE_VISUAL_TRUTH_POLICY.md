@@ -57,6 +57,22 @@ Describe facial and vocal cues before any affect interpretation. Use cautious la
 
 If a broad apparent-age description is relevant and permitted, keep it uncertain and broad. Never claim an exact age or treat visual appearance as proof of legal age. If age is unclear, say so.
 
+## Facial expression, body language, and apparent affect
+
+The analyzer should first record visible and audible cues, then (optionally) produce a cautious interpretation. Relevant cues may include:
+
+- Facial movement and configuration: visible changes around the eyebrows, eyes, cheeks, and mouth; smiling, frowning, jaw tension, or other clearly observable movement.
+- Gaze and head movement: looking toward/away from another participant, head turning, nodding, or lowered head, without assuming what the person is thinking.
+- Posture and gesture: body orientation, muscle/posture tension when visually evident, open/closed posture, hand gestures, pacing, sudden movement, stillness, and changes in distance.
+- Interaction response: approach, withdrawal, reciprocal or non-reciprocal movement, pause, hesitation, or observable resistance. These are behavior descriptions, not proof of willingness or consent.
+- Audio cues: loudness, pace, pitch/prosody, laughter, crying, pauses, and explicit spoken statements, aligned with the video timeline.
+
+Use multiple frames over time and combine independent modalities when available. A single smile does not prove happiness; tears do not prove sadness; raised volume does not prove anger; physical closeness does not prove affection or consent. When evidence is mixed or weak, describe the cues and mark the apparent affect as mixed or unclear. Use cautious phrasing (“appears…”, “may suggest…”) and never claim direct access to a person's inner state.
+
+Possible excitement, agitation, surprise, fear, affection, and arousal-related cues must not be collapsed into one category. For adult scenes, report only directly observable behavior or physiological cues and clearly mark any possible association with arousal as uncertain. Do not infer desire, pleasure, consent, intent, personality, or a mental-health condition. Do not infer adult status from appearance; age uncertainty continues to trigger the applicable non-graphic safety handling.
+
+Facial-expression and affect recognition must be evaluated for false positives and false negatives across lighting, camera angle, motion blur, occlusion, skin tones, age bands, disability, neurodiversity, and cultural variation. If a model is not validated for the conditions in a clip, downgrade confidence or report the feature as unclear/unavailable.
+
 ## Evidence and confidence requirements
 
 Every important visual statement must link to one or more actual frame/evidence references and a media timestamp. Speech statements must link to aligned audio and transcript evidence. OCR statements must link to the image crop/frame. Cross-modal interpretations must cite each modality used.
