@@ -1,0 +1,94 @@
+# Multimodal understanding event contract
+
+This document defines the internal contract between perception, reasoning, narration planning, and Android playback. It is a data contract, not a claim that the processing pipeline is already implemented.
+
+## Design goals
+- Preserve a single, timestamped story timeline across video, audio, and OCR.
+- Keep direct observations separate from inferred meaning.
+- Make every statement traceable to evidence and confidence.
+- Allow providers and local models to be replaced without changing the Android UI.
+- Deliver concise, natural Khmer narration suitable for blind and low-vision listeners.
+
+## Event record
+
+A normalized event contains:
+- `id`: stable job-local event identifier.
+- `start_ms`, `end_ms`: media timestamps; end must be greater than start.
+- `kind`: `visual_observation`, `speech`, `sound`, `ocr`, `action`, `scene_change`, `interpretation`, or `narration`.
+- `observation`: concise description of directly detected evidence.
+- `interpretation`: optional contextual meaning, never substituted for observation.
+- `evidence_ids`: references to source frame, audio segment, OCR, or metadata records.
+- `confidence`: calibrated value from 0.0 to 1.0.
+- `entity_refs`: temporary, non-identifying references only when continuity is supported.
+- `speaker_ref`: temporary speaker-turn reference when supported by audio.
+- `language`: detected source language for speech/OCR when known.
+- `priority`: narration importance from 0.0 to 1.0.
+- `uncertainty_reason`: optional reason such as occlusion, noise, blur, or model disagreement.
+
+## Example (illustrative only)
+
+```json
+{
+  "id": "evt_0007",
+  "start_ms": 12400,
+  "end_ms": 16800,
+  "kind": "action",
+  "observation": "A person places a small box on the table and opens it.",
+  "interpretation": "The person may be demonstrating the contents of the box.",
+  "evidence_ids": ["frame_0124", "frame_0131", "frame_0140"],
+  "confidence": 0.91,
+  "entity_refs": ["person_1", "object_box_1"],
+  "speaker_ref": null,
+  "language": null,
+  "priority": 0.82,
+  "uncertainty_reason": null
+}
+```
+
+The example must not be treated as an actual analysis result.
+
+## Evidence rules
+1. Visual claims must cite one or more sampled frames or a tracked visual sequence.
+2. Speech claims must cite the aligned audio segment and ASR confidence.
+3. OCR claims must cite the crop/frame and OCR confidence.
+4. Interpretations must cite the observations they depend on.
+5. Do not infer identity, ethnicity, health, or personal relationships from appearance.
+6. When evidence is insufficient, omit the claim or say in Khmer that the detail is unclear.
+7. When audio and visual evidence disagree, preserve both observations and flag the conflict.
+
+## Context state per job
+Maintain:
+- chronological event timeline;
+- scene boundary list;
+- temporary entity continuity map;
+- speaker-turn map;
+- names and terminology glossary;
+- source-language map by segment;
+- unresolved questions and contradictions;
+- already narrated event IDs to avoid repetition.
+
+Context summaries must be bounded in size and must retain timestamps and unresolved uncertainty. Do not store hidden chain-of-thought.
+
+## Narration planner
+- Rank events by importance to understanding the story.
+- Prioritize actions, scene changes, spatial relationships, and context not conveyed by dialogue.
+- Avoid speaking over important dialogue when possible.
+- Do not repeat dialogue as scene description.
+- Fit utterances into available gaps; if no gap exists, use a short pause or defer low-priority details.
+- Support brief, balanced, and detailed modes.
+- Generate Khmer as the sole target language for translated narration.
+- Preserve names, numbers, and technical terms consistently using the job glossary.
+
+## Quality gates
+Before a result is released, validate:
+- timestamp order and media duration bounds;
+- evidence references exist;
+- no event has an invalid confidence value;
+- interpretation is supported by cited observations;
+- contradictions are flagged;
+- repeated narration is suppressed;
+- Khmer output is coherent and does not omit critical negation, numbers, names, or instructions;
+- audio timing does not collide unnecessarily with original dialogue or TalkBack.
+
+## Privacy and retention
+Evidence references should point to short-lived job-scoped media derivatives. Apply deletion policy to source uploads, sampled frames, audio chunks, transcripts, and derived artifacts. Do not include raw media or full transcripts in routine logs.
