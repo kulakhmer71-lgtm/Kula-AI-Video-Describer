@@ -179,4 +179,54 @@ public class VideoAnalysisSnapshotTest {
                 Collections.singletonList(appearance));
     }
 
+
+    @Test
+    public void includesHumanMotionOnlyWithMatchingVisualEvidence() {
+        VideoHumanMotion motion = new VideoHumanMotion(
+                "person_1", 100, 700,
+                Arrays.asList(VideoHumanMotion.Action.WALKING, VideoHumanMotion.Action.JUMPING),
+                VideoHumanMotion.Posture.UPRIGHT_STANDING,
+                VideoHumanMotion.Posture.MID_AIR,
+                VideoHumanMotion.Phase.CONTINUING,
+                Arrays.asList(VideoPersonAppearance.BodyPart.LEFT_LEG,
+                        VideoPersonAppearance.BodyPart.RIGHT_LEG),
+                Collections.<String>emptyList(),
+                Collections.singletonList("motion_frame"), 0.95,
+                "The person runs and jumps forward.");
+        VideoAnalysisSnapshot snapshot = VideoAnalysisSnapshot.create(
+                1000, Collections.<VideoEvent>emptyList(),
+                Collections.singletonList(evidence("motion_frame",
+                        EvidenceReference.Modality.VISUAL_FRAME, 100, 700)),
+                Collections.<VideoEvidenceReview.Finding>emptyList(),
+                Collections.<VideoNarrativeContext.Claim>emptyList(),
+                Collections.<VideoTerminologyGlossary.Entry>emptyList(),
+                Collections.<VideoEventRelationGraph.Relation>emptyList(),
+                Collections.<VideoPersonAppearance>emptyList(),
+                Collections.singletonList(motion));
+        assertEquals(1, snapshot.getHumanMotions().size());
+        assertEquals(VideoHumanMotion.Action.JUMPING,
+                snapshot.getHumanMotions().get(0).getActions().get(1));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void rejectsHumanMotionWithoutVisualEvidence() {
+        VideoHumanMotion motion = new VideoHumanMotion(
+                "person_1", 100, 700,
+                Collections.singletonList(VideoHumanMotion.Action.WALKING),
+                null, null, null,
+                Collections.<VideoPersonAppearance.BodyPart>emptyList(),
+                Collections.<String>emptyList(), Collections.singletonList("audio_only"),
+                0.9, null);
+        VideoAnalysisSnapshot.create(
+                1000, Collections.<VideoEvent>emptyList(),
+                Collections.singletonList(evidence("audio_only",
+                        EvidenceReference.Modality.AUDIO_SEGMENT, 100, 700)),
+                Collections.<VideoEvidenceReview.Finding>emptyList(),
+                Collections.<VideoNarrativeContext.Claim>emptyList(),
+                Collections.<VideoTerminologyGlossary.Entry>emptyList(),
+                Collections.<VideoEventRelationGraph.Relation>emptyList(),
+                Collections.<VideoPersonAppearance>emptyList(),
+                Collections.singletonList(motion));
+    }
+
 }
