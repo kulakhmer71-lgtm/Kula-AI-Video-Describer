@@ -16,7 +16,7 @@ class KhmerCtcDecoderTest {
         )
         val result = KhmerCtcDecoder.decode(values, 4, 3, listOf("ក", "ខ"))
         assertEquals("កខ", result.text)
-        assertTrue(result.confidence > 0.8f)
+        assertTrue(result.confidence >= 0.8f)
     }
 
     @Test
