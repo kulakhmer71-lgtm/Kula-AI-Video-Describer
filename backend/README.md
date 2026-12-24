@@ -14,7 +14,7 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Set `BACKEND_API_TOKEN` to a long random secret. To enable OpenAI speech transcription, set `OPENAI_API_KEY` in the backend environment. Never put this key in the Android app or commit it to GitHub.
+Set `BACKEND_API_TOKEN` to a long random secret. Set `CLOUD_CONSENT_NOTICE_VERSION` to the current consent-notice revision (default: `2026-12-24`) so the server can reject requests that acknowledged an outdated notice. To enable OpenAI speech transcription, set `OPENAI_API_KEY` in the backend environment. Never put this key in the Android app or commit it to GitHub.
 
 Run the service:
 
@@ -42,7 +42,7 @@ The backend test suite runs both synchronous API validation and asynchronous pro
 - `POST /v1/transcripts/assemble`: combines up to 256 chunk-level transcript results that share one full-audio duration and absolute timeline.
 - `POST /v1/jobs`: returns HTTP 501 until the general job queue and processors are implemented.
 
-Speech upload requires a known `Content-Length`, Bearer authentication, explicit per-request `cloud_processing_consent=true`, a non-empty `consent_notice_version`, and a WAV file containing mono or stereo signed PCM16 audio. A saved app preference is not a substitute for this per-upload consent. The job request contract also requires these consent fields; consent=false is rejected with HTTP 403. This is a request-level guard only, not a durable consent ledger or a media-processing job queue. Optional repeated `languages[]` form fields provide language hints. `chunk_start_ms` and `full_audio_duration_ms` map each independently transcribed chunk onto the original video's audio timeline.
+Speech upload requires a known `Content-Length`, Bearer authentication, explicit per-request `cloud_processing_consent=true`, a non-empty `consent_notice_version`, and a WAV file containing mono or stereo signed PCM16 audio. A saved app preference is not a substitute for this per-upload consent. The job request contract also requires these consent fields; consent=false is rejected with HTTP 403, and an outdated notice revision is rejected with HTTP 409. Set `CLOUD_CONSENT_NOTICE_VERSION` on the server when the notice changes. This is a request-level guard only, not a durable consent ledger or a media-processing job queue. Optional repeated `languages[]` form fields provide language hints. `chunk_start_ms` and `full_audio_duration_ms` map each independently transcribed chunk onto the original video's audio timeline.
 
 ## Speech recognition limitations
 
