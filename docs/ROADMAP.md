@@ -26,7 +26,8 @@ See [EXPRESSIVE_KHMER_DUBBING_PLAN.md](EXPRESSIVE_KHMER_DUBBING_PLAN.md) for spe
 - [x] Add stable per-speaker synthetic voice assignment model with user override and neutral/masculine/feminine voice presentation choices.
 - [x] Add capability-aware expressive performance planning that clamps supported controls and records neutral fallback when a voice engine lacks a feature (planning model only).
 - [x] Add timestamped speech/non-speech audio-turn and overlap-preserving chronological timeline models (data foundation only; no audio decoding or recognition yet).
-- [ ] Implement audio decoding, voice activity detection, speech recognition, speaker diarization, and vocal-delivery recognition with calibrated confidence.
+- [x] Add bounded Android MediaExtractor streaming for compressed packets from the first audio track (extraction only; no PCM decoding or AI recognition).
+- [ ] Implement MediaCodec PCM decoding, voice activity detection, speech recognition, speaker diarization, and vocal-delivery recognition with calibrated confidence.
 - [ ] Connect delivery profiles and stable speaker assignments to licensed Khmer expressive TTS voices.
 - [ ] Evaluate timing, speaker consistency, intelligibility, voice presentation, and expressive fidelity with Khmer listeners, including blind/low-vision users.
 - [ ] Detect compatible Khmer TTS engines on the device.
@@ -55,7 +56,8 @@ Report source changes, CI build results, and physical-device test results separa
 - [x] Define timestamped event/evidence schema and confidence policy.
 - [x] Add validated scene-scoped and whole-video narrative claim context.
 - [x] Add deterministic, budget-limited adaptive frame-sampling plan using uniform coverage, scene-transition windows, and high-priority event timestamps (planning model only; no frame decoding or scene detection).
-- [ ] Implement scene segmentation, execute frame extraction from sampling plans, and add audio segmentation.
+- [ ] Implement scene segmentation and execute frame extraction from sampling plans.
+- [x] Add Android compressed audio-track packet extraction with timestamps and bounded resource limits (no PCM decoding yet).
 - [ ] Add visual grounding, OCR, ASR, language detection, speaker-turn and sound-event adapters.
 - [ ] Fuse multimodal evidence into a chronological event timeline.
 - [x] Add validated analyzer-reported event relationship graph (non-causal relation types).
