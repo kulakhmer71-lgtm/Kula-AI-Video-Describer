@@ -6,5 +6,7 @@
     <string name="select_video">Select a video</string>
     <string name="status_ready">Ready. Select a video or share supported media with this app.</string>
     <string name="status_selected">Video selected. Video analysis is not connected yet.</string>
-    <string name="status_shared">Shared content received. Compatibility will be checked when processing is implemented.</string>
+    <string name="status_shared">Video received from another app. Video analysis is not connected yet.</string>
+    <string name="status_invalid_video">This item could not be confirmed as a supported video. Please select a video file.</string>
+    <string name="status_link_not_supported">A web link was received. Direct video link processing is not available yet.</string>
 </resources>
