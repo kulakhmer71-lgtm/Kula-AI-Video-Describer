@@ -3,7 +3,7 @@
 ## Phase 0 – Foundation
 - [x] Confirm product scope and core user requirements.
 - [x] Create repository documentation for requirements, architecture, privacy, and milestones.
-- [ ] Establish Android app skeleton and CI build.
+- [x] Establish Android app skeleton and CI build (GitHub Actions unit tests and debug APK build verified on 2026-12-24; physical-device validation remains pending).
 - [x] Establish provider-neutral backend API skeleton, bearer-token protection, request-size guard, capability reporting, local setup guide, and automated tests. AI processing is not connected yet.
 - [x] Add provider adapter contracts, deterministic single-primary routing, authenticated routing preview, and tests (placeholder adapters only; no provider API calls).
 - [ ] Integrate Gemini, OpenAI, and Claude through secure backend-only provider adapters; add optional on-device offline AI. See [AI_PROVIDER_INTEGRATION_PLAN.md](AI_PROVIDER_INTEGRATION_PLAN.md).
