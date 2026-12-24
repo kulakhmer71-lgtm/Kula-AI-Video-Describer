@@ -74,6 +74,7 @@ See [FACIAL_CUES_AND_AFFECT_ENGINEERING_PLAN.md](FACIAL_CUES_AND_AFFECT_ENGINEER
 - [ ] Verify adult-scene setting ON/OFF behavior on supported Android devices and confirm it does not disable other analysis features.
 - [x] Add provider-neutral evidence data models for facial, gaze/head, posture/motion, gesture, interaction-response, and vocal-prosody cues; keep cues separate from uncertain affect interpretation.
 - [x] Add timestamped cue-window aggregation, quality gating, and distinct-family evidence checks.
+- [x] Add a human-cue evidence-coverage assessment with insufficient/limited/multi-cue readiness, modality coverage, and evidence references; it does not assign emotion or intent.
 - [ ] Implement actual visual/audio recognition adapters, participant-track continuity checks, calibrated abstention, and multi-cue apparent-affect interpretation.
 - [ ] Benchmark affect accuracy, calibration, demographic/cultural variation, and false-positive/false-negative rates.
 - [x] Define a complete visual truth policy for people, anatomy, objects, places, text, actions, spatial relationships, and audio context.
