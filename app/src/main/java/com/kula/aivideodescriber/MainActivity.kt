@@ -3,6 +3,7 @@ package com.kula.aivideodescriber
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -30,7 +31,9 @@ class MainActivity : Activity() {
             text = getString(R.string.welcome_title)
             textSize = 26f
             setTypeface(typeface, android.graphics.Typeface.BOLD)
-            accessibilityHeading = true
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                isAccessibilityHeading = true
+            }
         }
 
         val description = TextView(this).apply {
@@ -95,10 +98,20 @@ class MainActivity : Activity() {
     private fun handleIncomingIntent(incoming: Intent?) {
         when (incoming?.action) {
             Intent.ACTION_SEND, Intent.ACTION_VIEW -> {
-                if (incoming.data != null || incoming.getParcelableExtra<Uri>(Intent.EXTRA_STREAM) != null) {
+                val sharedUri = incoming.data ?: getSharedStreamUri(incoming)
+                if (sharedUri != null) {
                     updateStatus(getString(R.string.status_shared))
                 }
             }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun getSharedStreamUri(incoming: Intent): Uri? {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            incoming.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+        } else {
+            incoming.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri
         }
     }
 
