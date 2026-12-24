@@ -37,9 +37,15 @@ class PcmTimelineAssembler(
             ((chunk.presentationTimeUs - expected).toDouble() * sampleRateHz / 1_000_000.0).roundToLong()
 
         val input = ByteBuffer.wrap(chunk.data).order(ByteOrder.LITTLE_ENDIAN)
-        if (deltaSamples > 0) {
-            val silenceBytes = deltaSamples * 2L
-            ensureCapacity(silenceBytes)
+        val silenceBytes = if (deltaSamples > 0) deltaSamples * 2L else 0L
+        if (deltaSamples < 0) {
+            val trimSamples = minOf(-deltaSamples, chunk.sampleCount.toLong()).toInt()
+            input.position(trimSamples * 2)
+        }
+        val remainingBytes = input.remaining().toLong()
+        ensureCapacity(silenceBytes + remainingBytes)
+
+        if (silenceBytes > 0) {
             val silence = ByteArray(minOf(silenceBytes, 64 * 1024L).toInt())
             var remaining = silenceBytes
             while (remaining > 0) {
@@ -47,14 +53,7 @@ class PcmTimelineAssembler(
                 output.write(silence, 0, count)
                 remaining -= count
             }
-        } else if (deltaSamples < 0) {
-            val trimSamples = minOf(-deltaSamples, chunk.sampleCount.toLong()).toInt()
-            input.position(trimSamples * 2)
         }
-
-        val remainingSamples = input.remaining() / 2
-        val remainingBytes = remainingSamples.toLong() * 2L
-        ensureCapacity(remainingBytes)
         val bytes = ByteArray(remainingBytes.toInt())
         input.get(bytes)
         output.write(bytes)
