@@ -58,7 +58,7 @@
     <string name="offline_ocr_downloading">Downloading and verifying offline OCR models. No video is uploaded.</string>
     <string name="offline_ocr_progress">Downloading OCR file %1$d of 3: %2$d percent.</string>
     <string name="offline_ocr_progress_unknown">Downloading OCR file %1$d of 3.</string>
-    <string name="offline_ocr_download_complete">Both OCR model graphs and the Khmer character dictionary are downloaded and their SHA-256 checksums are verified. You can now test offline OCR on a selected video's first frame.</string>
+    <string name="offline_ocr_download_complete">Both OCR model graphs and the Khmer character dictionary are downloaded and their SHA-256 checksums are verified. You can now test offline OCR on the first frame of a selected video.</string>
     <string name="offline_ocr_download_failed">OCR model download or verification failed.</string>
     <string name="offline_ocr_download_failed_detail">OCR model download or verification failed: %1$s</string>
     <string name="offline_ocr_test_button">Test loading OCR models</string>
