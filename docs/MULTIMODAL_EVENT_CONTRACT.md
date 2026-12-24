@@ -97,3 +97,10 @@ Evidence references should point to short-lived job-scoped media derivatives. Ap
 ## Android foundation status
 
 The Android project currently contains validated event and timeline models plus a job-local continuity index. These classes organize analyzer-provided evidence and references; they do not perform video recognition, speaker diarization, identity matching, translation, or narration. A repeated entity or speaker reference must be assigned by a future analyzer only when its evidence supports continuity. Missing references remain unlinked rather than being guessed.
+
+
+## Whole-video story context
+
+The Android foundation also includes `VideoStoryContext`. It groups the validated timeline into chronological scene windows using only explicit `SCENE_CHANGE` event timestamps. Each event is assigned to the scene containing its start timestamp; this keeps the grouping deterministic even when an event overlaps a boundary. Events at the exact video-end timestamp remain in the final scene.
+
+The story context exposes the existing `VideoContextIndex` for entity and speaker continuity. It does not generate scene summaries, infer plot or intent, decide that two unlinked references are the same person/object, or resolve contradictions. Those tasks require future multimodal analyzers and evidence-backed reasoning services. Empty or uncertain evidence must remain empty or explicitly uncertain rather than being filled with guesses.
