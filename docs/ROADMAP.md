@@ -53,6 +53,8 @@ Report source changes, CI build results, and physical-device test results separa
 - [x] Add cross-segment context memory for entity/speaker continuity (reference-grounded foundation).
 - [x] Add evidence-validated person appearance and detailed body-part visibility model.
 - [x] Add evidence-validated human action, posture, and movement-sequence observation model.
+- [x] Add evidence-validated two-person interaction model for observable contact, affection gestures, and response cues.
+- [ ] Implement temporal human-interaction recognition and evaluate false positives/negatives.
 - [ ] Implement pose estimation, temporal action recognition, and movement-sequence tracking.
 - [x] Add evidence-validated affect, interaction-tone, and broad apparent-age data models.
 - [ ] Implement calibrated affect recognition and broad age-band estimation with bias/uncertainty evaluation.
