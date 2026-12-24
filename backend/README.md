@@ -1,6 +1,6 @@
 # Backend foundation
 
-This is a provider-neutral FastAPI service scaffold. It is **not** an AI processing backend yet.
+This is a provider-neutral FastAPI service and routing-contract scaffold. It is **not** an AI processing backend yet.
 
 ## Local setup
 
@@ -36,6 +36,12 @@ pytest -q
 - `POST /v1/jobs`: validates a provider-neutral task request, then returns HTTP 501 until a real queue, storage policy, and processor are implemented.
 
 Protected routes require `Authorization: Bearer <BACKEND_API_TOKEN>`. Request bodies are size-limited. Unknown JSON fields are rejected. The current API accepts task metadata only; it does not accept or store video uploads.
+
+## Provider routing foundation
+
+`app/providers.py` defines a provider-neutral adapter contract and deterministic primary-provider selection. It prefers an explicitly requested provider only when that adapter actually supports the requested task; otherwise it selects the first capable adapter. It never fans a task out to all providers.
+
+The Gemini, OpenAI, Claude, and offline entries are currently deliberate placeholders. They report no supported tasks and make no network requests. This prevents a planned integration from being mistaken for a working AI feature.
 
 ## Not implemented
 
