@@ -19,7 +19,7 @@ from app.providers import ProviderName
 
 OPENAI_TRANSCRIPTIONS_URL = "https://api.openai.com/v1/audio/transcriptions"
 OPENAI_MODEL = "gpt-transcribe"
-MAX_AUDIO_BYTES = 25 * 1024 * 1024
+MAX_AUDIO_BYTES = 25_000_000
 
 
 class SpeechProviderError(RuntimeError):
