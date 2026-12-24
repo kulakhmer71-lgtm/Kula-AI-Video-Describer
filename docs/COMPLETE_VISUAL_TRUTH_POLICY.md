@@ -109,3 +109,17 @@ Evaluate precision, recall, false positives, missed details, temporal ordering, 
 ## Honest capability labels
 
 The app must distinguish stages such as NOT_STARTED, PROCESSING, PARTIAL, COMPLETE, and FAILED. A complete data structure or checklist is not proof that a model actually recognized the content. Never label a video “fully understood” unless every required stage completed and the result passed the configured quality gates. Even then, communicate residual uncertainty: no AI system can guarantee perfect understanding of every frame or every hidden detail.
+
+
+## Sexual-content and possible arousal-cue accessibility
+
+Accessibility must not silently hide a relevant sexual or intimate scene merely because it is adult or private in nature. When permitted by applicable platform and safety rules, the analyzer should identify the scene and describe observable details that help a blind or low-vision listener understand what is happening. Keep descriptions factual, neutral, non-sensational, and proportionate to the selected detail level. Do not add erotic embellishment.
+
+The analyzer may describe what is visibly established, such as nudity or clothing state, proximity, body positioning, kissing, touching, undressing, and other visible sexual behavior. Every claim must be tied to timestamps and supporting evidence. Describe anatomy only to the degree needed to accurately explain the scene; distinguish visible, partly visible, covered, occluded, out-of-frame, and unclear regions.
+
+Arousal itself is an internal physiological and psychological state that cannot be reliably established from a video image alone. The system may report a directly visible bodily cue or an explicit spoken self-report, and may cautiously say that a cue *could be associated with* arousal when the evidence warrants it. It must not state that a person is aroused, desires sex, enjoys an act, or intends an act as a fact based only on facial expression, body shape, movement, nudity, or contact. If the cue is ambiguous, say that it is unclear. Do not infer consent from stillness, reciprocation, facial expression, or movement; report only the observable response and its uncertainty.
+
+Do not infer adult status from appearance. If a participant's age is uncertain or the person may be under 18, do not produce explicit sexualized descriptions; use only a brief, non-graphic safety classification and follow applicable child-safety restrictions. Do not identify participants or infer their relationship, sexual orientation, gender identity, or private sexual history. User control over adult-content narration does not override these safety requirements.
+
+The feature must be independently configurable so users can choose whether permitted adult-scene descriptions are included and how detailed narration should be. Turning the option off must not falsely report that no such content exists; the app may indicate that a category was omitted by the user's setting without exposing unnecessary detail. When enabled, report only evidence-backed observations and preserve uncertainty.
+
