@@ -127,9 +127,12 @@ class AndroidPcmAudioDecoder {
                                     inputEosQueued = true
                                     stopReason = AudioDecodeStopReason.COMPRESSED_BYTE_LIMIT
                                 } else {
-                                    val codecFlags = if (
+                                    var codecFlags = if (
                                         sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0
                                     ) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0
+                                    if (sampleFlags and MediaExtractor.SAMPLE_FLAG_PARTIAL_FRAME != 0) {
+                                        codecFlags = codecFlags or MediaCodec.BUFFER_FLAG_PARTIAL_FRAME
+                                    }
                                     codec.queueInputBuffer(
                                         inputIndex, 0, sampleSize, sampleTimeUs, codecFlags
                                     )
