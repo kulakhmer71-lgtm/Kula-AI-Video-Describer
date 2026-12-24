@@ -3,6 +3,7 @@
     <string name="app_name">Kula AI Video Describer</string>
     <string name="welcome_title">Kula AI Video Describer</string>
     <string name="welcome_message">Understand videos with Khmer audio description and translation.</string>
+    <string name="language_toggle">Switch language to Khmer</string>
     <string name="select_video">Select a video</string>
     <string name="video_preview_accessibility">Selected video preview. Playback starts only when you activate Play video.</string>
     <string name="play_video">Play video</string>
