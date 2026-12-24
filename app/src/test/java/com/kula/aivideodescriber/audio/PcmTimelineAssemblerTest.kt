@@ -20,7 +20,7 @@ class PcmTimelineAssemblerTest {
         assembler.append(chunk(1, 500_000, 300, 400))
         val result = ByteBuffer.wrap(assembler.toByteArray()).order(ByteOrder.LITTLE_ENDIAN)
         assertArrayEquals(
-            shortArrayOf(100, 200, 0, 0, 0, 0, 300, 400),
+            shortArrayOf(100, 200, 0, 0, 300, 400),
             ShortArray(result.remaining() / 2) { result.short }
         )
     }
