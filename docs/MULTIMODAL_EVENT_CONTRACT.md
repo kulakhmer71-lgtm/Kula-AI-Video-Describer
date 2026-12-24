@@ -129,9 +129,9 @@ The source reference is an opaque, job-scoped handle, not a filesystem path or e
 
 ## Unified video analysis snapshot
 
-`VideoAnalysisSnapshot` is the immutable job-level boundary that combines the validated timeline, typed evidence index, explicit scene grouping, continuity index, and analyzer-supplied uncertainty/contradiction review. It is created as one unit so every component is validated against the same timeline and video duration.
+`VideoAnalysisSnapshot` is the immutable job-level boundary that combines the validated timeline, typed evidence index, explicit scene grouping, continuity index, analyzer-supplied uncertainty/contradiction review, narrative claims, and job-local terminology glossary. It is created as one unit so every component is validated against the same timeline and video duration.
 
-The snapshot exposes the chronological event IDs and read-only access to each foundation model. It rejects missing evidence references, out-of-range evidence, mismatched evidence/event time ranges, and review findings that point to unknown events. Empty inputs are permitted for a job that has not yet been analyzed; an empty snapshot must never be presented as a successful or complete understanding of the video.
+The snapshot exposes the chronological event IDs and read-only access to each foundation model, including scene/whole-video narrative claims and approved source-to-Khmer term mappings. It rejects missing evidence references, out-of-range evidence, mismatched evidence/event time ranges, and review findings that point to unknown events. Empty inputs are permitted for a job that has not yet been analyzed; an empty snapshot must never be presented as a successful or complete understanding of the video.
 
 This aggregate does not itself summarize a story, infer intent, translate speech, run OCR, identify speakers, or generate Khmer narration. It is the consistent, validated input that future perception and reasoning services can consume. The Android app must distinguish a job that is merely created from one whose analysis stages have actually completed.
 
