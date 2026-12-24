@@ -1,5 +1,6 @@
 package com.kula.aivideodescriber.model;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -58,7 +59,7 @@ public final class VideoEvent {
         for (String evidenceId : evidenceIds) {
             requireText(evidenceId, "evidenceId");
         }
-        this.evidenceIds = Collections.unmodifiableList(List.copyOf(evidenceIds));
+        this.evidenceIds = Collections.unmodifiableList(new ArrayList<>(evidenceIds));
         if (!Double.isFinite(confidence) || confidence < 0.0 || confidence > 1.0) {
             throw new IllegalArgumentException("confidence must be a finite value between 0 and 1.");
         }
@@ -72,7 +73,7 @@ public final class VideoEvent {
     }
 
     private static String requireText(String value, String field) {
-        if (value == null || value.isBlank()) {
+        if (value == null || value.trim().isEmpty()) {
             throw new IllegalArgumentException(field + " must not be blank.");
         }
         return value.trim();
