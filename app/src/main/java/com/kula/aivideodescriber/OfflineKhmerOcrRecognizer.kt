@@ -2,6 +2,9 @@ package com.kula.aivideodescriber
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
@@ -48,8 +51,19 @@ class OfflineKhmerOcrRecognizer(context: Context) : AutoCloseable {
     /** Recognise one upright text-line crop. Call from a worker thread. */
     fun recognizeLine(line: Bitmap): KhmerCtcDecoder.Result {
         require(line.width > 0 && line.height > 0) { "Text-line image is empty." }
-        val (width, height) = inputSizeFor(line.width, line.height)
-        val scaled = Bitmap.createScaledBitmap(line, width, height, true)
+        // Match Anaksor's recognition crop margin: 10% horizontally and 16% vertically.
+        // A clean white margin keeps Khmer dependent vowels/subscripts from being clipped.
+        val padX = (line.width * 0.10f).toInt().coerceAtLeast(1)
+        val padY = (line.height * 0.16f).toInt().coerceAtLeast(1)
+        val padded = Bitmap.createBitmap(
+            line.width + padX * 2, line.height + padY * 2, Bitmap.Config.ARGB_8888
+        )
+        Canvas(padded).apply {
+            drawColor(Color.WHITE)
+            drawBitmap(line, padX.toFloat(), padY.toFloat(), Paint(Paint.FILTER_BITMAP_FLAG))
+        }
+        val (width, height) = inputSizeFor(padded.width, padded.height)
+        val scaled = Bitmap.createScaledBitmap(padded, width, height, true)
         try {
             val pixels = IntArray(width * height)
             scaled.getPixels(pixels, 0, width, 0, 0, width, height)
@@ -84,7 +98,8 @@ class OfflineKhmerOcrRecognizer(context: Context) : AutoCloseable {
                 }
             }
         } finally {
-            if (scaled !== line) scaled.recycle()
+            if (scaled !== padded) scaled.recycle()
+            padded.recycle()
         }
     }
 
