@@ -2,6 +2,20 @@
 
 The backend is a Python 3.11 FastAPI service. A generic Docker image is provided in this directory so it can be deployed to a container host that supports HTTPS ingress.
 
+## One-click Render setup (recommended first test)
+
+A Render Blueprint is included at the repository root as `render.yaml`. It is configured for the Singapore region and the free web-service plan to avoid an upfront hosting charge.
+
+1. Create or sign in to a Render account: https://render.com/
+2. In Render, choose **New → Blueprint** and connect the public GitHub repository `kulakhmer71-lgtm/Kula-AI-Video-Describer`.
+3. Select the `main` branch and the repository's `render.yaml`, then review the service named `kula-ai-video-describer-api`.
+4. Deploy the Blueprint. Render generates `BACKEND_API_TOKEN` automatically; it is a secret. Keep it private and enter it only in the app's backend-token field when testing.
+5. After deployment, open the service's public URL followed by `/health`. The expected JSON reports `"status":"ok"`.
+
+**Important free-plan behavior:** Render's free web service shuts down after 15 minutes without traffic. The first request after sleeping can take about a minute to wake it. This is suitable for setup and testing, not dependable production use. The service is placed in Singapore to keep the hosting region closer to Cambodia.
+
+**AI transcription is not enabled yet:** the backend can start and pass its health check without an AI-provider key, but the speech endpoint will return `openai_speech_not_configured` until a valid server-side `OPENAI_API_KEY` is added in Render's Environment settings. Creating that key requires an authorized provider account; ChatGPT subscription access does not automatically create API credit. Never paste the key into ChatGPT or commit it to GitHub.
+
 ## Required server environment
 
 Configure these values in the hosting provider's secret/environment settings. Do not commit real values to GitHub and do not paste secrets into ChatGPT.
