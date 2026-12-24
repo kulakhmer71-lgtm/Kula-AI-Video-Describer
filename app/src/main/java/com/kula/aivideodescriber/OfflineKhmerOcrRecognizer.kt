@@ -2,8 +2,6 @@ package com.kula.aivideodescriber
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Paint
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
@@ -67,7 +65,7 @@ class OfflineKhmerOcrRecognizer(context: Context) : AutoCloseable {
             val shape = longArrayOf(1, 3, height.toLong(), width.toLong())
             OnnxTensor.createTensor(environment, FloatBuffer.wrap(input), shape).use { tensor ->
                 session.run(mapOf(inputName to tensor)).use { result ->
-                    val output = result.get(0).value as? OnnxTensor
+                    val output = result.get(0) as? OnnxTensor
                         ?: throw IllegalStateException("SVTRv2 output is not a tensor.")
                     output.use {
                         val outputShape = it.info.shape
