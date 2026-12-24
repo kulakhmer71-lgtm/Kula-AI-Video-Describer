@@ -13,8 +13,8 @@
 - [x] Local video picker and supported share-intent handling (URI validation and persistable read grants; device testing pending).
 - [x] Basic local video preview with explicit Play/Pause controls and TalkBack labels (device/codec validation pending).
 - [x] Pause video playback when the activity loses foreground and release playback resources when destroyed (device lifecycle validation pending).
-- [x] Add a persisted, TalkBack-labeled cloud-processing preference that defaults off and clearly states it does not upload media (actual per-job consent and upload flow remain pending).
-- [ ] Implement per-job cloud consent UX, upload status, cancellation, retention controls, and complete accessible error states.
+- [x] Add a persisted, TalkBack-labeled cloud-processing preference that defaults off. The preference alone never uploads media.
+- [x] Add TalkBack-labeled per-request consent, HTTPS backend URL/token entry, in-memory-only token handling, bounded first-60-second audio extraction/normalization, WAV upload, and accessible transcript/error output (deployed-server and device validation pending).\n- [ ] Add upload progress, cancellation, retention/deletion controls, and complete accessible error states.
 - [ ] Persistent independent feature and audio settings.
 
 ## Phase 2 – Online processing
@@ -22,7 +22,7 @@
 - [x] Add backend-only OpenAI gpt-transcribe adapter with authenticated, bounded PCM16 WAV upload and detected-language metadata (chunk-level timing only; no word timestamps or diarization).
 - [x] Add authenticated bounded assembly of up to 256 chunk transcript results on one absolute audio timeline; preserve overlaps rather than guessing duplicate-word removal (assembly only, not queueing or automatic long-video processing).
 - [ ] Evaluate Khmer/multilingual ASR accuracy, language switching, noise/music robustness, and long-video chunk orchestration.
-- [ ] Connect Android audio chunks to the authenticated backend speech endpoint with explicit cloud consent.
+- [x] Connect Android first-60-second mono PCM16 WAV audio to the authenticated backend speech endpoint with explicit per-request cloud consent (server deployment, live API verification, and device validation pending).
 - [ ] Khmer contextual translation and speaker-turn labels.
 - [ ] Scene description and OCR pipeline.
 - [ ] Time-aligned result delivery.
