@@ -50,6 +50,15 @@ def test_job_submission_requires_explicit_cloud_consent():
     assert response.status_code == 403
     assert response.json()["detail"]["code"] == "cloud_processing_consent_required"
 
+def test_job_submission_rejects_outdated_consent_notice():
+    response = client.post(
+        "/v1/jobs",
+        headers=AUTH,
+        json={"task": "speech_transcription", "cloud_processing_consent": True, "consent_notice_version": "old-version"},
+    )
+    assert response.status_code == 409
+    assert response.json()["detail"]["code"] == "cloud_consent_notice_outdated"
+
 def test_unknown_request_fields_are_rejected():
     response = client.post(
         "/v1/jobs",
@@ -196,6 +205,22 @@ def test_speech_upload_requires_per_request_cloud_consent(monkeypatch):
     )
     assert response.status_code == 403
     assert response.json()["detail"]["code"] == "cloud_processing_consent_required"
+
+def test_speech_upload_rejects_outdated_consent_notice(monkeypatch):
+    from app import main
+
+    class FakeAdapter:
+        is_configured = True
+
+    monkeypatch.setattr(main, "OpenAISpeechAdapter", FakeAdapter)
+    response = client.post(
+        "/v1/speech/transcribe",
+        headers=AUTH,
+        files={"file": ("clip.wav", make_test_wav(), "audio/wav")},
+        data={"cloud_processing_consent": "true", "consent_notice_version": "old-version"},
+    )
+    assert response.status_code == 409
+    assert response.json()["detail"]["code"] == "cloud_consent_notice_outdated"
 
 def test_speech_endpoint_returns_explicit_chunk_timestamp_limits(monkeypatch):
     import asyncio
