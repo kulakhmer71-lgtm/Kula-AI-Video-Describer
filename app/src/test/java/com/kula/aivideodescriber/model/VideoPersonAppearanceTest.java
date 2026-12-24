@@ -64,4 +64,32 @@ public class VideoPersonAppearanceTest {
         parts.put(VideoPersonAppearance.BodyPart.HEAD, VideoPersonAppearance.Visibility.CLEAR);
         appearance(parts).getBodyPartVisibility().clear();
     }
+
+    @Test
+    public void completeChecklistIncludesEveryBodyPartAndMarksUnreportedAsUnclear() {
+        Map<VideoPersonAppearance.BodyPart, VideoPersonAppearance.Visibility> parts =
+                new EnumMap<>(VideoPersonAppearance.BodyPart.class);
+        parts.put(VideoPersonAppearance.BodyPart.HEAD, VideoPersonAppearance.Visibility.CLEAR);
+        parts.put(VideoPersonAppearance.BodyPart.LEFT_FOOT, VideoPersonAppearance.Visibility.OUT_OF_FRAME);
+        VideoPersonAppearance value = appearance(parts);
+
+        assertEquals(VideoPersonAppearance.BodyPart.values().length,
+                value.getCompleteBodyPartVisibility().size());
+        assertEquals(VideoPersonAppearance.Visibility.CLEAR,
+                value.getVisibilityOrUnclear(VideoPersonAppearance.BodyPart.HEAD));
+        assertEquals(VideoPersonAppearance.Visibility.OUT_OF_FRAME,
+                value.getVisibilityOrUnclear(VideoPersonAppearance.BodyPart.LEFT_FOOT));
+        assertEquals(VideoPersonAppearance.Visibility.UNCLEAR,
+                value.getVisibilityOrUnclear(VideoPersonAppearance.BodyPart.RIGHT_FOOT));
+        assertTrue(value.getUnreportedBodyParts().contains(VideoPersonAppearance.BodyPart.RIGHT_FOOT));
+        assertFalse(value.getUnreportedBodyParts().contains(VideoPersonAppearance.BodyPart.HEAD));
+    }
+
+    @Test(expected = UnsupportedOperationException.class)
+    public void completeChecklistIsImmutable() {
+        appearance(Collections.<VideoPersonAppearance.BodyPart,
+                VideoPersonAppearance.Visibility>emptyMap())
+                .getCompleteBodyPartVisibility().clear();
+    }
+
 }
