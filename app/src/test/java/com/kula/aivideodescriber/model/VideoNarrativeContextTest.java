@@ -8,7 +8,7 @@ import static org.junit.Assert.*;
 public class VideoNarrativeContextTest {
     private VideoEvent event(String id, long start, long end, VideoEvent.Kind kind) {
         return new VideoEvent(id, start, end, kind, "Observed " + id, null,
-                Collections.<String>emptyList(), 0.9, null, null, 2);
+                Collections.singletonList("evidence_" + id), 0.9, null, null, 2);
     }
 
     private VideoNarrativeContext.Claim claim(String id,
