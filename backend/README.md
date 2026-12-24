@@ -1,6 +1,6 @@
 # Backend foundation
 
-This is a provider-neutral FastAPI service with authentication, task routing contracts, and speech-transcript validation. It is **not** an AI processing backend yet.
+This is a provider-neutral FastAPI service with authentication, task routing, transcript validation, and an optional OpenAI file-transcription adapter.
 
 ## Local setup
 
@@ -14,12 +14,13 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Set `BACKEND_API_TOKEN` in `.env` to a long, random secret. Do not commit `.env`, API keys, or user media.
+Set `BACKEND_API_TOKEN` to a long random secret. To enable OpenAI speech transcription, set `OPENAI_API_KEY` in the backend environment. Never put this key in the Android app or commit it to GitHub.
 
 Run the service:
 
 ```bash
 export BACKEND_API_TOKEN='your-local-test-token'
+export OPENAI_API_KEY='your-private-server-key'
 uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
@@ -29,28 +30,31 @@ Run tests:
 pytest -q
 ```
 
-## Initial endpoints
+## Endpoints
 
 - `GET /health`: minimal liveness check.
-- `GET /v1/capabilities`: authenticated, explicit capability status.
-- `POST /v1/routing/preview`: authenticated routing preview; it never executes a provider.
-- `POST /v1/transcripts/validate`: validates a supplied timestamped transcript contract; it does not recognize speech.
-- `POST /v1/jobs`: validates task metadata, then returns HTTP 501 until a real queue, storage policy, and processor are implemented.
+- `GET /v1/capabilities`: authenticated capability status; OpenAI speech is reported ready only when its backend key is configured.
+- `POST /v1/routing/preview`: authenticated single-provider routing preview.
+- `POST /v1/speech/transcribe`: authenticated upload of one PCM16 WAV chunk, maximum 25 MiB, to OpenAI `gpt-transcribe`.
+- `POST /v1/transcripts/validate`: validates a supplied timestamped transcript contract; it does not perform ASR.
+- `POST /v1/jobs`: returns HTTP 501 until the general job queue and processors are implemented.
 
-Protected routes require `Authorization: Bearer <BACKEND_API_TOKEN>`. Request bodies are size-limited. Unknown JSON fields are rejected. The current API accepts task metadata and transcript test data only; it does not accept or store video/audio uploads.
+Speech upload requires a known `Content-Length`, Bearer authentication, and a WAV file containing mono or stereo signed PCM16 audio. Optional repeated `languages[]` form fields provide language hints. `chunk_start_ms` and `full_audio_duration_ms` map each independently transcribed chunk onto the original video's audio timeline.
 
-## Speech transcript contract
+## Speech recognition limitations
 
-`app/speech.py` defines a provider-neutral ASR interface and immutable transcript schema. Each segment includes start/end milliseconds, text, a BCP-47 language tag, optional confidence, and optional stable speaker reference. Segments must be ordered by start time and remain within the audio duration. Overlapping segments are allowed so simultaneous speakers are not discarded. The schema validates provider output; it does not itself perform recognition, language identification, or diarization.
+The OpenAI adapter calls the current `gpt-transcribe` file-transcription endpoint. It detects and returns language information when the provider supplies it. It currently produces one transcript segment covering the submitted audio chunk; it does **not** claim word-level timestamps, speaker diarization, or per-sentence language boundaries. If multiple languages are detected for one chunk, the segment language is marked `und` while the detected language list is retained. Khmer recognition quality and supported-language behavior still require evaluation with real Khmer recordings before the app can promise accuracy.
 
-The audio pipeline currently present in the Android app extracts and decodes audio, normalizes PCM, assembles timestamped windows, and runs a heuristic energy VAD. It does not yet produce recognized words or identify speakers.
+The API key is read only by the backend. Provider errors are returned as sanitized error codes; uploaded audio and credentials are not included in API error responses. This endpoint processes the submitted chunk in memory and does not persist it.
 
-## Provider routing foundation
+## Provider routing
 
-`app/providers.py` defines a provider-neutral adapter contract and deterministic primary-provider selection. It prefers an explicitly requested provider only when that adapter actually supports the requested task; otherwise it selects the first capable adapter. It never fans a task out to all providers.
+The router selects one primary adapter only when that adapter reports support for the task. OpenAI can advertise `speech_transcription` when its backend key is configured. Gemini, Claude, and Offline AI remain placeholders and report no supported tasks. The Android app is not yet connected to this backend.
 
-The Gemini, OpenAI, Claude, and offline entries are currently deliberate placeholders. They report no supported tasks and make no network requests. This prevents a planned integration from being mistaken for a working AI feature.
+## Current audio pipeline status
+
+The Android app has bounded audio extraction, PCM decoding/normalization, timestamped windowing, and heuristic energy VAD. Those components do not themselves recognize words, detect speaker identities, classify vocal delivery, translate speech, or synthesize Khmer voices.
 
 ## Not implemented
 
-No Gemini, OpenAI, or Claude API calls; no offline model; no job queue; no media upload/storage; no real ASR, automatic language identification, speaker diarization, translation, OCR, scene analysis, or Khmer synthesis. Capability responses intentionally report these as unavailable.
+No Gemini or Claude API calls; no offline model; no general job queue; no video upload/storage; no automatic chunk orchestration for complete long videos; no speaker diarization; no Khmer translation, OCR, scene analysis, or Khmer synthesis. Capability responses intentionally report unavailable tasks.
