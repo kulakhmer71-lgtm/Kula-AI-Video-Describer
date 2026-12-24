@@ -134,3 +134,18 @@ The source reference is an opaque, job-scoped handle, not a filesystem path or e
 The snapshot exposes the chronological event IDs and read-only access to each foundation model. It rejects missing evidence references, out-of-range evidence, mismatched evidence/event time ranges, and review findings that point to unknown events. Empty inputs are permitted for a job that has not yet been analyzed; an empty snapshot must never be presented as a successful or complete understanding of the video.
 
 This aggregate does not itself summarize a story, infer intent, translate speech, run OCR, identify speakers, or generate Khmer narration. It is the consistent, validated input that future perception and reasoning services can consume. The Android app must distinguish a job that is merely created from one whose analysis stages have actually completed.
+
+
+## Evidence-grounded narrative context
+
+`VideoNarrativeContext` stores claims supplied by a future analyzer and organizes them for scene-by-scene narration and whole-video context. Each claim declares whether it is a direct observation or an interpretation, its scope (one scene or the whole video), confidence, supporting event IDs, and optional uncertainty/contradiction finding IDs.
+
+Validation rules:
+- Every claim must cite at least one known timeline event.
+- Scene-scoped claims must reference events assigned to that exact scene.
+- Whole-video claims use an explicit whole-video scope and may connect events across scenes.
+- Optional review-finding references must resolve to known findings.
+- Claim IDs and references must be unique within their respective lists; confidence must be within 0.0–1.0.
+- Claims are exposed in chronological order and immutable collections.
+
+The model does not generate summaries, infer intent, decide whether events are causally related, or improve the analyzer's confidence. In particular, an interpretation remains an analyzer-supplied hypothesis and must not be narrated as a directly observed fact. Empty narrative claims mean no narrative claims were supplied, not that the video has no story. `VideoAnalysisSnapshot` now optionally accepts these claims and validates them against the same timeline, scene grouping, and review findings.
