@@ -2,9 +2,11 @@ package com.kula.aivideodescriber
 
 import android.app.Activity
 import android.content.Intent
+import android.content.Context
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.content.res.Configuration
 import android.view.Gravity
 import android.view.View
 import android.view.accessibility.AccessibilityEvent
@@ -22,6 +24,7 @@ import com.kula.aivideodescriber.audio.PcmAudioNormalizer
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import org.json.JSONObject
+import java.util.Locale
 
 class MainActivity : Activity() {
 
@@ -42,11 +45,21 @@ class MainActivity : Activity() {
         private const val PREFS_NAME = "video_describer_settings"
         private const val PREF_ADULT_SCENE_DESCRIPTIONS = "describe_adult_scenes"
         private const val PREF_CLOUD_PROCESSING_ALLOWED = "cloud_processing_allowed"
+        private const val PREF_APP_LANGUAGE = "app_language"
         private const val CLOUD_CONSENT_NOTICE_VERSION = "2026-12-24"
         private const val CLOUD_SAMPLE_RATE_HZ = 16_000
         private const val MAX_CLOUD_AUDIO_DURATION_MS = 60_000L
         private const val MAX_CLOUD_COMPRESSED_BYTES = 64L * 1024 * 1024
         private const val MAX_CLOUD_PCM_BYTES = 4L * 1024 * 1024
+    }
+
+    override fun attachBaseContext(newBase: Context) {
+        val language = newBase.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+            .getString(PREF_APP_LANGUAGE, "en") ?: "en"
+        val locale = if (language == "km") Locale.forLanguageTag("km-KH") else Locale.ENGLISH
+        val configuration = Configuration(newBase.resources.configuration)
+        configuration.setLocale(locale)
+        super.attachBaseContext(newBase.createConfigurationContext(configuration))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -65,6 +78,17 @@ class MainActivity : Activity() {
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 isAccessibilityHeading = true
+            }
+        }
+
+        val languageButton = Button(this).apply {
+            text = getString(R.string.language_toggle)
+            contentDescription = getString(R.string.language_toggle)
+            setOnClickListener {
+                val preferences = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                val current = preferences.getString(PREF_APP_LANGUAGE, "en") ?: "en"
+                preferences.edit().putString(PREF_APP_LANGUAGE, if (current == "km") "en" else "km").apply()
+                recreate()
             }
         }
 
@@ -202,6 +226,7 @@ class MainActivity : Activity() {
         }
 
         root.addView(heading)
+        root.addView(languageButton)
         root.addView(description)
         root.addView(selectButton)
         root.addView(videoPreview, LinearLayout.LayoutParams(
