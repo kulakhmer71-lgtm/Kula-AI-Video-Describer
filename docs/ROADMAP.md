@@ -29,7 +29,8 @@ See [EXPRESSIVE_KHMER_DUBBING_PLAN.md](EXPRESSIVE_KHMER_DUBBING_PLAN.md) for spe
 - [x] Add bounded Android MediaExtractor streaming for compressed packets from the first audio track (extraction only; no PCM decoding or AI recognition).
 - [x] Add bounded MediaCodec decoding of the first audio track into timestamped PCM chunks (device-codec dependent; no resampling or AI recognition yet).
 - [x] Add bounded per-chunk PCM normalization to mono signed 16-bit audio at a configurable target sample rate (currently 16 kHz default; pure conversion/downmix/resampling only).
-- [ ] Implement streaming continuity-aware PCM windowing, voice activity detection, speech recognition, speaker diarization, and vocal-delivery recognition with calibrated confidence.
+- [x] Add bounded timestamp-aware PCM window assembly with configurable overlap, continuity-gap reset, and partial-tail flushing (windowing only; no VAD or speech recognition).
+- [ ] Implement voice activity detection, speech recognition, speaker diarization, and vocal-delivery recognition with calibrated confidence.
 - [ ] Connect delivery profiles and stable speaker assignments to licensed Khmer expressive TTS voices.
 - [ ] Evaluate timing, speaker consistency, intelligibility, voice presentation, and expressive fidelity with Khmer listeners, including blind/low-vision users.
 - [ ] Detect compatible Khmer TTS engines on the device.
