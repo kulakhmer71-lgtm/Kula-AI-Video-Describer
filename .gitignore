@@ -1,0 +1,16 @@
+# Gradle / Android
+.gradle/
+build/
+**/build/
+local.properties
+*.iml
+.idea/
+.cxx/
+.externalNativeBuild/
+
+# Signing and secrets
+*.jks
+*.keystore
+secrets.properties
+.env
+.env.*
