@@ -37,7 +37,7 @@ The backend test suite runs both synchronous API validation and asynchronous pro
 - `GET /health`: minimal liveness check.
 - `GET /v1/capabilities`: authenticated capability status; OpenAI speech is reported ready only when its backend key is configured.
 - `POST /v1/routing/preview`: authenticated single-provider routing preview.
-- `POST /v1/speech/transcribe`: authenticated upload of one PCM16 WAV chunk, maximum 25 MiB, to OpenAI `gpt-transcribe`.
+- `POST /v1/speech/transcribe`: authenticated upload of one PCM16 WAV chunk, maximum 25,000,000 bytes, to OpenAI `gpt-transcribe`.
 - `POST /v1/transcripts/validate`: validates a supplied timestamped transcript contract; it does not perform ASR.
 - `POST /v1/jobs`: returns HTTP 501 until the general job queue and processors are implemented.
 
