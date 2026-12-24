@@ -18,7 +18,7 @@
 - [ ] Persistent independent feature and audio settings.
 
 ## Phase 2 – Online processing
-- [ ] Backend authentication, job API, upload limits, and retention controls.
+- [x] Backend authentication, bounded speech-upload API, upload limits, and request-level consent checks.\n- [ ] General asynchronous job queue, retention controls, and media lifecycle.
 - [x] Add backend-only OpenAI gpt-transcribe adapter with authenticated, bounded PCM16 WAV upload and detected-language metadata (chunk-level timing only; no word timestamps or diarization).
 - [x] Add authenticated bounded assembly of up to 256 chunk transcript results on one absolute audio timeline; preserve overlaps rather than guessing duplicate-word removal (assembly only, not queueing or automatic long-video processing).
 - [ ] Evaluate Khmer/multilingual ASR accuracy, language switching, noise/music robustness, and long-video chunk orchestration.
