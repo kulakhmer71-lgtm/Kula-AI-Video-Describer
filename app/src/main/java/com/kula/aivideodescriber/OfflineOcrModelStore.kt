@@ -21,7 +21,8 @@ object OfflineOcrModelStore {
     data class ModelFile(
         val fileName: String,
         val sha256: String,
-        val maxBytes: Long
+        val maxBytes: Long,
+        val isOnnx: Boolean = true
     )
 
     val requiredFiles = listOf(
@@ -38,7 +39,8 @@ object OfflineOcrModelStore {
         ModelFile(
             "khmer_dict_v3.txt",
             "c1b460ce84665af03d92fb43e64752ca11afe0a72ba163cbcea48ecd08d57483",
-            16L * 1024
+            16L * 1024,
+            isOnnx = false
         )
     )
 
