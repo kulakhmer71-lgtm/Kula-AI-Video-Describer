@@ -65,10 +65,14 @@ Report source changes, CI build results, and physical-device test results separa
 - [ ] Create diverse benchmark clips and human evaluation with Khmer speakers and blind/low-vision users.
 
 ## Phase 2B – Complete visual coverage and factual reporting
+
+See [FACIAL_CUES_AND_AFFECT_ENGINEERING_PLAN.md](FACIAL_CUES_AND_AFFECT_ENGINEERING_PLAN.md) for the detailed cue-first, temporal analysis, evaluation, and safety contract.
 - [x] Specify independent user control for permitted adult-scene narration, with safety restrictions that cannot be disabled.
 - [x] Specify multi-cue facial-expression, body-language, and cautious apparent-affect analysis requirements.
-- [ ] Implement persistent TalkBack-accessible adult-scene setting and verify ON/OFF behavior independently of other analysis features.
-- [ ] Implement facial-cue and temporal body-language adapters; keep cues separate from uncertain affect interpretation.
+- [x] Add persistent TalkBack-accessible adult-scene setting with independent stored preference (ON/OFF device verification remains pending).
+- [ ] Verify adult-scene setting ON/OFF behavior on supported Android devices and confirm it does not disable other analysis features.
+- [ ] Implement provider-neutral facial-cue and temporal body-language adapters; keep cues separate from uncertain affect interpretation.
+- [ ] Add timestamped cue aggregation, participant-track continuity checks, calibrated abstention, and multi-cue apparent-affect interpretation.
 - [ ] Benchmark affect accuracy, calibration, demographic/cultural variation, and false-positive/false-negative rates.
 - [x] Define a complete visual truth policy for people, anatomy, objects, places, text, actions, spatial relationships, and audio context.
 - [ ] Extend body-region observations to distinguish visible, partly visible, clothing-covered, occluded, out-of-frame, and unclear states.
