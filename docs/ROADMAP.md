@@ -30,7 +30,7 @@ See [EXPRESSIVE_KHMER_DUBBING_PLAN.md](EXPRESSIVE_KHMER_DUBBING_PLAN.md) for spe
 - [x] Add bounded MediaCodec decoding of the first audio track into timestamped PCM chunks (device-codec dependent; no resampling or AI recognition yet).
 - [x] Add bounded per-chunk PCM normalization to mono signed 16-bit audio at a configurable target sample rate (currently 16 kHz default; pure conversion/downmix/resampling only).
 - [x] Add bounded timestamp-aware PCM window assembly with configurable overlap, continuity-gap reset, and partial-tail flushing (windowing only; no VAD or speech recognition).
-- [ ] Implement voice activity detection, speech recognition, speaker diarization, and vocal-delivery recognition with calibrated confidence.
+- [x] Add bounded energy-based voice activity detection baseline for timestamped mono PCM16 windows (heuristic only; speech recognition, speaker diarization, and vocal-delivery recognition remain pending). See [ENERGY_VOICE_ACTIVITY_DETECTION.md](ENERGY_VOICE_ACTIVITY_DETECTION.md).\n- [ ] Evaluate VAD on Khmer/multilingual speech, music, noise, and quiet speech; integrate a validated neural VAD if quality requires it.\n- [ ] Implement speech recognition, speaker diarization, and vocal-delivery recognition with calibrated confidence.
 - [ ] Connect delivery profiles and stable speaker assignments to licensed Khmer expressive TTS voices.
 - [ ] Evaluate timing, speaker consistency, intelligibility, voice presentation, and expressive fidelity with Khmer listeners, including blind/low-vision users.
 - [ ] Detect compatible Khmer TTS engines on the device.
