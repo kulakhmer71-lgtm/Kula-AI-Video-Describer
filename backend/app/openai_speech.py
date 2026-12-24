@@ -9,6 +9,7 @@ from __future__ import annotations
 import io
 import os
 import wave
+import uuid
 from typing import Sequence
 
 import httpx
@@ -110,16 +111,34 @@ class OpenAISpeechAdapter:
                 raise ValueError("Language hints must be short language codes.")
             form_data.append(("languages[]", language))
 
-        headers = {"Authorization": f"Bearer {self._api_key}"}
-        files = {"file": ("audio.wav", audio_wav, "audio/wav")}
+        boundary = "----KulaAudio" + uuid.uuid4().hex
+        body_parts: list[bytes] = []
+        for field_name, field_value in form_data:
+            body_parts.extend([
+                f"--{boundary}\\r\\n".encode("ascii"),
+                f'Content-Disposition: form-data; name="{field_name}"\\r\\n\\r\\n'.encode("ascii"),
+                field_value.encode("utf-8"),
+                b"\\r\\n",
+            ])
+        body_parts.extend([
+            f"--{boundary}\\r\\n".encode("ascii"),
+            b'Content-Disposition: form-data; name="file"; filename="audio.wav"\\r\\n',
+            b"Content-Type: audio/wav\\r\\n\\r\\n",
+            audio_wav,
+            b"\\r\\n",
+            f"--{boundary}--\\r\\n".encode("ascii"),
+        ])
+        headers = {
+            "Authorization": f"Bearer {self._api_key}",
+            "Content-Type": f"multipart/form-data; boundary={boundary}",
+        }
         owns_client = self._http_client is None
         client = self._http_client or httpx.AsyncClient(timeout=self._timeout_seconds)
         try:
             response = await client.post(
                 OPENAI_TRANSCRIPTIONS_URL,
                 headers=headers,
-                data=form_data,
-                files=files,
+                content=b"".join(body_parts),
                 timeout=self._timeout_seconds,
             )
             response.raise_for_status()
