@@ -154,6 +154,74 @@ class MainActivity : Activity() {
             setOnClickListener { runOfflineMediaScan() }
         }
 
+        val ocrHeading = TextView(this).apply {
+            text = getString(R.string.offline_ocr_heading)
+            textSize = 20f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) isAccessibilityHeading = true
+            setPadding(0, 24, 0, 8)
+        }
+
+        val ocrHelp = TextView(this).apply {
+            text = getString(R.string.offline_ocr_help)
+            textSize = 14f
+        }
+
+        val ocrModelStatus = TextView(this).apply {
+            text = getString(R.string.offline_ocr_not_downloaded)
+            textSize = 16f
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            setPadding(0, 8, 0, 8)
+        }
+
+        val ocrDownloadButton = Button(this).apply {
+            text = getString(R.string.offline_ocr_download_button)
+            contentDescription = getString(R.string.offline_ocr_download_accessibility)
+            setOnClickListener {
+                isEnabled = false
+                ocrModelStatus.text = getString(R.string.offline_ocr_downloading)
+                Thread {
+                    val result = runCatching {
+                        var lastPercent = -1
+                        OfflineOcrModelStore.download(this@MainActivity) { fileName, downloaded, total ->
+                            val fileIndex = OfflineOcrModelStore.requiredFiles.indexOfFirst {
+                                it.fileName == fileName
+                            } + 1
+                            val percent = if (total > 0L) {
+                                ((downloaded * 100L) / total).toInt().coerceIn(0, 100)
+                            } else -1
+                            if (percent < 0 || percent == 100 || percent >= lastPercent + 5) {
+                                lastPercent = percent
+                                runOnUiThread {
+                                    ocrModelStatus.text = if (percent >= 0) {
+                                        getString(R.string.offline_ocr_progress, fileIndex, percent)
+                                    } else {
+                                        getString(R.string.offline_ocr_progress_unknown, fileIndex)
+                                    }
+                                }
+                            }
+                        }
+                        check(OfflineOcrModelStore.isInstalled(this@MainActivity)) {
+                            getString(R.string.offline_ocr_verification_failed)
+                        }
+                    }
+                    runOnUiThread {
+                        result.onSuccess {
+                            ocrModelStatus.text = getString(R.string.offline_ocr_download_complete)
+                            updateStatus(getString(R.string.offline_ocr_download_complete))
+                        }.onFailure { error ->
+                            ocrModelStatus.text = getString(
+                                R.string.offline_ocr_download_failed_detail,
+                                error.message ?: error.javaClass.simpleName
+                            )
+                            updateStatus(getString(R.string.offline_ocr_download_failed))
+                        }
+                        isEnabled = true
+                    }
+                }.start()
+            }
+        }
+
         val cloudProcessingSetting = Switch(this).apply {
             text = getString(R.string.setting_cloud_processing)
             contentDescription = getString(R.string.setting_cloud_processing_accessibility)
@@ -250,6 +318,10 @@ class MainActivity : Activity() {
         root.addView(playVideoButton)
         root.addView(pauseVideoButton)
         root.addView(offlineScanButton)
+        root.addView(ocrHeading)
+        root.addView(ocrHelp)
+        root.addView(ocrModelStatus)
+        root.addView(ocrDownloadButton)
         root.addView(cloudProcessingSetting)
         root.addView(cloudProcessingHelp)
         root.addView(adultSceneSetting)
