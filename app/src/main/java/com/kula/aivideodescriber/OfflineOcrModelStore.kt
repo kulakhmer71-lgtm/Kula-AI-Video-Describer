@@ -1,0 +1,124 @@
+package com.kula.aivideodescriber
+
+import android.content.Context
+import java.io.File
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
+
+/**
+ * Downloads the pinned Anaksor Khmer OCR ONNX graphs into app-private storage.
+ *
+ * Files are never loaded from an untrusted archive and are accepted only after
+ * their SHA-256 matches the upstream model specification.
+ */
+object OfflineOcrModelStore {
+    private const val REVISION = "7b88e650814bb93a7a1b78524f980631d5806df8"
+    private const val BASE_URL =
+        "https://huggingface.co/Sokheng/anaksor-ocr/resolve/$REVISION/"
+
+    data class ModelFile(
+        val fileName: String,
+        val sha256: String,
+        val maxBytes: Long
+    )
+
+    val requiredFiles = listOf(
+        ModelFile(
+            "khmer_det_repvit_dbpp_latest.onnx",
+            "9568bd2e1c410d86bd75b32a2c57ad5b4168650341e11d872c06b2b017e34c9c",
+            32L * 1024 * 1024
+        ),
+        ModelFile(
+            "khmer_rec_svtrv2_latest.onnx",
+            "afe130ebd442b35cff553efc91213219d33afc5f1c1883a0ddad402a8d1c96ec",
+            128L * 1024 * 1024
+        )
+    )
+
+    fun modelDirectory(context: Context): File =
+        File(context.filesDir, "offline-models/anaksor").apply { mkdirs() }
+
+    fun isInstalled(context: Context): Boolean {
+        val directory = modelDirectory(context)
+        return requiredFiles.all { model ->
+            val file = File(directory, model.fileName)
+            file.isFile && file.length() in 1..model.maxBytes &&
+                sha256(file) == model.sha256
+        }
+    }
+
+    /**
+     * Call from a worker thread. Existing valid files are reused. Downloads are
+     * written to .part files and atomically renamed only after checksum validation.
+     */
+    fun download(context: Context, onProgress: (String, Long, Long) -> Unit = {}) {
+        val directory = modelDirectory(context)
+        for (model in requiredFiles) {
+            val destination = File(directory, model.fileName)
+            if (destination.isFile && destination.length() in 1..model.maxBytes &&
+                sha256(destination) == model.sha256
+            ) continue
+
+            destination.delete()
+            val temporary = File(directory, model.fileName + ".part")
+            temporary.delete()
+            val connection = (URL(BASE_URL + model.fileName + "?download=true")
+                .openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 20_000
+                readTimeout = 60_000
+                instanceFollowRedirects = true
+                setRequestProperty("User-Agent", "Kula-AI-Video-Describer")
+            }
+
+            try {
+                connection.connect()
+                val status = connection.responseCode
+                check(status in 200..299) { "Model download failed (HTTP $status)." }
+                val declaredLength = connection.contentLengthLong
+                check(declaredLength <= model.maxBytes) { "Model file is larger than the allowed limit." }
+
+                var total = 0L
+                connection.inputStream.use { input ->
+                    FileOutputStream(temporary).use { output ->
+                        val buffer = ByteArray(64 * 1024)
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            total += count
+                            check(total <= model.maxBytes) { "Model download exceeded its size limit." }
+                            output.write(buffer, 0, count)
+                            onProgress(model.fileName, total, declaredLength)
+                        }
+                        output.fd.sync()
+                    }
+                }
+                check(total > 0L) { "The downloaded model file is empty." }
+                check(sha256(temporary) == model.sha256) {
+                    "SHA-256 verification failed for ${model.fileName}."
+                }
+                check(temporary.renameTo(destination)) {
+                    "Could not finalize downloaded model ${model.fileName}."
+                }
+            } finally {
+                connection.disconnect()
+                temporary.delete()
+            }
+        }
+    }
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().buffered().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+}
