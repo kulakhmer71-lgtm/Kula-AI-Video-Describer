@@ -50,7 +50,13 @@ Report source changes, CI build results, and physical-device test results separa
 - [ ] Fuse multimodal evidence into a chronological event timeline.
 - [x] Add validated analyzer-reported event relationship graph (non-causal relation types).
 - [x] Add validated job-local glossary for consistent names and terminology.
-- [x] Add cross-segment context memory for entity/speaker continuity (reference-grounded foundation).\n- [x] Add evidence-validated person appearance and detailed body-part visibility model.\n- [x] Add evidence-validated human action, posture, and movement-sequence observation model.\n- [ ] Implement pose estimation, temporal action recognition, and movement-sequence tracking.\n- [ ] Implement visual person/pose/face-part detection adapters and evaluate occlusion, motion blur, and diverse body presentations.
+- [x] Add cross-segment context memory for entity/speaker continuity (reference-grounded foundation).
+- [x] Add evidence-validated person appearance and detailed body-part visibility model.
+- [x] Add evidence-validated human action, posture, and movement-sequence observation model.
+- [ ] Implement pose estimation, temporal action recognition, and movement-sequence tracking.
+- [x] Add evidence-validated affect, interaction-tone, and broad apparent-age data models.
+- [ ] Implement calibrated affect recognition and broad age-band estimation with bias/uncertainty evaluation.
+- [ ] Implement visual person/pose/face-part detection adapters and evaluate occlusion, motion blur, and diverse body presentations.
 - [ ] Add semantic topic/activity/intent interpretation with observation-vs-inference separation.
 - [ ] Add selective verification for contradictions and uncertain/high-impact events.
 - [ ] Add Khmer narration planner that avoids dialogue overlap and prioritizes accessibility.
