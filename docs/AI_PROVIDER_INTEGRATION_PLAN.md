@@ -4,12 +4,12 @@
 
 A secure FastAPI backend foundation now exists on `main`, including bearer-token authentication, request-size limits, a provider-neutral task contract, provider adapter interfaces, a deterministic single-primary-provider router, capability reporting, and automated tests.
 
-The Gemini, OpenAI, Claude, and offline adapters are still placeholders. They make no provider calls and report no supported tasks. The Android app is not yet connected to this backend. Audio extraction, PCM decoding/normalization/windowing, and a heuristic energy VAD baseline exist in Android, but these are not speech recognition or speaker/emotion analysis.
+An OpenAI `gpt-transcribe` file-ASR adapter and authenticated WAV upload endpoint are now implemented. The backend calls it only when `OPENAI_API_KEY` is configured. It returns text and detected-language metadata, but only chunk-level timing; it does not provide word timestamps, diarization, or sentence-level code-switch boundaries. Khmer quality has not yet been validated with representative recordings. Gemini, Claude, and offline adapters remain placeholders. The Android app is not yet connected to this backend. Audio extraction, PCM decoding/normalization/windowing, and a heuristic energy VAD baseline exist in Android, but these are not speech recognition or speaker/emotion analysis.
 
 ## Four planned AI backends
 
 1. **Google Gemini** — candidate online provider for video/frame understanding and multimodal analysis, subject to confirming the selected model's current video, image, audio, language, region, quota, and API capabilities before implementation.
-2. **OpenAI** — candidate online provider for speech/text reasoning, translation, structured scene analysis, and verification, subject to checking the exact model modality and API support for each task.
+2. **OpenAI** — backend-only file transcription is implemented using `gpt-transcribe`; translation, scene reasoning, verification, and word/speaker alignment are not integrated. Check exact model/API capabilities before each additional task.
 3. **Anthropic Claude** — candidate online provider for contextual reasoning, translation review, long-context consistency, and selective verification, subject to checking current API modalities and limits.
 4. **Offline AI** — on-device models for supported tasks when the device has suitable hardware and model files. This is a separate local execution path, not an API provider and not guaranteed to match online quality.
 
@@ -22,14 +22,14 @@ These are candidate roles, not a claim that every provider already supports ever
 - The Android APK must never contain Gemini, OpenAI, or Anthropic secret API keys.
 - A provider-neutral task contract describes inputs, output schema, timestamps, confidence, evidence references, cancellation, and error states.
 - The current router selects at most one primary adapter by task capability and optional preference. A second provider may verify uncertain/high-impact results later when explicitly enabled and within budget.
-- The current adapter implementations are placeholders and support no tasks. No model is considered integrated until a real adapter, schema validation, timeout/cancellation, quota handling, and tests exist.
+- OpenAI file transcription is the first real provider adapter, gated by a backend-only API key and bounded PCM16 WAV upload. Its current output is chunk-level only and requires real Khmer quality evaluation. Gemini, Claude, and Offline AI remain placeholders. No other model/task is considered integrated until a real adapter, schema validation, timeout/cancellation, quota handling, and tests exist.
 - Offline execution is selected only when the required model is installed and the device reports adequate capability; otherwise the app must clearly report that the task requires online processing.
 - All provider output is validated before it becomes user-visible narration. Unsupported, uncertain, or conflicting claims must be marked uncertain or omitted, not silently invented.
 
 ## Processing order
 
 1. Evaluate Android audio segmentation/VAD on Khmer/multilingual speech, music, noise, and quiet speech.
-2. Implement a real speech-recognition adapter and automatic source-language detection.
+2. Evaluate the OpenAI ASR adapter with Khmer, multilingual/code-switching, accents, noise, music, names, and numbers; improve chunk orchestration and language boundaries before production use.
 3. Add speaker-turn/diarization support and timestamp alignment.
 4. Add Khmer contextual translation and terminology consistency.
 5. Add visual frame extraction, scene understanding, and OCR adapters.
@@ -42,8 +42,8 @@ Backend authentication and the provider adapters must be implemented and tested 
 
 ## What is still not implemented
 
-- No Gemini/OpenAI/Claude API requests.
-- No real provider adapter or provider-supported task.
+- No Gemini or Claude API requests; no Offline AI model.
+- OpenAI is integrated for bounded file speech transcription only; no Khmer quality benchmark or production key validation has been completed.
 - No job queue, media upload/storage, retention/deletion workflow, or Android-to-backend integration.
 - No local neural ASR/VAD/OCR/vision model.
 - No real speech recognition, automatic language detection, diarization, translation, OCR, scene inference, or Khmer speech synthesis connected end-to-end.
