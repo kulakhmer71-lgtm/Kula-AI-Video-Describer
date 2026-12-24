@@ -9,10 +9,19 @@ import android.view.Gravity
 import android.view.View
 import android.view.accessibility.AccessibilityEvent
 import android.widget.Button
+import android.widget.CheckBox
+import android.widget.EditText
+import android.widget.ScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.VideoView
 import android.widget.Switch
+import com.kula.aivideodescriber.audio.AndroidPcmAudioDecoder
+import com.kula.aivideodescriber.audio.AudioDecodeLimits
+import com.kula.aivideodescriber.audio.PcmAudioNormalizer
+import java.io.ByteArrayOutputStream
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 
 class MainActivity : Activity() {
 
@@ -21,6 +30,11 @@ class MainActivity : Activity() {
     private lateinit var playVideoButton: Button
     private lateinit var pauseVideoButton: Button
     private var selectedVideoUri: Uri? = null
+    private lateinit var backendUrlInput: EditText
+    private lateinit var backendTokenInput: EditText
+    private lateinit var cloudJobConsent: CheckBox
+    private lateinit var transcribeButton: Button
+    private lateinit var transcriptView: TextView
 
     companion object {
         private const val REQUEST_VIDEO = 1001
@@ -28,6 +42,11 @@ class MainActivity : Activity() {
         private const val PREFS_NAME = "video_describer_settings"
         private const val PREF_ADULT_SCENE_DESCRIPTIONS = "describe_adult_scenes"
         private const val PREF_CLOUD_PROCESSING_ALLOWED = "cloud_processing_allowed"
+        private const val CLOUD_CONSENT_NOTICE_VERSION = "2026-12-24"
+        private const val CLOUD_SAMPLE_RATE_HZ = 16_000
+        private const val MAX_CLOUD_AUDIO_DURATION_MS = 60_000L
+        private const val MAX_CLOUD_COMPRESSED_BYTES = 64L * 1024 * 1024
+        private const val MAX_CLOUD_PCM_BYTES = 4L * 1024 * 1024
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -137,8 +156,45 @@ class MainActivity : Activity() {
             setPadding(0, 8, 0, 20)
         }
 
-        statusView = TextView(this).apply {
-            text = getString(R.string.status_ready)
+        val backendHeading = TextView(this).apply {
+            text = getString(R.string.backend_connection_heading)
+            textSize = 20f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) isAccessibilityHeading = true
+            setPadding(0, 24, 0, 8)
+        }
+        val backendHelp = TextView(this).apply { text = getString(R.string.backend_connection_help); textSize = 14f }
+        backendUrlInput = EditText(this).apply {
+            hint = getString(R.string.backend_url_hint)
+            contentDescription = getString(R.string.backend_url_accessibility)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
+            singleLine = true
+        }
+        backendTokenInput = EditText(this).apply {
+            hint = getString(R.string.backend_token_hint)
+            contentDescription = getString(R.string.backend_token_accessibility)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            singleLine = true
+        }
+        cloudJobConsent = CheckBox(this).apply {
+            text = getString(R.string.backend_job_consent)
+            contentDescription = getString(R.string.backend_job_consent_accessibility)
+            isChecked = false
+        }
+        transcribeButton = Button(this).apply {
+            text = getString(R.string.backend_transcribe_button)
+            contentDescription = getString(R.string.backend_transcribe_accessibility)
+            isEnabled = false
+            setOnClickListener { transcribeSelectedVideoAudio() }
+        }
+        transcriptView = TextView(this).apply {
+            text = getString(R.string.backend_transcript_empty)
+            textSize = 16f
+            setPadding(0, 12, 0, 12)
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
+
+        statusView = TextView(this).apply {            text = getString(R.string.status_ready)
             textSize = 16f
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             setPadding(0, 28, 0, 0)
@@ -157,8 +213,15 @@ class MainActivity : Activity() {
         root.addView(cloudProcessingHelp)
         root.addView(adultSceneSetting)
         root.addView(adultSceneHelp)
+        root.addView(backendHeading)
+        root.addView(backendHelp)
+        root.addView(backendUrlInput)
+        root.addView(backendTokenInput)
+        root.addView(cloudJobConsent)
+        root.addView(transcribeButton)
+        root.addView(transcriptView)
         root.addView(statusView)
-        setContentView(root)
+        setContentView(ScrollView(this).apply { isFillViewport = true; addView(root) })
 
         val restoredUri = savedInstanceState?.getString(STATE_SELECTED_VIDEO_URI)
         if (restoredUri != null) {
@@ -261,6 +324,7 @@ class MainActivity : Activity() {
         videoPreview.visibility = View.VISIBLE
         playVideoButton.isEnabled = true
         pauseVideoButton.isEnabled = true
+        transcribeButton.isEnabled = true
         videoPreview.setVideoURI(uri)
     }
 
@@ -302,8 +366,59 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun updateStatus(message: String) {
-        statusView.text = message
+    private fun transcribeSelectedVideoAudio() {
+        val uri = selectedVideoUri ?: run { updateStatus(getString(R.string.backend_no_video)); return }
+        val cloudAllowed = getSharedPreferences(PREFS_NAME, MODE_PRIVATE).getBoolean(PREF_CLOUD_PROCESSING_ALLOWED, false)
+        if (!cloudAllowed) { updateStatus(getString(R.string.backend_cloud_setting_required)); return }
+        if (!cloudJobConsent.isChecked) { updateStatus(getString(R.string.backend_consent_required)); return }
+        val baseUrl = backendUrlInput.text.toString().trim()
+        val token = backendTokenInput.text.toString()
+        if (baseUrl.isBlank() || token.isBlank()) { updateStatus(getString(R.string.backend_credentials_required)); return }
+        transcribeButton.isEnabled = false
+        cloudJobConsent.isChecked = false
+        transcriptView.text = getString(R.string.backend_processing)
+        updateStatus(getString(R.string.backend_extracting_audio))
+        Thread {
+            try {
+                val pcmOutput = ByteArrayOutputStream()
+                val decodeResult = AndroidPcmAudioDecoder().decode(
+                    this, uri,
+                    limits = AudioDecodeLimits(maxDurationMs = MAX_CLOUD_AUDIO_DURATION_MS, maxCompressedBytes = MAX_CLOUD_COMPRESSED_BYTES, maxPcmBytes = MAX_CLOUD_PCM_BYTES),
+                    isCancelled = { Thread.currentThread().isInterrupted }
+                ) { chunk ->
+                    val normalized = PcmAudioNormalizer.normalize(chunk, CLOUD_SAMPLE_RATE_HZ)
+                    if (pcmOutput.size().toLong() + normalized.data.size > MAX_CLOUD_PCM_BYTES) throw IllegalStateException("Audio exceeds upload size limit.")
+                    pcmOutput.write(normalized.data)
+                }
+                val pcm = pcmOutput.toByteArray()
+                if (pcm.isEmpty()) throw IllegalStateException("No decodable audio was found.")
+                val wav = createMonoPcmWav(pcm, CLOUD_SAMPLE_RATE_HZ)
+                val durationMs = pcm.size.toLong() * 1000L / (CLOUD_SAMPLE_RATE_HZ * 2L)
+                val response = BackendSpeechClient.transcribe(baseUrl, token, wav, durationMs, CLOUD_CONSENT_NOTICE_VERSION)
+                runOnUiThread {
+                    transcriptView.text = response
+                    updateStatus(if (decodeResult.complete) getString(R.string.backend_complete) else getString(R.string.backend_partial_audio, decodeResult.stopReason.name))
+                }
+            } catch (error: Exception) {
+                runOnUiThread {
+                    transcriptView.text = getString(R.string.backend_failed_detail, error.message ?: "Unknown error")
+                    updateStatus(getString(R.string.backend_failed))
+                }
+            } finally { runOnUiThread { transcribeButton.isEnabled = selectedVideoUri != null } }
+        }.start()
+    }
+
+    private fun createMonoPcmWav(pcm: ByteArray, sampleRateHz: Int): ByteArray {
+        val header = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN)
+        header.put("RIFF".toByteArray(Charsets.US_ASCII)); header.putInt(36 + pcm.size)
+        header.put("WAVE".toByteArray(Charsets.US_ASCII)); header.put("fmt ".toByteArray(Charsets.US_ASCII))
+        header.putInt(16); header.putShort(1); header.putShort(1); header.putInt(sampleRateHz)
+        header.putInt(sampleRateHz * 2); header.putShort(2); header.putShort(16)
+        header.put("data".toByteArray(Charsets.US_ASCII)); header.putInt(pcm.size)
+        return header.array() + pcm
+    }
+
+    private fun updateStatus(message: String) {        statusView.text = message
         statusView.sendAccessibilityEvent(AccessibilityEvent.TYPE_ANNOUNCEMENT)
     }
 }
