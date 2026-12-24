@@ -16,16 +16,19 @@ public final class VideoAnalysisSnapshot {
     private final VideoEvidenceIndex evidenceIndex;
     private final VideoStoryContext storyContext;
     private final VideoEvidenceReview evidenceReview;
+    private final VideoNarrativeContext narrativeContext;
     private final List<String> eventIds;
 
     private VideoAnalysisSnapshot(VideoTimeline timeline,
                                   VideoEvidenceIndex evidenceIndex,
                                   VideoStoryContext storyContext,
-                                  VideoEvidenceReview evidenceReview) {
+                                  VideoEvidenceReview evidenceReview,
+                                  VideoNarrativeContext narrativeContext) {
         this.timeline = timeline;
         this.evidenceIndex = evidenceIndex;
         this.storyContext = storyContext;
         this.evidenceReview = evidenceReview;
+        this.narrativeContext = narrativeContext;
         List<String> ids = new ArrayList<>();
         for (VideoEvent event : timeline.getEvents()) {
             ids.add(event.getId());
@@ -42,17 +45,32 @@ public final class VideoAnalysisSnapshot {
             List<VideoEvent> events,
             List<EvidenceReference> evidence,
             List<VideoEvidenceReview.Finding> findings) {
+        return create(durationMs, events, evidence, findings,
+                Collections.<VideoNarrativeContext.Claim>emptyList());
+    }
+
+    /** Creates a snapshot with optional analyzer-supplied narrative claims. */
+    public static VideoAnalysisSnapshot create(
+            long durationMs,
+            List<VideoEvent> events,
+            List<EvidenceReference> evidence,
+            List<VideoEvidenceReview.Finding> findings,
+            List<VideoNarrativeContext.Claim> claims) {
         VideoTimeline timeline = VideoTimeline.create(durationMs, events);
         VideoEvidenceIndex evidenceIndex = VideoEvidenceIndex.create(timeline, evidence);
         VideoStoryContext storyContext = VideoStoryContext.from(timeline);
         VideoEvidenceReview evidenceReview = VideoEvidenceReview.create(timeline, findings);
-        return new VideoAnalysisSnapshot(timeline, evidenceIndex, storyContext, evidenceReview);
+        VideoNarrativeContext narrativeContext = VideoNarrativeContext.create(
+                storyContext, evidenceReview, claims);
+        return new VideoAnalysisSnapshot(timeline, evidenceIndex, storyContext,
+                evidenceReview, narrativeContext);
     }
 
     public VideoTimeline getTimeline() { return timeline; }
     public VideoEvidenceIndex getEvidenceIndex() { return evidenceIndex; }
     public VideoStoryContext getStoryContext() { return storyContext; }
     public VideoEvidenceReview getEvidenceReview() { return evidenceReview; }
+    public VideoNarrativeContext getNarrativeContext() { return narrativeContext; }
     public List<String> getEventIds() { return eventIds; }
     public long getDurationMs() { return timeline.getDurationMs(); }
 }
