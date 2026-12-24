@@ -14,3 +14,6 @@ local.properties
 secrets.properties
 .env
 .env.*
+
+# Keep the safe template tracked; real environment files remain ignored.
+!.env.example
