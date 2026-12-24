@@ -217,3 +217,14 @@ Age estimates must remain broad and uncertain because lighting, camera angle, ma
 Gender and sex are not inferred from face, voice, body shape, clothing, anatomy, or movement. Use neutral descriptions unless a person explicitly self-identifies in the content and that information is relevant to the user's request. Snapshot validation requires affect evidence to match its declared modality and age estimates to reference overlapping visual-frame evidence.
 
 These are validated data models and integration points, not a trained emotion, relationship, or age detector. Actual recognition still requires model adapters, calibration, bias testing across cultures and presentations, and human evaluation.
+
+
+## Evidence-grounded interaction between people
+
+The Android foundation includes `VideoHumanInteraction`, a timestamped observation of an interaction between two distinct temporary person references. Its vocabulary distinguishes approaching/moving away, facing each other, holding hands, hugging, kissing, gentle touch, caressing, comforting, supporting, handshake, high-five, dancing together, helping, playful/shared activity, argument gestures, and physical conflict.
+
+Each record stores the two tracked participant references, time range, interaction type, broad non-graphic contact area, an observed response category (reciprocal, welcoming, neutral, withdrawing, resisting, not observed, unclear), observable cues, confidence, and supporting visual-frame evidence IDs. The snapshot validates that the interaction is within video duration and every evidence reference is a known visual frame overlapping the interaction.
+
+These labels describe visible behavior only. They do not establish that participants are romantic partners, are in love, or have consented. A reciprocal or welcoming response is only an observed movement pattern, not proof of consent. If a participant's response is hidden or ambiguous, use `UNCLEAR` or `NOT_OBSERVED`. Narration should say “two people are holding hands” or “one person appears to hug the other,” not “the couple” unless a relationship is explicitly established by relevant content. Use non-graphic descriptions and avoid unnecessary intimate detail.
+
+This is a validated data model, not a trained interaction-recognition system. Actual recognition requires visual interaction models, temporal tracking, confidence calibration, testing under occlusion/camera cuts, and human evaluation.
