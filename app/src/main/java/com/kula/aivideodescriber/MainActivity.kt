@@ -53,9 +53,15 @@ class MainActivity : Activity() {
         private const val MAX_CLOUD_PCM_BYTES = 4L * 1024 * 1024
     }
 
+    private fun preferredLanguage(context: Context): String {
+        val saved = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+            .getString(PREF_APP_LANGUAGE, null)
+        if (saved == "km" || saved == "en") return saved
+        return if (Locale.getDefault().language == "km") "km" else "en"
+    }
+
     override fun attachBaseContext(newBase: Context) {
-        val language = newBase.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-            .getString(PREF_APP_LANGUAGE, "en") ?: "en"
+        val language = preferredLanguage(newBase)
         val locale = if (language == "km") Locale.forLanguageTag("km-KH") else Locale.ENGLISH
         val configuration = Configuration(newBase.resources.configuration)
         configuration.setLocale(locale)
@@ -86,7 +92,7 @@ class MainActivity : Activity() {
             contentDescription = getString(R.string.language_toggle)
             setOnClickListener {
                 val preferences = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                val current = preferences.getString(PREF_APP_LANGUAGE, "en") ?: "en"
+                val current = preferredLanguage(this@MainActivity)
                 preferences.edit().putString(PREF_APP_LANGUAGE, if (current == "km") "en" else "km").apply()
                 recreate()
             }
