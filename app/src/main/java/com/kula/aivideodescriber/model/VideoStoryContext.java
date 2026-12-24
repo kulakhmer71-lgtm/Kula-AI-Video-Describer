@@ -64,7 +64,7 @@ public final class VideoStoryContext {
             List<VideoEvent> sceneEvents = new ArrayList<>();
             for (VideoEvent event : timeline.getEvents()) {
                 // An event belongs to the scene containing its start timestamp.
-                if (event.getStartMs() >= start && event.getStartMs() < end) {
+                if (event.getStartMs() >= start\n                        && (event.getStartMs() < end\n                        || (i == starts.size() - 1 && event.getStartMs() == duration))) {
                     sceneEvents.add(event);
                 }
             }
