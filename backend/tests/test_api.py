@@ -19,7 +19,8 @@ def test_health_is_available_without_auth():
     assert response.json()["status"] == "ok"
 
 
-def test_capabilities_requires_auth_and_reports_placeholders():
+def test_capabilities_requires_auth_and_reports_placeholders(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     assert client.get("/v1/capabilities").status_code == 401
     response = client.get("/v1/capabilities", headers=AUTH)
     assert response.status_code == 200
@@ -58,7 +59,8 @@ def test_unsupported_task_is_rejected():
     assert response.status_code == 422
 
 
-def test_routing_preview_is_authenticated_and_does_not_fake_provider():
+def test_routing_preview_is_authenticated_and_does_not_fake_provider(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     assert client.post(
         "/v1/routing/preview",
         json={"task": "speech_transcription"},
