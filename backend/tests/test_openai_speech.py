@@ -111,3 +111,26 @@ async def test_provider_failure_is_sanitized():
     await client.aclose()
 
     assert "private provider detail" not in str(error.value)
+
+
+
+@pytest.mark.asyncio
+async def test_openai_adapter_implements_provider_router_contract():
+    from app.providers import ProviderName
+
+    async def handler(request):
+        return httpx.Response(200, json={"text": "Hello", "languages": [{"code": "en"}]})
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    adapter = OpenAISpeechAdapter(api_key="test-secret", http_client=client)
+    assert adapter.name == ProviderName.OPENAI
+    assert adapter.supports("speech_transcription") is True
+    assert adapter.supports("khmer_translation") is False
+    result = await adapter.execute("speech_transcription", {"audio_wav": make_wav()})
+    await client.aclose()
+    assert result["segments"][0]["text"] == "Hello"
+
+
+def test_openai_adapter_does_not_advertise_without_api_key():
+    adapter = OpenAISpeechAdapter(api_key="")
+    assert adapter.supports("speech_transcription") is False
