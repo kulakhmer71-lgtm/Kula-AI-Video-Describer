@@ -80,7 +80,7 @@ public final class VideoEvent {
     }
 
     private static String blankToNull(String value) {
-        return value == null || value.isBlank() ? null : value.trim();
+        return value == null || value.trim().isEmpty() ? null : value.trim();
     }
 
     public String getId() { return id; }
