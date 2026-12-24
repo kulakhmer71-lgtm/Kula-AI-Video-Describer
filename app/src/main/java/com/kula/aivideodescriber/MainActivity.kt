@@ -5,7 +5,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.media.MediaPlayer
 import android.view.Gravity
 import android.view.View
 import android.view.accessibility.AccessibilityEvent
@@ -28,6 +27,7 @@ class MainActivity : Activity() {
         private const val STATE_SELECTED_VIDEO_URI = "selected_video_uri"
         private const val PREFS_NAME = "video_describer_settings"
         private const val PREF_ADULT_SCENE_DESCRIPTIONS = "describe_adult_scenes"
+        private const val PREF_CLOUD_PROCESSING_ALLOWED = "cloud_processing_allowed"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -97,6 +97,28 @@ class MainActivity : Activity() {
             }
         }
 
+        val cloudProcessingSetting = Switch(this).apply {
+            text = getString(R.string.setting_cloud_processing)
+            contentDescription = getString(R.string.setting_cloud_processing_accessibility)
+            isChecked = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                .getBoolean(PREF_CLOUD_PROCESSING_ALLOWED, false)
+            setOnCheckedChangeListener { _, isChecked ->
+                getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit()
+                    .putBoolean(PREF_CLOUD_PROCESSING_ALLOWED, isChecked)
+                    .apply()
+                updateStatus(
+                    if (isChecked) getString(R.string.status_cloud_preference_on)
+                    else getString(R.string.status_cloud_preference_off)
+                )
+            }
+        }
+
+        val cloudProcessingHelp = TextView(this).apply {
+            text = getString(R.string.setting_cloud_processing_help)
+            textSize = 14f
+            setPadding(0, 8, 0, 20)
+        }
+
         val adultSceneSetting = Switch(this).apply {
             text = getString(R.string.setting_adult_scenes)
             contentDescription = getString(R.string.setting_adult_scenes_accessibility)
@@ -131,6 +153,8 @@ class MainActivity : Activity() {
         ))
         root.addView(playVideoButton)
         root.addView(pauseVideoButton)
+        root.addView(cloudProcessingSetting)
+        root.addView(cloudProcessingHelp)
         root.addView(adultSceneSetting)
         root.addView(adultSceneHelp)
         root.addView(statusView)
@@ -144,6 +168,20 @@ class MainActivity : Activity() {
         } else {
             handleIncomingIntent(intent)
         }
+    }
+
+    override fun onPause() {
+        if (::videoPreview.isInitialized && videoPreview.isPlaying) {
+            videoPreview.pause()
+        }
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        if (::videoPreview.isInitialized) {
+            videoPreview.stopPlayback()
+        }
+        super.onDestroy()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -219,6 +257,7 @@ class MainActivity : Activity() {
     }
 
     private fun prepareVideoPreview(uri: Uri) {
+        if (videoPreview.isPlaying) videoPreview.stopPlayback()
         videoPreview.visibility = View.VISIBLE
         playVideoButton.isEnabled = true
         pauseVideoButton.isEnabled = true
