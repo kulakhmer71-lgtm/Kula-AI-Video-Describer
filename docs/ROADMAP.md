@@ -58,6 +58,7 @@ Report source changes, CI build results, and physical-device test results separa
 - [ ] Implement pose estimation, temporal action recognition, and movement-sequence tracking.
 - [x] Add evidence-validated affect, interaction-tone, and broad apparent-age data models.
 - [ ] Implement calibrated affect recognition and broad age-band estimation with bias/uncertainty evaluation.
+- [x] Add timestamped, evidence-linked human cue records and temporal cue-window aggregation with quality gating and distinct-family evidence checks.
 - [ ] Implement visual person/pose/face-part detection adapters and evaluate occlusion, motion blur, and diverse body presentations.
 - [ ] Add semantic topic/activity/intent interpretation with observation-vs-inference separation.
 - [ ] Add selective verification for contradictions and uncertain/high-impact events.
@@ -71,8 +72,9 @@ See [FACIAL_CUES_AND_AFFECT_ENGINEERING_PLAN.md](FACIAL_CUES_AND_AFFECT_ENGINEER
 - [x] Specify multi-cue facial-expression, body-language, and cautious apparent-affect analysis requirements.
 - [x] Add persistent TalkBack-accessible adult-scene setting with independent stored preference (ON/OFF device verification remains pending).
 - [ ] Verify adult-scene setting ON/OFF behavior on supported Android devices and confirm it does not disable other analysis features.
-- [ ] Implement provider-neutral facial-cue and temporal body-language adapters; keep cues separate from uncertain affect interpretation.
-- [ ] Add timestamped cue aggregation, participant-track continuity checks, calibrated abstention, and multi-cue apparent-affect interpretation.
+- [x] Add provider-neutral evidence data models for facial, gaze/head, posture/motion, gesture, interaction-response, and vocal-prosody cues; keep cues separate from uncertain affect interpretation.
+- [x] Add timestamped cue-window aggregation, quality gating, and distinct-family evidence checks.
+- [ ] Implement actual visual/audio recognition adapters, participant-track continuity checks, calibrated abstention, and multi-cue apparent-affect interpretation.
 - [ ] Benchmark affect accuracy, calibration, demographic/cultural variation, and false-positive/false-negative rates.
 - [x] Define a complete visual truth policy for people, anatomy, objects, places, text, actions, spatial relationships, and audio context.
 - [ ] Extend body-region observations to distinguish visible, partly visible, clothing-covered, occluded, out-of-frame, and unclear states.
