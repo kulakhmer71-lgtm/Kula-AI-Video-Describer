@@ -13,6 +13,13 @@ This document defines an implementation plan. The current Android repository con
 - Preserve overlapping speech as overlapping turns; do not force two simultaneous speakers into one sequence.
 - Store the evidence segment, model/version, confidence, and uncertainty for each output.
 
+## 1A. Timestamped speech-turn representation
+- Represent each detected speech turn or non-speech vocal event with start/end timestamps, audio evidence reference, transcript/language when applicable, confidence, and optional job-local speaker reference.
+- Keep turns with unknown speaker assignment explicitly unassigned until evidence is sufficient; do not guess a speaker.
+- Preserve overlapping turns from different speakers. Do not serialize simultaneous dialogue into a false non-overlapping sequence.
+- Validate every turn against the media duration, reject duplicate turn identifiers, and expose the index in chronological order while retaining overlaps.
+- The Android-side `AudioSpeechTurn` and `AudioTurnTimeline` currently provide this validated data foundation; audio decoding, voice activity detection, ASR, and diarization are not implemented by these models.
+
 ## 2. Observable vocal-delivery analysis
 For each speaker turn, estimate only acoustic characteristics supported by the audio:
 - delivery: neutral, soft, whisper, loud, shout, crying, laughter, breathless, trembling, singing, or unclear;
@@ -86,4 +93,5 @@ Have Khmer speakers and blind/low-vision users evaluate outputs. Keep a neutral 
 - Data model for stable per-speaker synthetic voice assignment and user override source: added.
 - Capability-aware mapping from source delivery profiles to bounded synthesis controls, including neutral fallback when the selected engine lacks a feature: added (planning model only).
 - Product requirements and roadmap: updated.
-- Actual audio decoding, diarization, delivery classification, translation, expressive TTS integration, and listening evaluation: not implemented yet.
+- Timestamped speech/non-speech turn data model and overlap-preserving chronological timeline: added (data foundation only).
+- Actual audio decoding, voice activity detection, ASR, diarization, delivery classification, translation, expressive TTS integration, and listening evaluation: not implemented yet.
