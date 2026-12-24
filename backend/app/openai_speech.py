@@ -115,18 +115,18 @@ class OpenAISpeechAdapter:
         body_parts: list[bytes] = []
         for field_name, field_value in form_data:
             body_parts.extend([
-                f"--{boundary}\\r\\n".encode("ascii"),
-                f'Content-Disposition: form-data; name="{field_name}"\\r\\n\\r\\n'.encode("ascii"),
+                f"--{boundary}\r\n".encode("ascii"),
+                f'Content-Disposition: form-data; name="{field_name}"\r\n\r\n'.encode("ascii"),
                 field_value.encode("utf-8"),
-                b"\\r\\n",
+                b"\r\n",
             ])
         body_parts.extend([
-            f"--{boundary}\\r\\n".encode("ascii"),
-            b'Content-Disposition: form-data; name="file"; filename="audio.wav"\\r\\n',
-            b"Content-Type: audio/wav\\r\\n\\r\\n",
+            f"--{boundary}\r\n".encode("ascii"),
+            b'Content-Disposition: form-data; name="file"; filename="audio.wav"\r\n',
+            b"Content-Type: audio/wav\r\n\r\n",
             audio_wav,
-            b"\\r\\n",
-            f"--{boundary}--\\r\\n".encode("ascii"),
+            b"\r\n",
+            f"--{boundary}--\r\n".encode("ascii"),
         ])
         headers = {
             "Authorization": f"Bearer {self._api_key}",
