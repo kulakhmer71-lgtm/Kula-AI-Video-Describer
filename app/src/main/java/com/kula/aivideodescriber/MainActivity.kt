@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.Context
 import android.net.Uri
 import android.os.Build
+import android.media.MediaMetadataRetriever
 import android.os.Bundle
 import android.content.res.Configuration
 import android.view.Gravity
@@ -33,6 +34,8 @@ class MainActivity : Activity() {
     private lateinit var playVideoButton: Button
     private lateinit var pauseVideoButton: Button
     private lateinit var offlineScanButton: Button
+    private var offlineOcrButton: Button? = null
+    private var offlineOcrReady = false
     private var selectedVideoUri: Uri? = null
     private lateinit var backendUrlInput: EditText
     private lateinit var backendTokenInput: EditText
@@ -203,6 +206,55 @@ class MainActivity : Activity() {
             }
         }
 
+        val ocrRunButton = Button(this).apply {
+            text = getString(R.string.offline_ocr_run_button)
+            contentDescription = getString(R.string.offline_ocr_run_accessibility)
+            isEnabled = false
+            setOnClickListener {
+                val uri = selectedVideoUri ?: run {
+                    updateStatus(getString(R.string.backend_no_video))
+                    return@setOnClickListener
+                }
+                isEnabled = false
+                ocrModelStatus.text = getString(R.string.offline_ocr_running)
+                Thread {
+                    val result = runCatching {
+                        val retriever = MediaMetadataRetriever()
+                        val frame = try {
+                            retriever.setDataSource(this@MainActivity, uri)
+                            retriever.getFrameAtTime(0L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                                ?: error(getString(R.string.offline_ocr_frame_failed))
+                        } finally {
+                            retriever.release()
+                        }
+                        try {
+                            OfflineKhmerOcrEngine(this@MainActivity).use { engine ->
+                                engine.recognize(frame).joinToString("\\n") {
+                                    "${it.text} (\\${(it.confidence * 100).toInt()}%)"
+                                }.ifBlank { getString(R.string.offline_ocr_no_text) }
+                            }
+                        } finally {
+                            frame.recycle()
+                        }
+                    }
+                    runOnUiThread {
+                        result.onSuccess { recognized ->
+                            ocrModelStatus.text = getString(R.string.offline_ocr_result, recognized)
+                            updateStatus(getString(R.string.offline_ocr_complete))
+                        }.onFailure { error ->
+                            ocrModelStatus.text = getString(
+                                R.string.offline_ocr_run_failed_detail,
+                                error.message ?: error.javaClass.simpleName
+                            )
+                            updateStatus(getString(R.string.offline_ocr_run_failed))
+                        }
+                        isEnabled = offlineOcrReady && selectedVideoUri != null
+                    }
+                }.start()
+            }
+        }
+        offlineOcrButton = ocrRunButton
+
         val ocrDownloadButton = Button(this).apply {
             text = getString(R.string.offline_ocr_download_button)
             contentDescription = getString(R.string.offline_ocr_download_accessibility)
@@ -239,6 +291,8 @@ class MainActivity : Activity() {
                         result.onSuccess {
                             ocrModelStatus.text = getString(R.string.offline_ocr_download_complete)
                             ocrLoadTestButton.isEnabled = true
+                            offlineOcrReady = true
+                            ocrRunButton.isEnabled = selectedVideoUri != null
                             updateStatus(getString(R.string.offline_ocr_download_complete))
                         }.onFailure { error ->
                             ocrModelStatus.text = getString(
@@ -354,6 +408,7 @@ class MainActivity : Activity() {
         root.addView(ocrModelStatus)
         root.addView(ocrDownloadButton)
         root.addView(ocrLoadTestButton)
+        root.addView(ocrRunButton)
         root.addView(cloudProcessingSetting)
         root.addView(cloudProcessingHelp)
         root.addView(adultSceneSetting)
@@ -470,6 +525,7 @@ class MainActivity : Activity() {
         playVideoButton.isEnabled = true
         pauseVideoButton.isEnabled = true
         offlineScanButton.isEnabled = true
+        offlineOcrButton?.isEnabled = offlineOcrReady
         transcribeButton.isEnabled = true
         videoPreview.setVideoURI(uri)
     }
