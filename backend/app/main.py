@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.providers import NoProviderAvailable, PlannedProviderAdapter, ProviderName, ProviderRouter
 from app.speech import TranscriptResult
 from app.openai_speech import MAX_AUDIO_BYTES, OpenAISpeechAdapter, SpeechProviderError
+from app.transcript_assembly import TranscriptAssemblyRequest, assemble_transcript_chunks
 
 app = FastAPI(
     title="Kula AI Video Describer Backend",
@@ -206,6 +207,25 @@ async def validate_transcript(payload: TranscriptResult):
             segment.speaker_id for segment in payload.segments if segment.speaker_id
         }),
         "recognition_executed": False,
+    }
+
+
+@app.post("/v1/transcripts/assemble", dependencies=[Depends(require_api_token)])
+async def assemble_transcripts(payload: TranscriptAssemblyRequest):
+    """Assemble absolute-timeline chunk transcripts; overlapping chunks are preserved."""
+    try:
+        transcript = assemble_transcript_chunks(payload.chunks)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "incompatible_transcript_chunks"},
+        ) from exc
+    return {
+        "valid": True,
+        "recognition_executed": False,
+        "timestamp_granularity": "audio_chunk",
+        "overlap_duplicates_may_exist": True,
+        "transcript": transcript.model_dump(mode="json"),
     }
 
 
