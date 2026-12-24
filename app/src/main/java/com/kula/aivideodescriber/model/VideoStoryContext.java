@@ -47,6 +47,10 @@ public final class VideoStoryContext {
         }
 
         long duration = timeline.getDurationMs();
+        if (duration == 0L && timeline.getEvents().isEmpty()) {
+            return new VideoStoryContext(0L, Collections.<Scene>emptyList(),
+                    VideoContextIndex.from(timeline));
+        }
         TreeSet<Long> boundaries = new TreeSet<>();
         boundaries.add(0L);
         for (VideoEvent event : timeline.getEvents()) {
