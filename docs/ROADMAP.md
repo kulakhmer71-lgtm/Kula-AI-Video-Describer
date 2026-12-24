@@ -65,7 +65,8 @@ Report source changes, CI build results, and physical-device test results separa
 - [x] Define timestamped event/evidence schema and confidence policy.
 - [x] Add validated scene-scoped and whole-video narrative claim context.
 - [x] Add deterministic, budget-limited adaptive frame-sampling plan using uniform coverage, scene-transition windows, and high-priority event timestamps (planning model only; no frame decoding or scene detection).
-- [ ] Implement scene segmentation and execute frame extraction from sampling plans.
+- [ ] Implement scene segmentation and detect scene transitions.
+- [x] Add bounded timestamped frame extraction from sampling plans (one-frame-at-a-time callback, frame-count and resolution caps, cancellation, and per-frame failure accounting; on-device validation and AI analysis integration remain pending).
 - [x] Add Android compressed audio-track packet extraction with timestamps and bounded resource limits (no PCM decoding yet).
 - [ ] Add visual grounding, OCR, ASR, language detection, speaker-turn and sound-event adapters.
 - [ ] Fuse multimodal evidence into a chronological event timeline.
