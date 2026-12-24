@@ -48,7 +48,8 @@ Report source changes, CI build results, and physical-device test results separa
 - [ ] Build scene segmentation, adaptive frame sampling, and audio segmentation.
 - [ ] Add visual grounding, OCR, ASR, language detection, speaker-turn and sound-event adapters.
 - [ ] Fuse multimodal evidence into a chronological event timeline.
-- [ ] Add cross-segment context memory and glossary for names/terms.
+- [x] Add validated job-local glossary for consistent names and terminology.
+- [ ] Add cross-segment context memory for entity/speaker continuity.
 - [ ] Add semantic topic/activity/intent interpretation with observation-vs-inference separation.
 - [ ] Add selective verification for contradictions and uncertain/high-impact events.
 - [ ] Add Khmer narration planner that avoids dialogue overlap and prioritizes accessibility.
