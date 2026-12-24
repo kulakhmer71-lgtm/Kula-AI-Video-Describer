@@ -8,7 +8,7 @@ from typing import Annotated
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, UploadFile, status
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.providers import NoProviderAvailable, ProviderName, ProviderRouter
+from app.providers import NoProviderAvailable, PlannedProviderAdapter, ProviderName, ProviderRouter
 from app.speech import TranscriptResult
 from app.openai_speech import MAX_AUDIO_BYTES, OpenAISpeechAdapter, SpeechProviderError
 
@@ -20,7 +20,7 @@ app = FastAPI(
 
 MAX_REQUEST_BYTES = int(os.getenv("BACKEND_MAX_REQUEST_BYTES", "16384"))
 MAX_AUDIO_REQUEST_BYTES = MAX_AUDIO_BYTES + 128 * 1024
-provider_router = ProviderRouter()
+provider_router = ProviderRouter(adapters=[\n    PlannedProviderAdapter(ProviderName.GEMINI),\n    OpenAISpeechAdapter(),\n    PlannedProviderAdapter(ProviderName.CLAUDE),\n    PlannedProviderAdapter(ProviderName.OFFLINE),\n])
 
 
 class TaskType(str):
