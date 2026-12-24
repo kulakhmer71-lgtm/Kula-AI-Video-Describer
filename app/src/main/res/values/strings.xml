@@ -61,6 +61,13 @@
     <string name="offline_ocr_download_complete">Both OCR model files are downloaded and their checksums are verified. OCR text recognition is not connected yet.</string>
     <string name="offline_ocr_download_failed">OCR model download or verification failed.</string>
     <string name="offline_ocr_download_failed_detail">OCR model download or verification failed: %1$s</string>
+    <string name="offline_ocr_test_button">Test loading OCR models</string>
+    <string name="offline_ocr_test_accessibility">Open both downloaded OCR ONNX model files using the on-device ONNX Runtime and report their input and output names. This is not an OCR recognition test.</string>
+    <string name="offline_ocr_testing_models">Checking whether both OCR model graphs can be loaded.</string>
+    <string name="offline_ocr_graph_loaded">Model %1$d loaded. Inputs: %2$s. Outputs: %3$s.</string>
+    <string name="offline_ocr_models_load_success">Both OCR model graphs loaded successfully. Text recognition has not been tested.</string>
+    <string name="offline_ocr_models_load_failed">Could not load one or both OCR model graphs.</string>
+    <string name="offline_ocr_models_load_failed_detail">OCR model loading failed: %1$s</string>
     <string name="offline_ocr_verification_failed">The downloaded OCR models could not be verified.</string>
     <string name="offline_scan_button">Run offline media test</string>
     <string name="offline_scan_accessibility">Analyze the selected video locally without internet. This tests video metadata, frame decoding, and audio decoding only; it does not generate AI scene descriptions or transcripts.</string>
