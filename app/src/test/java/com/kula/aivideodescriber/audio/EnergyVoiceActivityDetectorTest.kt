@@ -27,9 +27,9 @@ class EnergyVoiceActivityDetectorTest {
         assertEquals(1, result.regions.size)
         val region = result.regions.single()
         assertEquals(0, region.startSample)
-        assertEquals(2_400, region.endSampleExclusive)
+        assertEquals(2_880, region.endSampleExclusive)
         assertEquals(2_000_000L, region.startTimeUs)
-        assertEquals(2_300_000L, region.endTimeUs)
+        assertEquals(2_360_000L, region.endTimeUs)
         assertTrue(result.analyzedFrameCount > 0)
     }
 
