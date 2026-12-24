@@ -111,3 +111,17 @@ The story context exposes the existing `VideoContextIndex` for entity and speake
 The Android foundation includes `VideoEvidenceReview`, a validated container for findings explicitly supplied by a future analyzer. A finding is either an uncertainty or a contradiction, carries a severity and explanation, and references one or more known timeline event IDs. Contradictions must cite at least two distinct events. Unknown event references and duplicate finding IDs are rejected.
 
 This model does not automatically decide that two claims conflict, assign severity, or resolve disagreements. The analyzer must provide those judgments and evidence links. An empty review means no findings were supplied; it is not proof that the video is fully understood or error-free. The app should preserve uncertainty in user-facing narration rather than silently choosing one unsupported claim.
+
+
+## Typed cross-modal evidence index
+
+The Android foundation includes `EvidenceReference` and `VideoEvidenceIndex`. Each evidence reference has a job-local ID, modality (`VISUAL_FRAME`, `AUDIO_SEGMENT`, `SPEECH_TRANSCRIPT`, `OCR_TEXT`, or `MEDIA_METADATA`), media timestamp range, an opaque source reference, confidence, and optional language.
+
+The index validates that:
+- evidence IDs are unique and all event evidence IDs resolve;
+- evidence and event timestamps remain within the video duration;
+- each linked evidence time range overlaps the event it supports;
+- one evidence item can support multiple events, and reverse lookup remains available;
+- evidence can be grouped by modality for cross-modal review.
+
+The source reference is an opaque, job-scoped handle, not a filesystem path or embedded media. The model stores references and metadata only; it does not decode frames, transcribe speech, run OCR, align audio, judge semantic agreement, or infer that two sources describe the same real-world person or object. Unlinked evidence may be retained for later analyzer review, but it is not silently attached to an event.
