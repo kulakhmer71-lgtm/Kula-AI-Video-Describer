@@ -47,7 +47,7 @@ Speech upload requires a known `Content-Length`, Bearer authentication, and a WA
 
 The OpenAI adapter calls the current `gpt-transcribe` file-transcription endpoint. It detects and returns language information when the provider supplies it. It currently produces one transcript segment covering the submitted audio chunk; it does **not** claim word-level timestamps, speaker diarization, or per-sentence language boundaries. If multiple languages are detected for one chunk, the segment language is marked `und` while the detected language list is retained. Khmer recognition quality and supported-language behavior still require evaluation with real Khmer recordings before the app can promise accuracy.
 
-The API key is read only by the backend. Provider errors are returned as sanitized error codes; uploaded audio and credentials are not included in API error responses. This endpoint processes the submitted chunk in memory and does not persist it.
+The API key is read only by the backend. Provider errors are returned as sanitized error codes; uploaded audio and credentials are not included in API error responses. The endpoint does not retain audio as an application record; FastAPI may temporarily spool an upload to a temporary file, which is closed after the request. The current service has no durable media store or retention workflow.
 
 ## Provider routing
 
