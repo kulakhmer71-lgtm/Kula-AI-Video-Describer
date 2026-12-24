@@ -14,11 +14,13 @@
 - [x] Basic local video preview with explicit Play/Pause controls and TalkBack labels (device/codec validation pending).
 - [x] Pause video playback when the activity loses foreground and release playback resources when destroyed (device lifecycle validation pending).
 - [x] Add a persisted, TalkBack-labeled cloud-processing preference that defaults off. The preference alone never uploads media.
-- [x] Add TalkBack-labeled per-request consent, HTTPS backend URL/token entry, in-memory-only token handling, bounded first-60-second audio extraction/normalization, WAV upload, and accessible transcript/error output (deployed-server and device validation pending).\n- [ ] Add upload progress, cancellation, retention/deletion controls, and complete accessible error states.
+- [x] Add TalkBack-labeled per-request consent, HTTPS backend URL/token entry, in-memory-only token handling, bounded first-60-second audio extraction/normalization, WAV upload, and accessible transcript/error output (deployed-server and device validation pending).
+- [ ] Add upload progress, cancellation, retention/deletion controls, and complete accessible error states.
 - [ ] Persistent independent feature and audio settings.
 
 ## Phase 2 – Online processing
-- [x] Backend authentication, bounded speech-upload API, upload limits, and request-level consent checks.\n- [ ] General asynchronous job queue, retention controls, and media lifecycle.
+- [x] Backend authentication, bounded speech-upload API, upload limits, and request-level consent checks.
+- [ ] General asynchronous job queue, retention controls, and media lifecycle.
 - [x] Add backend-only OpenAI gpt-transcribe adapter with authenticated, bounded PCM16 WAV upload and detected-language metadata (chunk-level timing only; no word timestamps or diarization).
 - [x] Add authenticated bounded assembly of up to 256 chunk transcript results on one absolute audio timeline; preserve overlaps rather than guessing duplicate-word removal (assembly only, not queueing or automatic long-video processing).
 - [ ] Evaluate Khmer/multilingual ASR accuracy, language switching, noise/music robustness, and long-video chunk orchestration.
