@@ -92,7 +92,7 @@ class PcmWindowAssemblerTest {
 
     @Test
     fun rejectsWrongFormatAndMalformedPayload() {
-        val assembler = PcmWindowAssembler(sampleRateHz = 8_000, windowDurationMs = 1_000)
+        val assembler = PcmWindowAssembler(sampleRateHz = 8_000, windowDurationMs = 1_000, overlapDurationMs = 0)
         val wrongRate = chunk(0, 0, 10).copy(sampleRateHz = 16_000)
         org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
             assembler.accept(wrongRate)
