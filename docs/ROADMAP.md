@@ -20,6 +20,7 @@
 - [ ] Time-aligned result delivery.
 
 ## Phase 3 – Khmer voice and mixing
+See [EXPRESSIVE_KHMER_DUBBING_PLAN.md](EXPRESSIVE_KHMER_DUBBING_PLAN.md) for speaker continuity, vocal-delivery analysis, licensed Khmer synthesis, synchronization, and evaluation requirements.
 
 - [x] Add evidence-backed vocal-delivery profile data model for timestamped speaker segments (data foundation only; no audio classifier or speech synthesis yet).
 - [x] Add stable per-speaker synthetic voice assignment model with user override and neutral/masculine/feminine voice presentation choices.
