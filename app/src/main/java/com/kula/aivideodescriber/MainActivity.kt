@@ -22,6 +22,7 @@ import com.kula.aivideodescriber.audio.PcmAudioNormalizer
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import org.json.JSONObject
 
 class MainActivity : Activity() {
 
@@ -398,7 +399,7 @@ class MainActivity : Activity() {
                 val durationMs = pcm.size.toLong() * 1000L / (CLOUD_SAMPLE_RATE_HZ * 2L)
                 val response = BackendSpeechClient.transcribe(baseUrl, token, wav, durationMs, CLOUD_CONSENT_NOTICE_VERSION)
                 runOnUiThread {
-                    transcriptView.text = response
+                    transcriptView.text = formatTranscriptResponse(response)
                     updateStatus(if (decodeResult.complete) getString(R.string.backend_complete) else getString(R.string.backend_partial_audio, decodeResult.stopReason.name))
                 }
             } catch (error: Exception) {
@@ -408,6 +409,44 @@ class MainActivity : Activity() {
                 }
             } finally { runOnUiThread { transcribeButton.isEnabled = selectedVideoUri != null } }
         }.start()
+    }
+
+    private fun formatTranscriptResponse(response: String): String {
+        return runCatching {
+            val root = JSONObject(response)
+            val transcript = root.optJSONObject("transcript")
+                ?: return@runCatching response
+            val segments = transcript.optJSONArray("segments")
+            val lines = mutableListOf<String>()
+            if (segments != null) {
+                for (index in 0 until segments.length()) {
+                    val segment = segments.optJSONObject(index) ?: continue
+                    val text = segment.optString("text").trim()
+                    if (text.isNotEmpty()) {
+                        val startMs = segment.optLong("start_ms", -1L)
+                        val time = if (startMs >= 0L) {
+                            val seconds = startMs / 1000L
+                            "%02d:%02d".format(seconds / 60L, seconds % 60L)
+                        } else null
+                        lines += if (time == null) text else "[$time] $text"
+                    }
+                }
+            }
+            val languages = transcript.optJSONArray("detected_languages")
+            val languageLabels = mutableListOf<String>()
+            if (languages != null) {
+                for (index in 0 until languages.length()) {
+                    languages.optString(index).takeIf { it.isNotBlank() }?.let(languageLabels::add)
+                }
+            }
+            buildString {
+                if (languageLabels.isNotEmpty()) {
+                    append(getString(R.string.backend_detected_languages, languageLabels.joinToString(", ")))
+                    append("\\n\\n")
+                }
+                append(if (lines.isEmpty()) getString(R.string.backend_no_speech_detected) else lines.joinToString("\\n"))
+            }
+        }.getOrElse { response }
     }
 
     private fun createMonoPcmWav(pcm: ByteArray, sampleRateHz: Int): ByteArray {
