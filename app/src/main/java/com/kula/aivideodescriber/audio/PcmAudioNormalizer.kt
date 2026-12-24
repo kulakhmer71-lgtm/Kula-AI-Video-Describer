@@ -69,7 +69,7 @@ object PcmAudioNormalizer {
             val fraction = (sourcePosition - leftIndex).toFloat()
             val sample = (mono[leftIndex] + (mono[rightIndex] - mono[leftIndex]) * fraction)
                 .coerceIn(-1f, 1f)
-            val pcm16 = (sample * 32767f).roundToInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
+            val pcm16 = if (sample <= -1f) Short.MIN_VALUE.toInt() else (sample * 32767f).roundToInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
             output.putShort(pcm16.toShort())
         }
 
