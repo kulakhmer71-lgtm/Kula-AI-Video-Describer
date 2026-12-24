@@ -11,6 +11,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Switch
 
 class MainActivity : Activity() {
 
@@ -20,6 +21,8 @@ class MainActivity : Activity() {
     companion object {
         private const val REQUEST_VIDEO = 1001
         private const val STATE_SELECTED_VIDEO_URI = "selected_video_uri"
+        private const val PREFS_NAME = "video_describer_settings"
+        private const val PREF_ADULT_SCENE_DESCRIPTIONS = "describe_adult_scenes"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,6 +56,24 @@ class MainActivity : Activity() {
             setOnClickListener { openVideoPicker() }
         }
 
+        val adultSceneSetting = Switch(this).apply {
+            text = getString(R.string.setting_adult_scenes)
+            contentDescription = getString(R.string.setting_adult_scenes_accessibility)
+            isChecked = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                .getBoolean(PREF_ADULT_SCENE_DESCRIPTIONS, false)
+            setOnCheckedChangeListener { _, isChecked ->
+                getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit()
+                    .putBoolean(PREF_ADULT_SCENE_DESCRIPTIONS, isChecked)
+                    .apply()
+            }
+        }
+
+        val adultSceneHelp = TextView(this).apply {
+            text = getString(R.string.setting_adult_scenes_help)
+            textSize = 14f
+            setPadding(0, 8, 0, 20)
+        }
+
         statusView = TextView(this).apply {
             text = getString(R.string.status_ready)
             textSize = 16f
@@ -63,6 +84,8 @@ class MainActivity : Activity() {
         root.addView(heading)
         root.addView(description)
         root.addView(selectButton)
+        root.addView(adultSceneSetting)
+        root.addView(adultSceneHelp)
         root.addView(statusView)
         setContentView(root)
 
