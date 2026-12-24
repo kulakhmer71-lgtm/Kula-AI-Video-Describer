@@ -1,0 +1,91 @@
+package com.kula.aivideodescriber.model;
+
+import org.junit.Test;
+import java.util.Arrays;
+import java.util.Collections;
+import static org.junit.Assert.*;
+
+public class VideoAnalysisSnapshotTest {
+    private VideoEvent event(String id, long start, long end,
+                             VideoEvent.Kind kind, String... evidenceIds) {
+        return new VideoEvent(id, start, end, kind, "Observed " + id, null,
+                Arrays.asList(evidenceIds), 0.9, null, null, 2);
+    }
+
+    private EvidenceReference evidence(String id, EvidenceReference.Modality modality,
+                                       long start, long end) {
+        return new EvidenceReference(id, modality, start, end,
+                "job-ref://" + id, 0.9, null);
+    }
+
+    @Test
+    public void createsOneConsistentSnapshotAcrossAllFoundationModels() {
+        VideoEvent scene = event("scene_1", 0, 0, VideoEvent.Kind.SCENE_CHANGE, "frame_1");
+        VideoEvent action = event("action_1", 100, 400, VideoEvent.Kind.ACTION,
+                "frame_2", "speech_1", "ocr_1");
+        VideoEvidenceReview.Finding uncertainty = new VideoEvidenceReview.Finding(
+                "review_1", VideoEvidenceReview.FindingType.UNCERTAINTY,
+                VideoEvidenceReview.Severity.LOW, "The sign is partly obscured.",
+                Collections.singletonList("action_1"));
+
+        VideoAnalysisSnapshot snapshot = VideoAnalysisSnapshot.create(
+                1000,
+                Arrays.asList(action, scene),
+                Arrays.asList(
+                        evidence("frame_1", EvidenceReference.Modality.VISUAL_FRAME, 0, 0),
+                        evidence("frame_2", EvidenceReference.Modality.VISUAL_FRAME, 100, 400),
+                        evidence("speech_1", EvidenceReference.Modality.SPEECH_TRANSCRIPT, 150, 350),
+                        evidence("ocr_1", EvidenceReference.Modality.OCR_TEXT, 200, 250)),
+                Collections.singletonList(uncertainty));
+
+        assertEquals(1000, snapshot.getDurationMs());
+        assertEquals(Arrays.asList("scene_1", "action_1"), snapshot.getEventIds());
+        assertEquals(4, snapshot.getEvidenceIndex().getEvidenceById().size());
+        assertEquals(3, snapshot.getEvidenceIndex().getEvidenceForEvent("action_1").size());
+        assertEquals(1, snapshot.getStoryContext().getScenes().size());
+        assertEquals(1, snapshot.getEvidenceReview().getFindings().size());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void rejectsSnapshotWhenEventHasMissingEvidence() {
+        VideoAnalysisSnapshot.create(1000,
+                Collections.singletonList(event("action", 100, 200,
+                        VideoEvent.Kind.ACTION, "missing")),
+                Collections.<EvidenceReference>emptyList(),
+                Collections.<VideoEvidenceReview.Finding>emptyList());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void rejectsSnapshotWhenReviewReferencesUnknownEvent() {
+        VideoEvidenceReview.Finding finding = new VideoEvidenceReview.Finding(
+                "finding", VideoEvidenceReview.FindingType.UNCERTAINTY,
+                VideoEvidenceReview.Severity.LOW, "Unclear.",
+                Collections.singletonList("not_in_timeline"));
+        VideoAnalysisSnapshot.create(1000,
+                Collections.<VideoEvent>emptyList(),
+                Collections.<EvidenceReference>emptyList(),
+                Collections.singletonList(finding));
+    }
+
+    @Test
+    public void permitsAnEmptyButExplicitlyUnanalyzedJob() {
+        VideoAnalysisSnapshot snapshot = VideoAnalysisSnapshot.create(
+                0, Collections.<VideoEvent>emptyList(),
+                Collections.<EvidenceReference>emptyList(),
+                Collections.<VideoEvidenceReview.Finding>emptyList());
+
+        assertTrue(snapshot.getEventIds().isEmpty());
+        assertTrue(snapshot.getEvidenceIndex().getEvidenceById().isEmpty());
+        assertTrue(snapshot.getEvidenceReview().getFindings().isEmpty());
+        assertTrue(snapshot.getStoryContext().getScenes().isEmpty());
+    }
+
+    @Test(expected = UnsupportedOperationException.class)
+    public void eventIdListIsImmutable() {
+        VideoAnalysisSnapshot.create(1000,
+                Collections.<VideoEvent>emptyList(),
+                Collections.<EvidenceReference>emptyList(),
+                Collections.<VideoEvidenceReview.Finding>emptyList())
+                .getEventIds().add("fake");
+    }
+}
