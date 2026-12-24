@@ -174,6 +174,35 @@ class MainActivity : Activity() {
             setPadding(0, 8, 0, 8)
         }
 
+        val ocrLoadTestButton = Button(this).apply {
+            text = getString(R.string.offline_ocr_test_button)
+            contentDescription = getString(R.string.offline_ocr_test_accessibility)
+            isEnabled = false
+            setOnClickListener {
+                isEnabled = false
+                ocrModelStatus.text = getString(R.string.offline_ocr_testing_models)
+                Thread {
+                    val result = runCatching {
+                        OfflineOcrModelDiagnostics.inspect(this@MainActivity)
+                    }
+                    runOnUiThread {
+                        result.onSuccess { report ->
+                            ocrModelStatus.text = getString(R.string.offline_ocr_models_load_success) +
+                                "\n" + report
+                            updateStatus(getString(R.string.offline_ocr_models_load_success))
+                        }.onFailure { error ->
+                            ocrModelStatus.text = getString(
+                                R.string.offline_ocr_models_load_failed_detail,
+                                error.message ?: error.javaClass.simpleName
+                            )
+                            updateStatus(getString(R.string.offline_ocr_models_load_failed))
+                        }
+                        isEnabled = true
+                    }
+                }.start()
+            }
+        }
+
         val ocrDownloadButton = Button(this).apply {
             text = getString(R.string.offline_ocr_download_button)
             contentDescription = getString(R.string.offline_ocr_download_accessibility)
@@ -217,35 +246,6 @@ class MainActivity : Activity() {
                                 error.message ?: error.javaClass.simpleName
                             )
                             updateStatus(getString(R.string.offline_ocr_download_failed))
-                        }
-                        isEnabled = true
-                    }
-                }.start()
-            }
-        }
-
-        val ocrLoadTestButton = Button(this).apply {
-            text = getString(R.string.offline_ocr_test_button)
-            contentDescription = getString(R.string.offline_ocr_test_accessibility)
-            isEnabled = false
-            setOnClickListener {
-                isEnabled = false
-                ocrModelStatus.text = getString(R.string.offline_ocr_testing_models)
-                Thread {
-                    val result = runCatching {
-                        OfflineOcrModelDiagnostics.inspect(this@MainActivity)
-                    }
-                    runOnUiThread {
-                        result.onSuccess { report ->
-                            ocrModelStatus.text = getString(R.string.offline_ocr_models_load_success) +
-                                "\\n" + report
-                            updateStatus(getString(R.string.offline_ocr_models_load_success))
-                        }.onFailure { error ->
-                            ocrModelStatus.text = getString(
-                                R.string.offline_ocr_models_load_failed_detail,
-                                error.message ?: error.javaClass.simpleName
-                            )
-                            updateStatus(getString(R.string.offline_ocr_models_load_failed))
                         }
                         isEnabled = true
                     }
