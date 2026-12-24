@@ -51,14 +51,14 @@
     <string name="backend_failed">Backend transcription failed. No result was received.</string>
     <string name="backend_failed_detail">Error: %1$s</string>
     <string name="offline_ocr_heading">Offline Khmer OCR models</string>
-    <string name="offline_ocr_help">Download the Anaksor Khmer text recognition models once. The two model graphs and Khmer character dictionary are stored privately on this device (about 95 MB). Downloading models does not yet enable text recognition; OCR inference is still under development.</string>
+    <string name="offline_ocr_help">Download the Anaksor Khmer text recognition models once. The model graphs and Khmer character dictionary are stored privately on this device (about 95 MB). After verification, you can test offline text recognition on the first available frame of a selected video. This early OCR pipeline uses axis-aligned text regions; rotated or curved text may be missed.</string>
     <string name="offline_ocr_not_downloaded">OCR models have not been verified on this device.</string>
     <string name="offline_ocr_download_button">Download or verify OCR models</string>
     <string name="offline_ocr_download_accessibility">Download the two Anaksor Khmer OCR model graphs and the Khmer character dictionary over HTTPS, verify their SHA-256 checksums, and store them privately on this device. This does not upload your video and does not yet perform OCR.</string>
     <string name="offline_ocr_downloading">Downloading and verifying offline OCR models. No video is uploaded.</string>
     <string name="offline_ocr_progress">Downloading OCR file %1$d of 3: %2$d percent.</string>
     <string name="offline_ocr_progress_unknown">Downloading OCR file %1$d of 3.</string>
-    <string name="offline_ocr_download_complete">Both OCR model graphs and the Khmer character dictionary are downloaded and their checksums are verified. OCR text recognition is not connected yet.</string>
+    <string name="offline_ocr_download_complete">Both OCR model graphs and the Khmer character dictionary are downloaded and their SHA-256 checksums are verified. You can now test offline OCR on a selected video's first frame.</string>
     <string name="offline_ocr_download_failed">OCR model download or verification failed.</string>
     <string name="offline_ocr_download_failed_detail">OCR model download or verification failed: %1$s</string>
     <string name="offline_ocr_test_button">Test loading OCR models</string>
@@ -86,4 +86,13 @@
     <string name="offline_report_audio_format">Decoded audio format: %1$d Hz, %2$d channels</string>
     <string name="offline_report_stop_reason">Audio decoder result: %1$s</string>
     <string name="offline_report_limitations">This experimental offline test does not recognize speech, translate Khmer, describe scenes, identify speakers, or read Khmer text. Those AI models are not integrated yet. No video or audio is uploaded.</string>
+    <string name="offline_ocr_run_button">Recognize text in the first video frame</string>
+    <string name="offline_ocr_run_accessibility">Run both downloaded OCR models entirely on this device. Extracts the first available video frame, detects text regions, and reads them in Khmer or Latin characters. The video is not uploaded. This early version uses axis-aligned text regions.</string>
+    <string name="offline_ocr_running">Reading text from the first video frame offline. This may take some time.</string>
+    <string name="offline_ocr_frame_failed">Could not extract a frame from this video.</string>
+    <string name="offline_ocr_no_text">No readable text was detected in the first video frame.</string>
+    <string name="offline_ocr_result">Offline OCR result from the first video frame:\n%1$s</string>
+    <string name="offline_ocr_complete">Offline OCR finished on the first video frame.</string>
+    <string name="offline_ocr_run_failed">Offline OCR could not process this video frame.</string>
+    <string name="offline_ocr_run_failed_detail">Offline OCR failed: %1$s</string>
 </resources>
