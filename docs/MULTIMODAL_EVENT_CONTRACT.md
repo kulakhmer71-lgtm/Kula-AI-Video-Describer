@@ -228,3 +228,12 @@ Each record stores the two tracked participant references, time range, interacti
 These labels describe visible behavior only. They do not establish that participants are romantic partners, are in love, or have consented. A reciprocal or welcoming response is only an observed movement pattern, not proof of consent. If a participant's response is hidden or ambiguous, use `UNCLEAR` or `NOT_OBSERVED`. Narration should say “two people are holding hands” or “one person appears to hug the other,” not “the couple” unless a relationship is explicitly established by relevant content. Use non-graphic descriptions and avoid unnecessary intimate detail.
 
 This is a validated data model, not a trained interaction-recognition system. Actual recognition requires visual interaction models, temporal tracking, confidence calibration, testing under occlusion/camera cuts, and human evaluation.
+
+
+## Complete visible-body coverage checklist
+
+VideoPersonAppearance exposes a complete checklist covering every declared body-part label, including left/right paired parts from head and face through shoulders, arms, hands, fingers, torso, abdomen, hips, legs, knees, calves, ankles, feet, and toes. It also includes broad pelvic/intimate-region visibility labels for privacy-aware, non-graphic handling.
+
+For every body-part label the checklist returns one explicit visibility state: CLEAR, PARTLY_VISIBLE, OCCLUDED, OUT_OF_FRAME, or UNCLEAR. If the analyzer supplied no observation, the model reports UNCLEAR and lists that part as unreported; it never assumes the part is visible or absent. This improves completeness auditing but cannot guarantee that a perception model actually detects every part in every frame. Occlusion, clothing, camera framing, resolution, motion blur, and sampling gaps remain limitations.
+
+The model records visible anatomy only. It must not infer sex, gender identity, or other personal identity attributes from anatomy or appearance. Any intimate-region content must remain non-graphic, privacy-aware, and limited to what is necessary for accessibility.
