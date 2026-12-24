@@ -283,4 +283,53 @@ public class VideoAnalysisSnapshotTest {
                 Collections.singletonList(age));
     }
 
+
+    @Test
+    public void includesEvidenceGroundedInteractionBetweenTwoPeople() {
+        VideoHumanInteraction interaction = new VideoHumanInteraction(
+                "person_a", "person_b", 100, 600,
+                VideoHumanInteraction.Type.HOLDING_HANDS,
+                VideoHumanInteraction.ContactArea.HAND,
+                VideoHumanInteraction.Response.RECIPROCAL,
+                "Both people hold hands while walking together.",
+                Collections.singletonList("interaction_frame"), 0.9);
+        VideoAnalysisSnapshot snapshot = VideoAnalysisSnapshot.create(
+                1000, Collections.<VideoEvent>emptyList(),
+                Collections.singletonList(evidence("interaction_frame",
+                        EvidenceReference.Modality.VISUAL_FRAME, 100, 600)),
+                Collections.<VideoEvidenceReview.Finding>emptyList(),
+                Collections.<VideoNarrativeContext.Claim>emptyList(),
+                Collections.<VideoTerminologyGlossary.Entry>emptyList(),
+                Collections.<VideoEventRelationGraph.Relation>emptyList(),
+                Collections.<VideoPersonAppearance>emptyList(),
+                Collections.<VideoHumanMotion>emptyList(),
+                Collections.<VideoHumanAffect>emptyList(),
+                Collections.<VideoApparentAge>emptyList(),
+                Collections.singletonList(interaction));
+        assertEquals(1, snapshot.getHumanInteractions().size());
+        assertEquals(VideoHumanInteraction.Type.HOLDING_HANDS,
+                snapshot.getHumanInteractions().get(0).getType());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void rejectsHumanInteractionWithoutVisualEvidence() {
+        VideoHumanInteraction interaction = new VideoHumanInteraction(
+                "person_a", "person_b", 100, 600,
+                VideoHumanInteraction.Type.HUGGING, null, null, null,
+                Collections.singletonList("audio_only"), 0.9);
+        VideoAnalysisSnapshot.create(
+                1000, Collections.<VideoEvent>emptyList(),
+                Collections.singletonList(evidence("audio_only",
+                        EvidenceReference.Modality.AUDIO_SEGMENT, 100, 600)),
+                Collections.<VideoEvidenceReview.Finding>emptyList(),
+                Collections.<VideoNarrativeContext.Claim>emptyList(),
+                Collections.<VideoTerminologyGlossary.Entry>emptyList(),
+                Collections.<VideoEventRelationGraph.Relation>emptyList(),
+                Collections.<VideoPersonAppearance>emptyList(),
+                Collections.<VideoHumanMotion>emptyList(),
+                Collections.<VideoHumanAffect>emptyList(),
+                Collections.<VideoApparentAge>emptyList(),
+                Collections.singletonList(interaction));
+    }
+
 }
