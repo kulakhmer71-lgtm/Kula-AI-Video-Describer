@@ -229,8 +229,8 @@ class MainActivity : Activity() {
                         }
                         try {
                             OfflineKhmerOcrEngine(this@MainActivity).use { engine ->
-                                engine.recognize(frame).joinToString("\\n") {
-                                    "${it.text} (\\${(it.confidence * 100).toInt()}%)"
+                                engine.recognize(frame).joinToString("\n") {
+                                    "${it.text} (${(it.confidence * 100).toInt()}%)"
                                 }.ifBlank { getString(R.string.offline_ocr_no_text) }
                             }
                         } finally {
