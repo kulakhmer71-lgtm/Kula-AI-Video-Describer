@@ -52,7 +52,7 @@ The API key is read only by the backend. Provider errors are returned as sanitiz
 
 ## Provider routing
 
-The router selects one primary adapter only when that adapter reports support for the task. OpenAI can advertise `speech_transcription` when its backend key is configured. Gemini, Claude, and Offline AI remain placeholders and report no supported tasks. The Android app is not yet connected to this backend.
+The router selects one primary adapter only when that adapter reports support for the task. OpenAI can advertise `speech_transcription` when its backend key is configured. Gemini, Claude, and Offline AI remain placeholders and report no supported tasks. The Android app now has a bounded first-60-second audio upload path to this backend. The app still requires a deployed HTTPS backend URL, a backend bearer token, an enabled server-side OPENAI_API_KEY, and explicit user consent for each upload. The live network path and Android device behavior must still be verified.
 
 ## Current audio pipeline status
 
