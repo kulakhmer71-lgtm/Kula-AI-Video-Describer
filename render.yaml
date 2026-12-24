@@ -1,0 +1,20 @@
+# Render Blueprint for the Kula AI Video Describer API.
+# The free instance is for initial testing only; it sleeps after inactivity.
+services:
+  - type: web
+    name: kula-ai-video-describer-api
+    runtime: docker
+    region: singapore
+    plan: free
+    branch: main
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: CLOUD_CONSENT_NOTICE_VERSION
+        value: "2026-12-24"
+      - key: BACKEND_API_TOKEN
+        generateValue: true
