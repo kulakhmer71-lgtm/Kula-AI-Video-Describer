@@ -79,6 +79,18 @@ class PcmWindowAssemblerTest {
     }
 
     @Test
+    fun doesNotEmitOverlapAgainWhenStreamEndsAtWindowBoundary() {
+        val assembler = PcmWindowAssembler(
+            sampleRateHz = 8_000,
+            windowDurationMs = 1_000,
+            overlapDurationMs = 200
+        )
+        val windows = assembler.accept(chunk(0, 0, 8_000))
+        assertEquals(1, windows.size)
+        assertNull(assembler.flush())
+    }
+
+    @Test
     fun rejectsWrongFormatAndMalformedPayload() {
         val assembler = PcmWindowAssembler(sampleRateHz = 8_000, windowDurationMs = 1_000)
         val wrongRate = chunk(0, 0, 10).copy(sampleRateHz = 16_000)
