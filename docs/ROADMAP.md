@@ -11,7 +11,8 @@
 ## Phase 1 – Accessible Android foundation
 - [ ] App navigation and TalkBack-first controls.
 - [x] Local video picker and supported share-intent handling (URI validation and persistable read grants; device testing pending).
-- [x] Basic local video preview with explicit Play/Pause controls and TalkBack labels (device/codec validation pending).\n- [ ] Permission/consent UX for cloud processing and complete accessible error states.
+- [x] Basic local video preview with explicit Play/Pause controls and TalkBack labels (device/codec validation pending).
+- [ ] Permission/consent UX for cloud processing and complete accessible error states.
 - [ ] Persistent independent feature and audio settings.
 
 ## Phase 2 – Online processing
