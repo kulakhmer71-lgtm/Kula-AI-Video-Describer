@@ -48,7 +48,7 @@ class MainActivity : Activity() {
         statusView = TextView(this).apply {
             text = getString(R.string.status_ready)
             textSize = 16f
-            liveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             setPadding(0, 28, 0, 0)
         }
 
@@ -80,10 +80,14 @@ class MainActivity : Activity() {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == requestVideo && resultCode == RESULT_OK) {
             val uri: Uri = data?.data ?: return
-            contentResolver.takePersistableUriPermission(
-                uri,
-                Intent.FLAG_GRANT_READ_URI_PERMISSION
-            )
+            try {
+                contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (_: SecurityException) {
+                // Some document providers grant only temporary access.
+            }
             updateStatus(getString(R.string.status_selected))
         }
     }
