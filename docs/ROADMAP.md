@@ -12,7 +12,9 @@
 - [ ] App navigation and TalkBack-first controls.
 - [x] Local video picker and supported share-intent handling (URI validation and persistable read grants; device testing pending).
 - [x] Basic local video preview with explicit Play/Pause controls and TalkBack labels (device/codec validation pending).
-- [ ] Permission/consent UX for cloud processing and complete accessible error states.
+- [x] Pause video playback when the activity loses foreground and release playback resources when destroyed (device lifecycle validation pending).
+- [x] Add a persisted, TalkBack-labeled cloud-processing preference that defaults off and clearly states it does not upload media (actual per-job consent and upload flow remain pending).
+- [ ] Implement per-job cloud consent UX, upload status, cancellation, retention controls, and complete accessible error states.
 - [ ] Persistent independent feature and audio settings.
 
 ## Phase 2 – Online processing
