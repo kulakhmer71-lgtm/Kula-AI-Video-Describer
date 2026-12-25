@@ -155,4 +155,5 @@
     <string name="offline_asr_recognition_complete">Offline Khmer and English speech recognition finished.</string>
     <string name="offline_asr_run_failed">Offline speech recognition failed.</string>
     <string name="offline_asr_run_failed_detail">Offline speech recognition error: %1$s</string>
+    <string name="offline_asr_checking">Checking the installed offline speech model in the background.</string>
 </resources>
