@@ -102,7 +102,7 @@ class MoveNetPoseTrackAssociator(
             accepted.entries.removeAll { it.value in ambiguousTrackIds }
         }
 
-        detections.mapIndexed { index, detection ->
+        return detections.mapIndexed { index, detection ->
             val trackId = accepted[index] ?: "person-${nextTrackNumber++}"
             val existing = tracks[trackId]
             if (existing == null) {
