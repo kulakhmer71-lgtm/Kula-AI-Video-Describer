@@ -111,4 +111,10 @@
     <string name="offline_ocr_complete">បានបញ្ចប់ OCR Offline លើស៊ុមដំបូងនៃវីដេអូ។</string>
     <string name="offline_ocr_run_failed">មិនអាចដំណើរការ OCR Offline លើស៊ុមវីដេអូនេះបានទេ។</string>
     <string name="offline_ocr_run_failed_detail">OCR Offline បរាជ័យ៖ %1$s</string>
+
+    <string name="offline_timeline_summary">ស៊ុមរូបភាពតាមលំដាប់ពេលវេលា៖ %1$d ស៊ុម ចន្លោះប្រហែល %2$d វិនាទី។</string>
+    <string name="offline_timeline_ocr_unavailable">មិនទាន់បានដំឡើងម៉ូឌែល OCR ទេ ដូច្នេះមិនអាចស្គាល់អក្សរនៅលើរូបភាពបានឡើយ។</string>
+    <string name="offline_timeline_frame">ស៊ុមទី %1$d នៅវិនាទី %2$s៖</string>
+    <string name="offline_timeline_no_text">មិនបានរកឃើញអក្សរដែលអាចអានបានក្នុងស៊ុមនេះទេ។</string>
+    <string name="offline_timeline_limitations">របាយការណ៍នេះបង្ហាញតែស៊ុមរូបភាពដែលបានស្រង់ និងលទ្ធផល OCR ក្នុងទូរស័ព្ទប៉ុណ្ណោះ។ វាមិនទាន់សម្គាល់មនុស្ស ផ្នែករាងកាយ កាយវិការ សកម្មភាព អារម្មណ៍ វត្ថុ ឬអត្ថន័យឈុតឆាកទេ។ ព្រឹត្តិការណ៍នៅចន្លោះស៊ុមដែលមិនបានស្រង់អាចត្រូវបានរំលង។ ដំណើរការទាំងអស់ធ្វើក្នុងទូរស័ព្ទ មិនផ្ញើវីដេអូចេញទេ។</string>
 </resources>
