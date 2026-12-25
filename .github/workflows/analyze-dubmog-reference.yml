@@ -112,12 +112,12 @@ jobs:
           lines += ["", "EXTRACTED CANDIDATES:"]
           for suffix, out, original, size in found:
               lines.append(f"{suffix or '[no extension]'} {size} bytes => {out} <= {original}")
-          report.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+          report.write_text("\n".join(lines) + "\n", encoding="utf-8")
           pathlib.Path("inspection/report/package-files.list").write_text(
-              "\\n".join(x[1] for x in found if x[0] in (".apk", ".apks", ".xapk", ".aab", ".jar", ".aar")) + "\\n",
+              "\n".join(x[1] for x in found if x[0] in (".apk", ".apks", ".xapk", ".aab", ".jar", ".aar")) + "\n",
               encoding="utf-8")
           pathlib.Path("inspection/report/dex-files.list").write_text(
-              "\\n".join(x[1] for x in found if x[0] == ".dex") + "\\n",
+              "\n".join(x[1] for x in found if x[0] == ".dex") + "\n",
               encoding="utf-8")
           print(f"Archives scanned: {len(seen)}; candidate files: {len(found)}; extracted bytes: {total}")
           for row in found:
@@ -224,11 +224,11 @@ jobs:
           print("===== RELEVANT STRING HITS =====")
           for p in root.rglob("relevant-hits.txt"):
               print("---", p)
-              print("\\n".join(p.read_text(errors="replace").splitlines()[:350]))
+              print("\n".join(p.read_text(errors="replace").splitlines()[:350]))
           print("===== APKTOOL LOGS =====")
           for p in root.rglob("apktool.log"):
               print("---", p)
-              print("\\n".join(p.read_text(errors="replace").splitlines()[-60:]))
+              print("\n".join(p.read_text(errors="replace").splitlines()[-60:]))
           print("===== REPORT DETAILS =====")
           p = pathlib.Path("inspection/report/REPORT-DETAILS.md")
           print(p.read_text(errors="replace")[:30000] if p.exists() else "Missing report details")
