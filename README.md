@@ -41,7 +41,7 @@ This is an active engineering foundation, not a finished end-user application.
 
 ### Experimental offline visual understanding
 - Added an optional SmolVLM2-500M model installer (about 363 MB) using a pinned Hugging Face revision, exact file-size limit, SHA-256 verification, resumable HTTP Range downloads, cancellation, and deletion from app-private storage.
-- Connected LiteRT-LM Android 0.19.0 to an experimental local frame-analysis path. On ARM64 devices with the verified model installed, the app samples up to 12 frames at 10-second intervals from the first two minutes, runs one image per fresh conversation on CPU, and reports each description with its timestamp. The selected video and sampled frames stay on-device; they are not uploaded.
+- Connected LiteRT-LM Android 0.19.0 to an experimental local frame-analysis path. The separate adult-scene preference is passed into its Khmer/English prompt; this is prompt-level guidance only and does not establish participant age or guarantee model compliance. On ARM64 devices with the verified model installed, the app samples up to 12 frames at 10-second intervals from the first two minutes, runs one image per fresh conversation on CPU, and reports each description with its timestamp. The selected video and sampled frames stay on-device; they are not uploaded.
 - The model is not a continuous video model in this integration. It can miss brief actions and events between samples. Khmer generation quality, speed, memory use, heat, and battery impact are not yet validated on target devices. ARM32 keeps the existing Offline features but does not run LiteRT-LM inference.
 
 ### Experimental offline video analysis
