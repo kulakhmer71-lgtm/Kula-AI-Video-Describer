@@ -1,6 +1,6 @@
 # Offline Vision Model Integration Decision
 
-Status: candidate selected for a guarded prototype; not yet integrated into the Android app.
+Status: candidate selected; verified model installer and accessible download controls are integrated. LiteRT-LM inference and video-frame analysis are not yet integrated.
 
 ## Goal
 
@@ -23,6 +23,10 @@ References:
 ## Why this candidate
 
 The model accepts image-plus-text input and can produce grounded text responses. LiteRT-LM provides a documented Android Kotlin API for local model loading and image attachments. The model is small relative to larger VLMs and has a quantized published bundle.
+
+## Installer implementation
+
+The Android app now includes `OfflineVisionModelStore` and an accessible optional-model section. It pins the exact Hugging Face revision `307bf6d1018edd2c2d0903b92628151bdb5cc2b7`, expects exactly 363,085,824 bytes, and verifies SHA-256 `7b432bbc0a5c54ba15ecb2f039a7711c1cfb1fe38badec01397a076b5043f74e` before marking the model installed. Downloads use bounded HTTP Range resume, cancellation, app-private storage, and an explicit delete action. The UI clearly states that the model is not yet connected to video analysis and Khmer output quality is not validated.
 
 ## Important limitations and release gates
 
@@ -48,4 +52,4 @@ The model accepts image-plus-text input and can produce grounded text responses.
 
 ## Current application behavior
 
-The existing Offline frame timeline, OCR, audio-energy analysis, and Karna ASR remain available independently. This document does not claim that the VLM has been integrated or that full Offline Khmer video narration is complete.
+The existing Offline frame timeline, OCR, audio-energy analysis, and Karna ASR remain available independently. The VLM installer is now integrated, but LiteRT-LM inference, frame-to-model calls, chronological semantic aggregation, Khmer translation, and full Offline Khmer video narration are not complete.
