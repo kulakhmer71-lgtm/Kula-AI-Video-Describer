@@ -64,3 +64,6 @@ References:
 - Google Pose Landmarker guide: https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker
 - Published tasks-vision 1.1.1 AAR metadata: https://www.mavenpackages.com/packages/com.google.mediapipe/tasks-vision/1.1.1/analyze
 - Published tasks-core 1.1.1 AAR inventory: https://www.mavenpackages.com/packages/com.google.mediapipe/tasks-core/1.1.1/analyze
+A smaller compatibility candidate is the pinned tasks-vision:0.10.35 / tasks-core:0.10.35 pair. Its tasks-core AAR is about 20.35 MB and includes both arm64-v8a and armeabi-v7a JNI binaries; its published dependency list does not include LiteRT-LM. This avoids the known 0.18.0 versus 0.19.0 runtime conflict, but the AAR is still large and API 26–27 remain outside the current official guide's documented support floor. Compare the final APK size and run a native smoke test before choosing between 0.10.35 and 1.1.1.
+- Published tasks-core 0.10.35 AAR inventory and dependencies: https://www.mavenpackages.com/packages/com.google.mediapipe/tasks-core/0.10.35/analyze
+- Published tasks-vision 0.10.35 dependency metadata: https://www.mavenpackages.com/packages/com.google.mediapipe/tasks-vision/0.10.35
