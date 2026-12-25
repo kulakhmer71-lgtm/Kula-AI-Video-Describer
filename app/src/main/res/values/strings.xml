@@ -12,7 +12,7 @@
     <string name="pause_video_accessibility">Pause the selected video.</string>
     <string name="setting_cloud_processing">Allow cloud processing when available</string>
     <string name="setting_cloud_processing_accessibility">Allow cloud processing when available. Off by default. This setting only saves your preference; it does not upload media.</string>
-    <string name="setting_cloud_processing_help">When enabled, this allows the app to offer cloud processing. Nothing is uploaded by turning on this setting alone. Each upload also requires separate consent, a configured HTTPS backend URL, and a bearer token. Currently, only the first 60 seconds of audio can be sent for speech transcription.</string>
+    <string name="setting_cloud_processing_help">When enabled, this allows the app to offer cloud processing. Nothing is uploaded by turning on this setting alone. Each upload also requires separate consent, a configured HTTPS backend URL, and a bearer token. Speech transcription sends up to the first 60 seconds of audio. Khmer translation sends transcript text only, never the original video or audio, and requires its own separate one-time consent.</string>
     <string name="status_cloud_preference_on">Cloud processing preference saved as on. No media was uploaded.</string>
     <string name="status_cloud_preference_off">Cloud processing preference saved as off. No media was uploaded.</string>
     <string name="setting_direct_descriptions">Use direct, factual descriptions</string>
