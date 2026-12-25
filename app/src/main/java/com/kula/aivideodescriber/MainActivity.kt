@@ -21,7 +21,7 @@ import android.widget.VideoView
 import android.widget.Switch
 import android.speech.tts.TextToSpeech
 import com.kula.aivideodescriber.model.VideoFrameSamplingPlan
-import com.kula.khmervoicer8.model.VideoTimeline
+import com.kula.aivideodescriber.model.VideoTimeline
 import com.kula.aivideodescriber.audio.AndroidPcmAudioDecoder
 import com.kula.aivideodescriber.audio.AudioDecodeLimits
 import com.kula.aivideodescriber.audio.PcmAudioNormalizer
