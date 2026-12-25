@@ -112,15 +112,25 @@ object OfflineVisionVideoAnalyzer {
                 }) + if (describeAdultScenes) {
                     if (outputLanguage == "km") {
                         " ប្រសិនបើរូបភាពបង្ហាញឈុតស្និទ្ធស្នាលរបស់មនុស្សពេញវ័យដែលអាចបញ្ជាក់បាន " +
-                            "សូមពិពណ៌នាតែអ្វីដែលមើលឃើញ ដូចជាការអាក្រាតកាយ សម្លៀកបំពាក់ " +
-                            "ការថើប ការប៉ះពាល់ និងទីតាំងរាងកាយ ដោយភាសាអព្យាក្រឹត និងមិនក្រាហ្វិក។ " +
-                            "កុំរៀបរាប់មេកានិចផ្លូវភេទ ឬបន្ថែមភាពស្រើបស្រាល។ " +
+                            "សូមពិពណ៌នាឱ្យបានច្បាស់ និងមានព័ត៌មានលម្អិតតាមភស្តុតាងដែលមើលឃើញ៖ " +
+                            "ចំនួនមនុស្ស ទីតាំងរបស់ពួកគេ ស្ថានភាពសម្លៀកបំពាក់ និងផ្នែករាងកាយដែលបើកចំហ " +
+                            "ឬត្រូវបានគ្របដណ្ដប់ កាយវិការ ការថើប ការឱប ការប៉ះពាល់ និងទីតាំងរាងកាយ " +
+                            "ព្រមទាំងការផ្លាស់ប្ដូរដែលអាចប្រៀបធៀបបានពីស៊ុមមុន។ ប្រើពាក្យអព្យាក្រឹត " +
+                            "និងពាក្យកាយវិភាគសាស្ត្រត្រឹមត្រូវតែពេលអាចសម្គាល់បានច្បាស់។ " +
+                            "បែងចែកអ្វីដែលមើលឃើញពីអ្វីដែលមិនច្បាស់ ហើយកុំសន្និដ្ឋានអំពីការយល់ព្រម " +
+                            "បំណងប្រាថ្នា អារម្មណ៍ ឬទំនាក់ទំនង។ កុំបង្កើតសកម្មភាព ឬព័ត៌មានដែលរូបភាពមិនបង្ហាញ។ " +
+                            "រក្សាការពិពណ៌នាឱ្យមានលក្ខណៈជាក់ស្តែង មិនរំញោចអារម្មណ៍ និងមិនរៀបរាប់មេកានិចផ្លូវភេទ។ " +
                             "បើអាយុមិនច្បាស់ ឬអាចជាអនីតិជន សូមកុំរៀបរាប់ខ្លឹមសារផ្លូវភេទ។"
                     } else {
-                        " If a permitted adult intimate scene is clearly shown, describe only " +
-                            "observable nudity, clothing state, kissing, touching, and body position " +
-                            "in neutral, non-graphic language. Do not narrate sexual mechanics or " +
-                            "add erotic detail. If age is unclear or a participant may be under 18, " +
+                        " If a permitted adult intimate scene is clearly shown, give a clear, evidence-detailed " +
+                            "account of the number and positions of people, clothing state, which " +
+                            "body areas are visibly uncovered or covered, gestures, kissing, " +
+                            "embracing, touching, body positions, and changes supported by comparison " +
+                            "with the previous sampled frame. Use accurate neutral anatomical terms " +
+                            "only when clearly identifiable. Separate visible facts from uncertainty; " +
+                            "do not infer consent, desire, emotion, or relationships, and never invent " +
+                            "actions not shown. Keep the account factual and non-erotic; do not narrate " +
+                            "graphic sexual mechanics. If age is unclear or a participant may be under 18, " +
                             "do not describe sexual content."
                     }
                 } else {
