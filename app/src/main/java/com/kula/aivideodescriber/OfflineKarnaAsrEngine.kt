@@ -86,16 +86,23 @@ class OfflineKarnaAsrEngine(context: Context) : AutoCloseable {
             normalize(audio)
             val decoded = runGraph(audio)
             val firstFrame = frameLength(contextSamples).coerceIn(0, decoded.second)
-            val text = KarnaCtcDecoder.decode(
-                decoded.first.copyOfRange(firstFrame, decoded.second),
-                vocabulary
+            val timedSegments = KarnaCtcDecoder.decodeTimed(
+                frameTokenIds = decoded.first.copyOfRange(firstFrame, decoded.second),
+                vocabulary = vocabulary,
+                sampleOffset = contextStart,
+                frameOffset = firstFrame,
+                sampleRateHz = bundle.sampleRateHz,
+                convolutionLayers = bundle.convolutionLayers,
+                maxSampleExclusive = windowEnd
             )
-            if (text.isNotBlank()) {
-                segments += Segment(
-                    startMs = windowStart.toLong() * 1_000L / bundle.sampleRateHz,
-                    endMs = windowEnd.toLong() * 1_000L / bundle.sampleRateHz,
-                    text = text
-                )
+            timedSegments.forEach { segment ->
+                if (segment.text.isNotBlank()) {
+                    segments += Segment(
+                        startMs = segment.startMs,
+                        endMs = segment.endMs,
+                        text = segment.text
+                    )
+                }
             }
             if (windowEnd >= totalSamples) break
             windowStart = windowEnd - overlapSamples
@@ -129,7 +136,9 @@ class OfflineKarnaAsrEngine(context: Context) : AutoCloseable {
                 } as? OnnxTensor ?: error("Karna frame lengths are not a tensor.")
 
                 val idsShape = idsTensor.info.shape
-                check(idsShape.size == 2 && idsShape[0] == 1L) {
+                check(idsShape.size == 2 && idsShape[0] == 1L &&
+                    idsShape[1] == idsTensor.longBuffer.remaining().toLong()
+                ) {
                     "Unexpected Karna token output shape: ${idsShape.contentToString()}."
                 }
                 val idsBuffer = idsTensor.longBuffer
