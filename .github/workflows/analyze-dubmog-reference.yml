@@ -84,7 +84,7 @@ jobs:
                   try:
                       with zf.open(info) as stream:
                           head = stream.read(8)
-                          is_nested_zip = head.startswith(b"PK\\x03\\x04") or head.startswith(b"PK\\x05\\x06")
+                          is_nested_zip = head.startswith(b"PK\x03\x04") or head.startswith(b"PK\x05\x06")
                           payload = head + stream.read() if (interesting or is_nested_zip) else b""
                   except Exception as e:
                       lines.append(f"READ_ERROR {full}: {e}")
