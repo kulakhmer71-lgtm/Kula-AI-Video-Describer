@@ -1,6 +1,6 @@
 # Offline Vision Model Integration Decision
 
-Status: candidate selected; verified model installer and accessible download controls are integrated. LiteRT-LM inference and video-frame analysis are not yet integrated.
+Status: LiteRT-LM inference and an experimental bounded video-frame analysis path are integrated on ARM64. Khmer quality and target-device runtime behavior remain unvalidated.
 
 ## Goal
 
@@ -26,17 +26,21 @@ The model accepts image-plus-text input and can produce grounded text responses.
 
 ## Installer implementation
 
-The Android app now includes `OfflineVisionModelStore` and an accessible optional-model section. It pins the exact Hugging Face revision `307bf6d1018edd2c2d0903b92628151bdb5cc2b7`, expects exactly 363,085,824 bytes, and verifies SHA-256 `7b432bbc0a5c54ba15ecb2f039a7711c1cfb1fe38badec01397a076b5043f74e` before marking the model installed. Downloads use bounded HTTP Range resume, cancellation, app-private storage, and an explicit delete action. The UI clearly states that the model is not yet connected to video analysis and Khmer output quality is not validated.
+The Android app includes `OfflineVisionModelStore` and an accessible optional-model section. It pins the exact Hugging Face revision `307bf6d1018edd2c2d0903b92628151bdb5cc2b7`, expects exactly 363,085,824 bytes, and verifies SHA-256 `7b432bbc0a5c54ba15ecb2f039a7711c1cfb1fe38badec01397a076b5043f74e` before marking the model installed. Downloads use bounded HTTP Range resume, cancellation, app-private storage, and an explicit delete action.
+
+The app now uses LiteRT-LM Android `0.19.0`, matching the runtime version range reported by the model card for this bundle. `OfflineVisionVideoAnalyzer` initializes the engine on a worker thread with CPU text and vision backends, sets `maxNumImages=1`, samples up to 12 frames at 10-second intervals from the first two minutes, compresses each frame to a private cache JPEG, and creates a fresh conversation for each image. The model card explicitly recommends one image per conversation. Analysis supports cancellation between frame calls, reports timestamps and truncation, and does not upload video or frames. LiteRT-LM native inference is gated to `arm64-v8a`; ARM32 OCR/ASR and other offline functions remain available.
+
+This is an experimental image-by-image pipeline, not continuous video understanding. Khmer output quality and inference performance on target phones remain unvalidated.
 
 ## Important limitations and release gates
 
-1. The model card describes the base SmolVLM family as English-language. Khmer generation quality is not established. Do not present its output as Khmer or translate it by simply asking it to write Khmer until a Khmer evaluation set demonstrates acceptable accuracy.
+1. The model card provides image-caption examples in English and no validated Khmer benchmark. Khmer generation quality is not established. The app asks for Khmer when Khmer is selected, but output quality must be treated as experimental and checked against a curated Khmer evaluation set.
 2. Published model size is about 363 MB, in addition to the existing OCR and ASR model downloads. Show storage requirements before download and allow cancellation/deletion.
 3. The published performance figures are from newer flagship devices, not Android 8 devices or this project's target phones. No speed, memory, thermal, or battery claim is approved until measured on physical devices.
-4. The current bundle's GPU graph and runtime compatibility must be tested. Provide a CPU fallback only if the exact bundle/runtime combination is verified; otherwise show an explicit unsupported-device message.
-5. Preserve the project's ARM32/ARM64 build policy. If LiteRT-LM native runtime cannot support ARM32, keep the current non-VLM Offline pipeline usable on ARM32 and gate only the optional VLM feature to verified ABIs.
+4. The initial integration uses CPU for both text and vision to avoid requiring vendor OpenCL libraries. GPU acceleration is not enabled. Runtime initialization, memory, latency, thermal behavior, and battery use still require physical-device tests.
+5. LiteRT-LM Android native inference is treated as ARM64-only. The app keeps its ARM32/ARM64 package policy and gates only the VLM feature on `arm64-v8a`; verify the final APK's native libraries and install behavior on ARM32 devices.
 6. Treat each model response as an uncertain observation, not ground truth. Keep frame timestamps, avoid identity/age/relationship/motive/emotion guesses, and expose uncertainty.
-7. This candidate is for single-image visual question answering. The app must sample frames independently and combine observations chronologically itself; it must not imply continuous video understanding.
+7. This bundle is treated as single-image visual question answering. The app samples frames independently and reports each observation chronologically; it must not imply continuous video understanding. Current limit: 12 frames, 10-second spacing, first two minutes only.
 8. Offline means frames and prompts stay on-device. Model installation may require an initial Internet connection; after verified installation, inference must work with network disabled.
 
 ## Prototype acceptance tests
@@ -44,6 +48,7 @@ The Android app now includes `OfflineVisionModelStore` and an accessible optiona
 - Verify pinned model revision, exact file size and SHA-256 before accepting the download.
 - Resume interrupted downloads safely; reject partial or hash-mismatched bundles.
 - Load and run one local image with network disabled.
+- Verify that each sampled frame is analyzed in a new conversation and that `maxNumImages=1` is set.
 - Run a fixed test set covering people, body posture, visible actions, objects, indoor/outdoor scenes, low light, camera motion, text overlays, and ambiguous frames.
 - Check factual precision and hallucination rate; explicitly score unsupported claims.
 - Measure peak RAM, cold-start time, per-frame latency, heat, and battery use on target phones.
@@ -52,4 +57,4 @@ The Android app now includes `OfflineVisionModelStore` and an accessible optiona
 
 ## Current application behavior
 
-The existing Offline frame timeline, OCR, audio-energy analysis, and Karna ASR remain available independently. The VLM installer is now integrated, but LiteRT-LM inference, frame-to-model calls, chronological semantic aggregation, Khmer translation, and full Offline Khmer video narration are not complete.
+The existing Offline frame timeline, OCR, audio-energy analysis, and Karna ASR remain available independently. LiteRT-LM image inference and bounded chronological frame descriptions are now wired into the app for ARM64. Full-length video analysis, continuous motion understanding, validated Khmer generation/translation, speech translation, diarization, and Khmer narration remain incomplete.
