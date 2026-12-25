@@ -940,6 +940,14 @@ class MainActivity : Activity() {
             }
         }
 
+        val settingsHeading = TextView(this).apply {
+            text = getString(R.string.settings_heading)
+            textSize = 20f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) isAccessibilityHeading = true
+            setPadding(0, 24, 0, 8)
+        }
+
         val cloudProcessingSetting = Switch(this).apply {
             text = getString(R.string.setting_cloud_processing)
             contentDescription = getString(R.string.setting_cloud_processing_accessibility)
@@ -1093,6 +1101,13 @@ class MainActivity : Activity() {
         root.addView(heading)
         root.addView(languageButton)
         root.addView(description)
+        root.addView(settingsHeading)
+        root.addView(directDescriptionSetting)
+        root.addView(directDescriptionHelp)
+        root.addView(explicitWordingSetting)
+        root.addView(explicitWordingHelp)
+        root.addView(adultSceneSetting)
+        root.addView(adultSceneHelp)
         root.addView(selectButton)
         root.addView(videoPreview, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
