@@ -669,7 +669,9 @@ class MainActivity : Activity() {
             val result = runCatching {
                 val diagnostic = OfflineVideoDiagnostics.scan(this, uri)
                 val timeline = OfflineFrameTimeline.analyze(this, uri)
-                diagnostic.toLocalizedText(this) + "\\n\\n" + timeline.toLocalizedText(this)
+                val audioTimeline = OfflineAudioTimeline.analyze(this, uri)
+                diagnostic.toLocalizedText(this) + "\\n\\n" + timeline.toLocalizedText(this) +
+                    "\\n\\n" + audioTimeline.toLocalizedText(this)
             }
             runOnUiThread {
                 result.onSuccess { report ->
