@@ -32,6 +32,11 @@ This is an active engineering foundation, not a finished end-user application.
 - Unit tests for the audio pipeline and data models.
 - The Android app is connected to the authenticated backend speech endpoint for a bounded first-60-second audio transcription request. Each request requires both the cloud preference and a fresh explicit consent checkbox. This is only a speech-transcription path, not full video understanding or end-to-end dubbing. Physical-device and TalkBack validation remain outstanding.
 
+### Experimental offline video analysis
+- Chronological frame sampling, optional Anaksor Khmer/English OCR, image-change estimates, and a bounded first-60-second one-second audio-energy timeline are available as diagnostic foundations. They do not yet identify people, actions, speech, speakers, or sound sources.
+- Anaksor OCR model files are downloaded on demand into app-private storage, are not bundled in the APK, and are SHA-256 checked against a pinned upstream revision. Interrupted model downloads now resume with HTTP Range where supported; if the server ignores Range, the download restarts safely. Partial files are size-bounded and never loaded as models.
+- The OCR model set is about 95 MB, so an initial internet connection is required. Once verified and installed, OCR inference runs locally.
+
 ### Backend
 - FastAPI foundation with Bearer-token authentication, request-size limits, capability reporting, and provider routing preview.
 - Optional backend-only OpenAI `gpt-transcribe` adapter for bounded PCM16 WAV chunks.
