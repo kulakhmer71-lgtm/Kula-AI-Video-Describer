@@ -40,5 +40,8 @@ android {
 dependencies {
     // On-device inference runtime for the Khmer ASR and OCR ONNX models.
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
+    // LiteRT-LM 0.19.0 is the runtime version used to validate the pinned SmolVLM2 bundle.
+    // Its native inference runtime is arm64-only; the app gates VLM use on arm64 and keeps ARM32 features intact.
+    implementation("com.google.ai.edge.litertlm:litertlm-android:0.19.0")
     testImplementation("junit:junit:4.13.2")
 }
