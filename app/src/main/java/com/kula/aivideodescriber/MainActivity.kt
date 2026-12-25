@@ -44,6 +44,11 @@ class MainActivity : Activity() {
     private lateinit var asrDownloadButton: Button
     private lateinit var asrRunButton: Button
     private var offlineAsrReady = false
+    private lateinit var visionModelStatus: TextView
+    private lateinit var visionDownloadButton: Button
+    private lateinit var visionCancelButton: Button
+    private lateinit var visionDeleteButton: Button
+    @Volatile private var visionDownloadCancelled = false
     private var selectedVideoUri: Uri? = null
     private lateinit var backendUrlInput: EditText
     private lateinit var backendTokenInput: EditText
@@ -330,6 +335,115 @@ class MainActivity : Activity() {
             }
         }
 
+        val visionHeading = TextView(this).apply {
+            text = getString(R.string.offline_vision_heading)
+            textSize = 20f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) isAccessibilityHeading = true
+            setPadding(0, 24, 0, 8)
+        }
+
+        val visionHelp = TextView(this).apply {
+            text = getString(R.string.offline_vision_help)
+            textSize = 14f
+        }
+
+        visionModelStatus = TextView(this).apply {
+            text = getString(R.string.offline_vision_checking)
+            textSize = 16f
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            setPadding(0, 8, 0, 8)
+        }
+
+        visionDownloadButton = Button(this).apply {
+            text = getString(R.string.offline_vision_download_button)
+            contentDescription = getString(R.string.offline_vision_download_accessibility)
+            setOnClickListener {
+                visionDownloadCancelled = false
+                isEnabled = false
+                visionCancelButton.isEnabled = true
+                visionModelStatus.text = getString(R.string.offline_vision_downloading)
+                Thread {
+                    val result = runCatching {
+                        var lastAnnouncedPercent = -5
+                        OfflineVisionModelStore.download(
+                            this@MainActivity,
+                            { visionDownloadCancelled }
+                        ) { progress ->
+                            val percent = progress.percent
+                            if (percent == 100 || percent >= lastAnnouncedPercent + 5) {
+                                lastAnnouncedPercent = percent
+                                runOnUiThread {
+                                    visionModelStatus.text = getString(
+                                        R.string.offline_vision_progress,
+                                        percent
+                                    )
+                                }
+                            }
+                        }
+                        check(OfflineVisionModelStore.isInstalled(this@MainActivity)) {
+                            getString(R.string.offline_vision_verification_failed)
+                        }
+                    }
+                    runOnUiThread {
+                        visionCancelButton.isEnabled = false
+                        result.onSuccess {
+                            visionModelStatus.text = getString(R.string.offline_vision_download_complete)
+                            visionDeleteButton.isEnabled = true
+                            updateStatus(getString(R.string.offline_vision_download_complete))
+                        }.onFailure { error ->
+                            visionModelStatus.text = getString(
+                                if (error is java.util.concurrent.CancellationException)
+                                    R.string.offline_vision_cancelled
+                                else R.string.offline_vision_download_failed_detail,
+                                error.message ?: error.javaClass.simpleName
+                            )
+                            updateStatus(getString(R.string.offline_vision_download_failed))
+                        }
+                        isEnabled = !OfflineVisionModelStore.isInstalled(this@MainActivity)
+                    }
+                }.start()
+            }
+        }
+
+        visionCancelButton = Button(this).apply {
+            text = getString(R.string.offline_vision_cancel_button)
+            contentDescription = getString(R.string.offline_vision_cancel_accessibility)
+            isEnabled = false
+            setOnClickListener {
+                visionDownloadCancelled = true
+                isEnabled = false
+                visionModelStatus.text = getString(R.string.offline_vision_cancelling)
+            }
+        }
+
+        visionDeleteButton = Button(this).apply {
+            text = getString(R.string.offline_vision_delete_button)
+            contentDescription = getString(R.string.offline_vision_delete_accessibility)
+            isEnabled = false
+            setOnClickListener {
+                isEnabled = false
+                Thread {
+                    val result = runCatching {
+                        OfflineVisionModelStore.delete(this@MainActivity)
+                    }
+                    runOnUiThread {
+                        result.onSuccess {
+                            visionModelStatus.text = getString(R.string.offline_vision_not_downloaded)
+                            visionDownloadButton.isEnabled = true
+                            updateStatus(getString(R.string.offline_vision_deleted))
+                        }.onFailure { error ->
+                            visionModelStatus.text = getString(
+                                R.string.offline_vision_delete_failed,
+                                error.message ?: error.javaClass.simpleName
+                            )
+                            isEnabled = true
+                        }
+                    }
+                }.start()
+            }
+        }
+
         val asrHeading = TextView(this).apply {
             text = getString(R.string.offline_asr_heading)
             textSize = 20f
@@ -571,6 +685,12 @@ class MainActivity : Activity() {
         root.addView(ocrDownloadButton)
         root.addView(ocrLoadTestButton)
         root.addView(ocrRunButton)
+        root.addView(visionHeading)
+        root.addView(visionHelp)
+        root.addView(visionModelStatus)
+        root.addView(visionDownloadButton)
+        root.addView(visionCancelButton)
+        root.addView(visionDeleteButton)
         root.addView(asrHeading)
         root.addView(asrHelp)
         root.addView(asrModelStatus)
@@ -602,6 +722,7 @@ class MainActivity : Activity() {
             // Verify optional model bundles off the UI thread and restore readiness after restart.
             val asrInstalled = OfflineAsrModelStore.isInstalled(this@MainActivity)
             val ocrInstalled = OfflineOcrModelStore.isInstalled(this@MainActivity)
+            val visionInstalled = OfflineVisionModelStore.isInstalled(this@MainActivity)
             runOnUiThread {
                 offlineAsrReady = asrInstalled
                 asrModelStatus.text = getString(
@@ -614,6 +735,12 @@ class MainActivity : Activity() {
                 )
                 offlineOcrDiagnosticsButton?.isEnabled = ocrInstalled
                 offlineOcrButton?.isEnabled = ocrInstalled && selectedVideoUri != null
+                visionModelStatus.text = getString(
+                    if (visionInstalled) R.string.offline_vision_installed
+                    else R.string.offline_vision_not_downloaded
+                )
+                visionDownloadButton.isEnabled = !visionInstalled
+                visionDeleteButton.isEnabled = visionInstalled
             }
         }.start()
 
