@@ -45,6 +45,32 @@ def test_prompt_requires_natural_khmer_and_evidence_grounding():
     assert "chronological order" in prompt
 
 
+def test_direct_and_explicit_language_preferences_are_applied_separately():
+    direct_prompt = build_narration_instructions(
+        "deep", direct_descriptions_enabled=True, allow_explicit_language=False
+    )
+    explicit_prompt = build_narration_instructions(
+        "deep", direct_descriptions_enabled=True, allow_explicit_language=True
+    )
+    restrained_prompt = build_narration_instructions(
+        "deep", direct_descriptions_enabled=False, allow_explicit_language=False
+    )
+    assert "direct, plain, factual wording" in direct_prompt
+    assert "genitals, sexual fluids, or sexual acts in explicit" in direct_prompt
+    assert "Preserve clearly audible profanity" not in direct_prompt
+    assert "Preserve clearly audible profanity" in explicit_prompt
+    assert "direct, plain, factual wording" not in restrained_prompt
+
+
+def test_explicit_language_preferences_default_off_and_are_in_input():
+    payload = sample_request()
+    assert payload.direct_descriptions_enabled is True
+    assert payload.allow_explicit_language is False
+    data = json.loads(build_narration_input(payload))
+    assert data["direct_descriptions_enabled"] is True
+    assert data["allow_explicit_language"] is False
+
+
 def test_input_preserves_khmer_and_timestamps():
     encoded = build_narration_input(sample_request())
     data = json.loads(encoded)
