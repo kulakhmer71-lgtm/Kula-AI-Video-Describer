@@ -96,12 +96,15 @@ def build_narration_instructions(
         "Do not repeat information already narrated. "
         + (
             "Use direct, plain, factual wording for clearly visible actions, body positions, "
-            "clothing changes, and physical effects; do not hide relevant observable facts "
-            "behind vague euphemisms. For intimate or adult scenes, remain clinical, neutral, "
-            "and non-graphic: do not describe genitals, sexual fluids, or sexual acts in explicit "
-            "detail, and do not eroticize the scene. If a fluid or substance is visibly present, "
-            "identify it only at a broad, non-graphic level when evidence supports it; otherwise "
-            "describe its visible appearance and location without guessing its source. "
+            "clothing changes, physical effects, and relevant anatomy; do not hide observable "
+            "facts behind vague euphemisms. If an intimate anatomical region is clearly visible "
+            "and relevant to understanding the scene, name the visible anatomy accurately using "
+            "neutral clinical terms; do not omit it solely because it is private. Keep the account "
+            "non-graphic and non-erotic: do not provide graphic sexual-act detail or embellishment. "
+            "If a bodily fluid or substance is visible, describe its observable appearance and "
+            "location directly in neutral terms; identify its source only when the media clearly "
+            "establishes it, otherwise say the source is unclear. Never infer anatomy that is "
+            "covered, occluded, outside the frame, or too unclear to identify. "
             if direct_descriptions_enabled else
             "Use restrained, non-graphic wording and omit unnecessary physical detail. "
         )
