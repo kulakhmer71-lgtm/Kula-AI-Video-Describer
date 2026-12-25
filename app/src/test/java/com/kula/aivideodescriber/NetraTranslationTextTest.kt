@@ -10,6 +10,12 @@ class NetraTranslationTextTest {
     }
 
     @Test
+    fun identifiesKhmerSegmentsToAvoidTranslatingThemAgain() {
+        assertEquals(true, NetraTranslationText.isPredominantlyKhmer("សួស្តី ពិភពលោក"))
+        assertEquals(false, NetraTranslationText.isPredominantlyKhmer("Hello, how are you?"))
+    }
+
+    @Test
     fun removesOnlyInsertedSpacesBetweenKhmerLetters() {
         assertEquals(
             "សួស្តីពិភពលោក!",
