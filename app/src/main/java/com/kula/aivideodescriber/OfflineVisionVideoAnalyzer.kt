@@ -130,25 +130,25 @@ object OfflineVisionVideoAnalyzer {
                                 if (previousContext != null) {
                                     append(
                                         if (outputLanguage == "km") {
-                                            "\\n\\nការពិពណ៌នារូបភាពមុន (សម្រាប់ប្រៀបធៀបប៉ុណ្ណោះ): "
+                                            "\n\nការពិពណ៌នារូបភាពមុន (សម្រាប់ប្រៀបធៀបប៉ុណ្ណោះ): "
                                         } else {
-                                            "\\n\\nPrevious sampled-frame description (comparison context only): "
+                                            "\n\nPrevious sampled-frame description (comparison context only): "
                                         }
                                     )
                                     append(previousContext.take(1_200))
                                     append(
                                         if (outputLanguage == "km") {
-                                            "\\nសូមប្រាប់តែការផ្លាស់ប្តូរដែលរូបភាពបច្ចុប្បន្នគាំទ្រ។"
+                                            "\nសូមប្រាប់តែការផ្លាស់ប្តូរដែលរូបភាពបច្ចុប្បន្នគាំទ្រ។"
                                         } else {
-                                            "\\nReport only changes supported by the current image."
+                                            "\nReport only changes supported by the current image."
                                         }
                                     )
                                 } else {
                                     append(
                                         if (outputLanguage == "km") {
-                                            "\\nនេះជារូបភាពដំបូងក្នុងលំដាប់។"
+                                            "\nនេះជារូបភាពដំបូងក្នុងលំដាប់។"
                                         } else {
-                                            "\\nThis is the first sampled frame."
+                                            "\nThis is the first sampled frame."
                                         }
                                     )
                                 }
