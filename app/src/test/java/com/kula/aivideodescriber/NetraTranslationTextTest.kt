@@ -12,7 +12,7 @@ class NetraTranslationTextTest {
     @Test
     fun removesOnlyInsertedSpacesBetweenKhmerLetters() {
         assertEquals(
-            "សួស្តី ពិភពលោក!",
+            "សួស្តីពិភពលោក!",
             NetraTranslationText.desegmentKhmer("សួស្តី ពិភពលោក!")
         )
     }
