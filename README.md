@@ -66,6 +66,7 @@ GitHub Actions Android unit tests and debug APK build/upload passed for commit `
 - [Privacy policy and data protection](docs/PRIVACY_POLICY.md)
 - [Development roadmap](docs/ROADMAP.md)
 - [Expressive Khmer dubbing plan](docs/EXPRESSIVE_KHMER_DUBBING_PLAN.md)
+- [Offline English-to-Khmer translation](docs/OFFLINE_TRANSLATION.md)
 - [Complete visual truth policy](docs/COMPLETE_VISUAL_TRUTH_POLICY.md)
 
 ## Important limitations
@@ -81,6 +82,7 @@ The Android app can scan a selected local video without an API key or network co
 Optional offline models:
 - Anaksor Khmer OCR: approximately 95 MB; install once while online. When installed, OCR is included automatically in sampled-frame scans.
 - Karna-base Khmer/English ASR: several hundred MB; install once while online. After installation, speech recognition runs locally on up to the first five minutes of audio.
+- Netra-NMT English-to-Khmer translation: approximately 189 MB; install once while online. After installation, recognized English speech segments can be translated locally into Khmer. This experimental path preserves ASR segment timestamps, but does not yet synchronize generated audio with video playback.
 - Khmer speech output uses the Android system TTS engine and requires a Khmer voice installed on the device.
 
-The app verifies installed model files at startup and restores their ready state. No video or audio is uploaded by offline operations. Offline mode does not yet identify people or speakers, understand actions/gestures/emotions, translate recognized speech into Khmer, or generate semantic audio description. Results explicitly distinguish measured signals and recognized text from capabilities that are not yet implemented.
+The app verifies installed model files at startup and restores their ready state. No video or audio is uploaded by offline operations. The offline translation step operates only on text returned by ASR; recognition errors may affect its result. It does not yet diarize speakers, create synthesized Khmer dubbing, or synchronize speech with video playback. Offline visual analysis remains sampled-frame analysis rather than continuous video understanding. Results explicitly distinguish measured signals and recognized text from capabilities that are not yet implemented.
