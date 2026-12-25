@@ -74,6 +74,31 @@ class MoveNetMultiPoseDecoderTest {
         assertNull(person.landmarks[15])
     }
 
+    @Test
+    fun mapsLetterboxedCoordinatesBackToOriginalFrame() {
+        val values = output()
+        values[5 * 3] = 0.5f
+        values[5 * 3 + 1] = 0.5f
+        values[5 * 3 + 2] = 0.95f
+        val transform = MoveNetMultiPoseDecoder.CoordinateTransform(
+            inputWidth = 256,
+            inputHeight = 256,
+            resizedWidth = 256,
+            resizedHeight = 128,
+            padLeft = 0,
+            padTop = 64
+        )
+
+        val person = MoveNetMultiPoseDecoder.decode(
+            values,
+            longArrayOf(1, 6, 56),
+            coordinateTransform = transform
+        ).single()
+
+        assertEquals(0.5f, person.landmarks[11]!!.x, 0.0001f)
+        assertEquals(0.0f, person.landmarks[11]!!.y, 0.0001f)
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun rejectsUnexpectedOutputShape() {
         MoveNetMultiPoseDecoder.decode(output(), longArrayOf(1, 1, 17, 3))
