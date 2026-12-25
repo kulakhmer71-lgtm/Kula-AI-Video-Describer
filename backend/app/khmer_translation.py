@@ -48,6 +48,8 @@ class KhmerTranslationRequest(BaseModel):
     segments: tuple[SpeechTranslationSegment, ...] = Field(min_length=1, max_length=MAX_SEGMENTS)
     neutral_khmer: bool = True
     preserve_explicit_language: bool = False
+    cloud_processing_consent: bool
+    consent_notice_version: str = Field(min_length=1, max_length=32)
 
     @model_validator(mode="after")
     def unique_chronological_segments(self):
