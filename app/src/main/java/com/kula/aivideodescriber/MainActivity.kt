@@ -39,6 +39,8 @@ class MainActivity : Activity() {
     private lateinit var pauseVideoButton: Button
     private lateinit var offlineScanButton: Button
     private var offlineOcrButton: Button? = null
+    private lateinit var offlineOcrCancelButton: Button
+    @Volatile private var offlineOcrCancelled = false
     private var offlineOcrReady = false
     private var offlineOcrStatusView: TextView? = null
     private var offlineOcrDiagnosticsButton: Button? = null
@@ -264,7 +266,9 @@ class MainActivity : Activity() {
                     updateStatus(getString(R.string.backend_no_video))
                     return@setOnClickListener
                 }
+                offlineOcrCancelled = false
                 isEnabled = false
+                offlineOcrCancelButton.isEnabled = true
                 ocrModelStatus.text = getString(R.string.offline_ocr_running)
                 Thread {
                     val result = runCatching {
@@ -283,6 +287,7 @@ class MainActivity : Activity() {
                                 val seen = linkedSetOf<String>()
                                 val observations = mutableListOf<String>()
                                 timestampsMs.forEach { timestampMs ->
+                                    if (offlineOcrCancelled) throw java.util.concurrent.CancellationException("OCR cancelled by user.")
                                     val frame = retriever.getFrameAtTime(
                                         timestampMs * 1_000L,
                                         MediaMetadataRetriever.OPTION_CLOSEST_SYNC
@@ -318,18 +323,35 @@ class MainActivity : Activity() {
                             ocrModelStatus.text = getString(R.string.offline_ocr_result, recognized)
                             updateStatus(getString(R.string.offline_ocr_complete))
                         }.onFailure { error ->
+                            val cancelled = error is java.util.concurrent.CancellationException
                             ocrModelStatus.text = getString(
-                                R.string.offline_ocr_run_failed_detail,
+                                if (cancelled) R.string.offline_ocr_cancelled
+                                else R.string.offline_ocr_run_failed_detail,
                                 error.message ?: error.javaClass.simpleName
                             )
-                            updateStatus(getString(R.string.offline_ocr_run_failed))
+                            updateStatus(
+                                getString(if (cancelled) R.string.offline_ocr_cancelled else R.string.offline_ocr_run_failed)
+                            )
                         }
                         isEnabled = offlineOcrReady && selectedVideoUri != null
+                        offlineOcrCancelButton.isEnabled = false
                     }
                 }.start()
             }
         }
         offlineOcrButton = ocrRunButton
+
+        offlineOcrCancelButton = Button(this).apply {
+            text = getString(R.string.offline_ocr_cancel_button)
+            contentDescription = getString(R.string.offline_ocr_cancel_accessibility)
+            isEnabled = false
+            setOnClickListener {
+                offlineOcrCancelled = true
+                isEnabled = false
+                ocrModelStatus.text = getString(R.string.offline_ocr_cancelling)
+                updateStatus(getString(R.string.offline_ocr_cancelling))
+            }
+        }
 
         val ocrDownloadButton = Button(this).apply {
             text = getString(R.string.offline_ocr_download_button)
@@ -1073,6 +1095,7 @@ class MainActivity : Activity() {
         root.addView(ocrModelStatus)
         root.addView(ocrDownloadButton)
         root.addView(ocrRunButton)
+        root.addView(offlineOcrCancelButton)
         root.addView(visionHeading)
         root.addView(visionHelp)
         root.addView(visionModelStatus)
