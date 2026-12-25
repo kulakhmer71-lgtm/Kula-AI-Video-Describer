@@ -215,12 +215,24 @@ jobs:
               for line in p.read_text(errors="replace").splitlines():
                   if any(x in line for x in ("<manifest", "<uses-sdk", "<uses-permission", "<application")):
                       print(line[:500])
-          print("===== APK ENTRY TYPES =====")
+          print("===== ALL APK ENTRIES =====")
           for p in root.rglob("apk-entry-list.txt"):
               print("---", p)
-              for line in p.read_text(errors="replace").splitlines():
-                  if line.endswith(".dex") or ".so" in line or line.startswith("assets/"):
-                      print(line)
+              print("\\n".join(p.read_text(errors="replace").splitlines()))
+          print("===== ZIP STRUCTURE / FILE TYPES =====")
+          for p in pathlib.Path("inspection/report/packages").glob("*.apk"):
+              import zipfile
+              try:
+                  with zipfile.ZipFile(p) as z:
+                      for info in z.infolist():
+                          print(info.filename, "size=", info.file_size, "compressed=", info.compress_size)
+                          try:
+                              head=z.read(info)[:256]
+                              print("  header:", repr(head[:100]))
+                          except Exception as e:
+                              print("  READ_ERROR:", repr(e))
+              except Exception as e:
+                  print("ZIP_OPEN_ERROR:", repr(e))
           print("===== RELEVANT STRING HITS =====")
           for p in root.rglob("relevant-hits.txt"):
               print("---", p)
