@@ -57,6 +57,7 @@ class OfflinePoseVideoAnalyzer(
 
         val tracker = MoveNetPoseTrackAssociator()
         val poseFrames = ArrayList<OfflinePoseMovementAnalyzer.PoseFrame>()
+        var processedFrames = 0
         val extractor = AndroidVideoFrameExtractor(
             maxFrames = maxFrames,
             maxEdgePixels = maxFrameEdgePixels
@@ -73,10 +74,11 @@ class OfflinePoseVideoAnalyzer(
                     throw CancellationException("Offline pose analysis was cancelled.")
                 }
                 val tracked = engine.detectAndTrack(bitmap, timestampMs, tracker)
+                processedFrames++
                 poseFrames.addAll(tracked)
                 onProgress(
                     Progress(
-                        completedFrames = poseFrames.map { it.timestampMs }.distinct().size,
+                        completedFrames = processedFrames,
                         requestedFrames = minOf(plan.sampleCount, maxFrames),
                         timestampMs = timestampMs,
                         detectedPeople = tracked.size
