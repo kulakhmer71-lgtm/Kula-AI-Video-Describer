@@ -47,6 +47,8 @@ export const proxyTranslate=onCall({region:"us-central1",timeoutSeconds:60,memor
  const data=request.data??{},text=requiredString(data,"text",20_000);
  const targetLanguage=requiredString(data,"targetLanguage",32).toLowerCase();
  const sourceLanguage=optionalString(data,"sourceLanguage","",32);
+ const engine=optionalString(data,"engine","cloud-translation-v3",64);
+ if(engine!=="cloud-translation-v3")throw new HttpsError("invalid-argument","Unsupported translation engine.");
  if(targetLanguage!=="km"&&targetLanguage!=="km-kh")throw new HttpsError("invalid-argument","Kula Dubbing currently translates to Khmer only.");
  if(sourceLanguage)validateSourceLocale(sourceLanguage);
  const id=await projectId();
@@ -66,10 +68,12 @@ export const proxyTTS=onCall({region:"us-central1",timeoutSeconds:120,memory:"1G
  const languageCode=requiredString(data,"languageCode",32).toLowerCase();
  const voiceName=optionalString(data,"voiceName","Kore",128);
  const style=optionalString(data,"style","Speak clearly and naturally in Khmer.",500);
+ const speakingRate=typeof data.speakingRate==="number"?data.speakingRate:1.05;
+ if(!Number.isFinite(speakingRate)||speakingRate<0.5||speakingRate>2.0)throw new HttpsError("invalid-argument","speakingRate must be between 0.5 and 2.0.");
  if(!languageCode.startsWith("km"))throw new HttpsError("invalid-argument","Kula Dubbing TTS output must be Khmer.");
  const id=await projectId();
  const result=await googleRequest(`https://aiplatform.googleapis.com/v1/projects/${encodeURIComponent(id)}/locations/global/publishers/google/models/gemini-3.8-flash-tts:generateContent`,{
-  contents:[{role:"user",parts:[{text,speechMetadata:{style}}]}],
+  contents:[{role:"user",parts:[{text,speechMetadata:{style:`${style} Use a speaking pace of approximately ${speakingRate} times normal speed.`}}]}],
   generationConfig:{
   responseModalities:["AUDIO"],
   responseFormat:[{audio:{mimeType:"AUDIO_WAV",sampleRate:24000}}],
