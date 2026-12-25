@@ -67,7 +67,7 @@
     <string name="backend_failed">ការបម្លែងសំឡេងនៅ Backend បរាជ័យ។ មិនទទួលបានលទ្ធផលទេ។</string>
     <string name="backend_failed_detail">កំហុស៖ %1$s</string>
     <string name="offline_ocr_heading">ម៉ូឌែល OCR ខ្មែរដំណើរការក្នុងទូរស័ព្ទ</string>
-    <string name="offline_ocr_help">ទាញយកម៉ូឌែលស្គាល់អក្សរខ្មែរ Anaksor ម្តង។ ឯកសារម៉ូឌែល និងវចនានុក្រមតួអក្សរត្រូវបានរក្សាទុកជាឯកជនក្នុងទូរស័ព្ទនេះ មានទំហំប្រហែល ៩៥ MB។ បន្ទាប់ពីផ្ទៀងផ្ទាត់រួច អ្នកអាចសាកល្បងស្គាល់អក្សរដោយមិនប្រើអ៊ីនធឺណិត លើស៊ុមដំបូងដែលអាចស្រង់បានពីវីដេអូដែលបានជ្រើស។ កំណែដំបូងនេះប្រើប្រអប់អក្សរត្រង់ ដូច្នេះអក្សរបង្វិល ឬកោងអាចមិនត្រូវបានរកឃើញ។</string>
+    <string name="offline_ocr_help">ទាញយកម៉ូឌែលស្គាល់អក្សរខ្មែរ Anaksor ម្តង។ ឯកសារម៉ូឌែល និងវចនានុក្រមតួអក្សរត្រូវបានរក្សាទុកជាឯកជនក្នុងទូរស័ព្ទនេះ មានទំហំប្រហែល ៩៥ MB។ បន្ទាប់ពីផ្ទៀងផ្ទាត់រួច ការស្កេនវីដេអូ Offline នឹងស្គាល់អក្សរនៅលើស៊ុមរូបភាពដែលបានស្រង់ដោយស្វ័យប្រវត្តិ។ កម្មវិធីពិនិត្យម៉ូឌែលដែលបានដំឡើងឡើងវិញរាល់ពេលបើកកម្មវិធី។</string>
     <string name="offline_ocr_not_downloaded">មិនទាន់បានទាញយក និងផ្ទៀងផ្ទាត់ម៉ូឌែល OCR នៅលើទូរស័ព្ទនេះទេ។</string>
     <string name="offline_ocr_download_button">ទាញយក ឬផ្ទៀងផ្ទាត់ម៉ូឌែល OCR</string>
     <string name="offline_ocr_download_accessibility">ទាញយកឯកសារម៉ូឌែល OCR ខ្មែរ Anaksor ចំនួនពីរ និងវចនានុក្រមតួអក្សរមួយ តាម HTTPS ផ្ទៀងផ្ទាត់លេខសម្គាល់ SHA-256 ហើយរក្សាទុកជាឯកជនក្នុងទូរស័ព្ទនេះ។ មិនមានវីដេអូត្រូវបានផ្ញើចេញទេ ហើយមុខងារ OCR មិនទាន់ដំណើរការនៅឡើយទេ។</string>
@@ -85,8 +85,8 @@
     <string name="offline_ocr_models_load_failed">មិនអាចបើកម៉ូឌែល OCR មួយ ឬទាំងពីរបានទេ។</string>
     <string name="offline_ocr_models_load_failed_detail">ការបើកម៉ូឌែល OCR បរាជ័យ៖ %1$s</string>
     <string name="offline_ocr_verification_failed">មិនអាចផ្ទៀងផ្ទាត់ម៉ូឌែល OCR ដែលបានទាញយកបានទេ។</string>
-    <string name="offline_scan_button">សាកល្បងពិនិត្យវីដេអូ Offline</string>
-    <string name="offline_scan_accessibility">ពិនិត្យវីដេអូដែលបានជ្រើសរើសនៅលើទូរស័ព្ទ ដោយមិនប្រើអ៊ីនធឺណិត។ វាសាកល្បងតែព័ត៌មានវីដេអូ ការអានរូបភាពតាមស៊ុម និងការបំប្លែងសំឡេងប៉ុណ្ណោះ មិនទាន់បង្កើតការពិពណ៌នាឈុតឆាក ឬអត្ថបទសន្ទនាដោយ AI ទេ។</string>
+    <string name="offline_scan_button">ស្កេនវីដេអូ Offline</string>
+    <string name="offline_scan_accessibility">ស្កេនវីដេអូដែលបានជ្រើសរើសនៅក្នុងទូរស័ព្ទដោយមិនចាំបាច់មាន API Key។ វាពិនិត្យព័ត៌មានមេឌៀ ស្រង់ស៊ុមរូបភាពតាមលំដាប់រហូតដល់ប្រាំនាទី ស្គាល់អក្សរលើរូបភាពប្រសិនបើបានដំឡើងម៉ូឌែល OCR និងវាស់កម្រិតសំឡេងរហូតដល់ ៦០ វិនាទី។ វាមិនទាន់យល់សកម្មភាព ឬបង្កើតការពិពណ៌នាឈុតឆាកទេ។</string>
     <string name="offline_scan_running">កំពុងសាកល្បងពិនិត្យវីដេអូនៅលើទូរស័ព្ទ។ មិនមានឯកសារត្រូវបានផ្ញើចេញទេ។</string>
     <string name="offline_scan_complete">ការសាកល្បងវីដេអូ Offline បានបញ្ចប់។</string>
     <string name="offline_scan_failed">ការសាកល្បងវីដេអូ Offline បរាជ័យ។</string>
@@ -112,7 +112,7 @@
     <string name="offline_ocr_run_failed">មិនអាចដំណើរការ OCR Offline លើស៊ុមវីដេអូនេះបានទេ។</string>
     <string name="offline_ocr_run_failed_detail">OCR Offline បរាជ័យ៖ %1$s</string>
 
-    <string name="offline_timeline_summary">ស៊ុមរូបភាពតាមលំដាប់ពេលវេលា៖ %1$d ស៊ុម ចន្លោះប្រហែល %2$d វិនាទី។</string>
+    <string name="offline_timeline_summary">ស៊ុមរូបភាពតាមលំដាប់ពេលវេលា៖ %1$d ស៊ុម ចន្លោះប្រហែល %2$d វិនាទី (រហូតដល់ប្រាំនាទី)។</string>
     <string name="offline_timeline_ocr_unavailable">មិនទាន់បានដំឡើងម៉ូឌែល OCR ទេ ដូច្នេះមិនអាចស្គាល់អក្សរនៅលើរូបភាពបានឡើយ។</string>
     <string name="offline_timeline_frame">ស៊ុមទី %1$d នៅវិនាទី %2$s៖</string>
     <string name="offline_timeline_no_text">មិនបានរកឃើញអក្សរដែលអាចអានបានក្នុងស៊ុមនេះទេ។</string>
