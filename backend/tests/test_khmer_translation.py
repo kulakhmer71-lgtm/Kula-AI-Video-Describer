@@ -13,7 +13,7 @@ from app.khmer_translation import (
 
 
 def sample_request():
-    return KhmerTranslationRequest(segments=(
+    return KhmerTranslationRequest(cloud_processing_consent=True, consent_notice_version="2026-12-24", segments=(
         SpeechTranslationSegment(
             id="seg-1", start_ms=0, end_ms=1200, text="Hello, how are you?",
             source_language="en", speaker_id="speaker_1",
@@ -39,7 +39,7 @@ def test_explicit_language_is_separate_preference():
 
 def test_request_preserves_chronology_and_rejects_duplicate_ids():
     with pytest.raises(ValueError):
-        KhmerTranslationRequest(segments=(
+        KhmerTranslationRequest(cloud_processing_consent=True, consent_notice_version="2026-12-24", segments=(
             SpeechTranslationSegment(id="x", start_ms=0, end_ms=1, text="A", source_language="en"),
             SpeechTranslationSegment(id="x", start_ms=1, end_ms=2, text="B", source_language="en"),
         ))
