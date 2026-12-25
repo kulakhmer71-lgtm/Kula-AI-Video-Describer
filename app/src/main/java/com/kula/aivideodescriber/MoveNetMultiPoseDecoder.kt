@@ -31,6 +31,30 @@ object MoveNetMultiPoseDecoder {
         val confidence: Float
     )
 
+    /** Reverses aspect-preserving resize and centered padding back to source pixels. */
+    data class CoordinateTransform(
+        val inputWidth: Int,
+        val inputHeight: Int,
+        val resizedWidth: Int,
+        val resizedHeight: Int,
+        val padLeft: Int,
+        val padTop: Int
+    ) {
+        init {
+            require(inputWidth > 0 && inputHeight > 0)
+            require(resizedWidth > 0 && resizedHeight > 0)
+            require(padLeft >= 0 && padTop >= 0)
+            require(padLeft + resizedWidth <= inputWidth)
+            require(padTop + resizedHeight <= inputHeight)
+        }
+
+        fun mapX(normalizedX: Float): Float =
+            ((normalizedX * inputWidth - padLeft) / resizedWidth).coerceIn(0f, 1f)
+
+        fun mapY(normalizedY: Float): Float =
+            ((normalizedY * inputHeight - padTop) / resizedHeight).coerceIn(0f, 1f)
+    }
+
     /**
      * The ONNX output is row-major [1, 6, 56]. Each row contains 17 triples
      * (y, x, score), followed by (yMin, xMin, yMax, xMax, boxScore).
@@ -39,7 +63,8 @@ object MoveNetMultiPoseDecoder {
         values: FloatArray,
         shape: LongArray,
         minPersonConfidence: Float = 0.35f,
-        minKeypointConfidence: Float = 0.25f
+        minKeypointConfidence: Float = 0.25f,
+        coordinateTransform: CoordinateTransform? = null
     ): List<DetectedPerson> {
         require(minPersonConfidence in 0f..1f)
         require(minKeypointConfidence in 0f..1f)
@@ -68,10 +93,10 @@ object MoveNetMultiPoseDecoder {
                 return@mapNotNull null
             }
             val box = BoundingBox(
-                top = rawTop.coerceIn(0f, 1f),
-                left = rawLeft.coerceIn(0f, 1f),
-                bottom = rawBottom.coerceIn(0f, 1f),
-                right = rawRight.coerceIn(0f, 1f),
+                top = (coordinateTransform?.mapY(rawTop) ?: rawTop).coerceIn(0f, 1f),
+                left = (coordinateTransform?.mapX(rawLeft) ?: rawLeft).coerceIn(0f, 1f),
+                bottom = (coordinateTransform?.mapY(rawBottom) ?: rawBottom).coerceIn(0f, 1f),
+                right = (coordinateTransform?.mapX(rawRight) ?: rawRight).coerceIn(0f, 1f),
                 confidence = boxConfidence.coerceIn(0f, 1f)
             )
             if (box.bottom <= box.top || box.right <= box.left) {
@@ -89,8 +114,8 @@ object MoveNetMultiPoseDecoder {
                 ) {
                     landmarks[mediapipeIndex] =
                         OfflinePoseMovementAnalyzer.Landmark(
-                            x = x.coerceIn(0f, 1f),
-                            y = y.coerceIn(0f, 1f),
+                            x = (coordinateTransform?.mapX(x) ?: x).coerceIn(0f, 1f),
+                            y = (coordinateTransform?.mapY(y) ?: y).coerceIn(0f, 1f),
                             visibility = score.coerceIn(0f, 1f),
                             presence = score.coerceIn(0f, 1f)
                         )
