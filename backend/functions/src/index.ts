@@ -70,7 +70,11 @@ export const proxyTTS=onCall({region:"us-central1",timeoutSeconds:120,memory:"1G
  const id=await projectId();
  const result=await googleRequest(`https://aiplatform.googleapis.com/v1/projects/${encodeURIComponent(id)}/locations/global/publishers/google/models/gemini-3.8-flash-tts:generateContent`,{
   contents:[{role:"user",parts:[{text,speechMetadata:{style}}]}],
-  generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{voice:voiceName}}}
+  generationConfig:{
+  responseModalities:["AUDIO"],
+  responseFormat:[{audio:{mimeType:"AUDIO_WAV",sampleRate:24000}}],
+  speechConfig:{languageCode:"km-KH",voiceConfig:{voice:voiceName}}
+ }
  },110_000);
  const candidates=result.candidates,candidate=Array.isArray(candidates)?candidates[0] as JsonObject|undefined:undefined;
  const content=candidate?.content as JsonObject|undefined,parts=content?.parts;
