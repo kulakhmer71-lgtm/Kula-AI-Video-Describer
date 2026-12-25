@@ -14,7 +14,7 @@ permissions:
 jobs:
   inspect-reference:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -29,112 +29,184 @@ jobs:
       - name: Install static inspection tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y apktool unzip
-          if apt-cache show jadx >/dev/null 2>&1; then
-            sudo apt-get install -y jadx
-          else
-            echo "JADX package unavailable; DEX string and Smali inspection will still run."
-          fi
+          sudo apt-get install -y apktool unzip file p7zip-full
 
-      - name: Inventory and safely extract reference archive
+      - name: Recursively inventory nested packages and archives
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p inspection/extracted inspection/report
+          mkdir -p inspection/extracted inspection/report/packages inspection/report/other
           python3 - <<'PY'
-          import hashlib, pathlib, zipfile
-          src = pathlib.Path("com.dubmog.app_2.3.13.zip")
-          out = pathlib.Path("inspection/extracted")
+          import hashlib, io, pathlib, zipfile
+          from collections import deque
+
+          source = pathlib.Path("com.dubmog.app_2.3.13.zip")
+          root = pathlib.Path("inspection/extracted")
           report = pathlib.Path("inspection/report/archive-inventory.txt")
-          lines = [f"Archive: {src.name}", f"Size: {src.stat().st_size} bytes",
-                   f"SHA-256: {hashlib.sha256(src.read_bytes()).hexdigest()}", ""]
-          with zipfile.ZipFile(src) as z:
-              for item in z.infolist():
-                  lines.append(f"{item.file_size:>12} bytes  {item.filename}")
-                  p = pathlib.PurePosixPath(item.filename)
-                  if p.is_absolute() or ".." in p.parts or item.is_dir():
+          package_dir = pathlib.Path("inspection/report/packages")
+          other_dir = pathlib.Path("inspection/report/other")
+          MAX_DEPTH = 7
+          MAX_MEMBER = 350 * 1024 * 1024
+          MAX_TOTAL = 1200 * 1024 * 1024
+          total = 0
+          queue = deque([(source.read_bytes(), source.name, 0)])
+          seen = set()
+          lines = [f"Outer archive: {source.name}", f"Outer size: {source.stat().st_size}",
+                   f"Outer SHA-256: {hashlib.sha256(source.read_bytes()).hexdigest()}", ""]
+          found = []
+
+          def safe_name(name):
+              p = pathlib.PurePosixPath(name.replace("\\", "/"))
+              return not p.is_absolute() and ".." not in p.parts
+
+          while queue:
+              data, label, depth = queue.popleft()
+              digest = hashlib.sha256(data).hexdigest()
+              if digest in seen:
+                  continue
+              seen.add(digest)
+              try:
+                  zf = zipfile.ZipFile(io.BytesIO(data))
+              except Exception:
+                  continue
+              lines.append(f"ARCHIVE depth={depth} bytes={len(data)} sha256={digest} path={label}")
+              for info in zf.infolist():
+                  name = info.filename
+                  full = f"{label}!/{name}"
+                  lines.append(f"{info.file_size:>12} bytes  {full}")
+                  if info.is_dir() or not safe_name(name) or info.file_size > MAX_MEMBER:
                       continue
-                  if item.filename.lower().endswith((".apk", ".zip", ".txt", ".xml", ".json")):
-                      dest = out.joinpath(*p.parts)
-                      dest.parent.mkdir(parents=True, exist_ok=True)
-                      dest.write_bytes(z.read(item))
-          report.write_text("\n".join(lines) + "\n", encoding="utf-8")
+                  if total + info.file_size > MAX_TOTAL:
+                      lines.append("STOP: uncompressed extraction safety budget reached")
+                      queue.clear()
+                      break
+                  lower = name.lower()
+                  interesting = lower.endswith((
+                      ".apk", ".apks", ".xapk", ".aab", ".dex", ".jar", ".aar",
+                      ".so", ".xml", ".json", ".txt", ".properties", ".smali"
+                  ))
+                  is_nested_zip = False
+                  try:
+                      with zf.open(info) as stream:
+                          head = stream.read(8)
+                          is_nested_zip = head.startswith(b"PK\\x03\\x04") or head.startswith(b"PK\\x05\\x06")
+                          payload = head + stream.read() if (interesting or is_nested_zip) else b""
+                  except Exception as e:
+                      lines.append(f"READ_ERROR {full}: {e}")
+                      continue
+                  if not payload:
+                      continue
+                  total += len(payload)
+                  suffix = pathlib.PurePosixPath(name).suffix.lower()
+                  if suffix in (".apk", ".apks", ".xapk", ".aab", ".jar", ".aar"):
+                      out = package_dir / (hashlib.sha256(full.encode()).hexdigest()[:12] + (suffix or ".bin"))
+                      out.write_bytes(payload)
+                      found.append((suffix, str(out), full, len(payload)))
+                  elif suffix in (".dex", ".so", ".xml", ".json", ".txt", ".properties", ".smali"):
+                      out = other_dir / (hashlib.sha256(full.encode()).hexdigest()[:12] + (suffix or ".bin"))
+                      out.write_bytes(payload)
+                      found.append((suffix, str(out), full, len(payload)))
+                  if is_nested_zip and depth < MAX_DEPTH:
+                      queue.append((payload, full, depth + 1))
+
+          lines += ["", "EXTRACTED CANDIDATES:"]
+          for suffix, out, original, size in found:
+              lines.append(f"{suffix or '[no extension]'} {size} bytes => {out} <= {original}")
+          report.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+          pathlib.Path("inspection/report/package-files.list").write_text(
+              "\\n".join(x[1] for x in found if x[0] in (".apk", ".apks", ".xapk", ".aab", ".jar", ".aar")) + "\\n",
+              encoding="utf-8")
+          pathlib.Path("inspection/report/dex-files.list").write_text(
+              "\\n".join(x[1] for x in found if x[0] == ".dex") + "\\n",
+              encoding="utf-8")
+          print(f"Archives scanned: {len(seen)}; candidate files: {len(found)}; extracted bytes: {total}")
+          for row in found:
+              print("CANDIDATE:", row)
           PY
-          find inspection/extracted -type f -name '*.apk' -print0 > inspection/report/apk-files.list
           {
-            echo "# DubMog archive inventory"
+            echo "# Recursive DubMog archive inspection"
             echo
-            echo "- File entries: $(grep -c ' bytes  ' inspection/report/archive-inventory.txt || true)"
-            echo "- Nested APK files: $(tr -cd '\0' < inspection/report/apk-files.list | wc -c)"
+            echo "- Archive containers scanned: $(grep -c '^ARCHIVE ' inspection/report/archive-inventory.txt || true)"
+            echo "- Candidate files: $(grep -c ' => ' inspection/report/archive-inventory.txt || true)"
+            echo "- APK/APKS/XAPK/AAB/JAR/AAR candidates:"
+            grep -E '=> .*\.(apk|apks|xapk|aab|jar|aar)' inspection/report/archive-inventory.txt || true
             echo
-            echo "First 250 archive entries:"
-            sed -n '1,254p' inspection/report/archive-inventory.txt
+            echo "## Full inventory (first 500 lines)"
+            sed -n '1,500p' inspection/report/archive-inventory.txt
           } > inspection/report/REPORT.md
 
-      - name: Decompile APKs for static review only
+      - name: Inspect Android packages and DEX contents
         shell: bash
         run: |
           set -euo pipefail
-          if [ ! -s inspection/report/apk-files.list ]; then
-            echo "No nested APK found. Archive inventory is the current result." >> inspection/report/REPORT.md
-          else
-            while IFS= read -r -d '' apk; do
-              base="$(basename "$apk" .apk)"
-              out="inspection/report/$base"
-              mkdir -p "$out/strings"
-              echo "## APK: $apk" >> inspection/report/REPORT.md
-              sha256sum "$apk" >> inspection/report/REPORT.md
+          mkdir -p inspection/report/decompiled
+          : > inspection/report/REPORT-DETAILS.md
+          while IFS= read -r package; do
+            [ -f "$package" ] || continue
+            ext="${package##*.}"
+            echo "## Candidate: $package" >> inspection/report/REPORT-DETAILS.md
+            sha256sum "$package" >> inspection/report/REPORT-DETAILS.md
+            file "$package" >> inspection/report/REPORT-DETAILS.md || true
+            case "$ext" in
+              apk)
+                name="$(basename "$package" .apk)"
+                out="inspection/report/decompiled/$name"
+                mkdir -p "$out"
+                apktool d -f "$package" -o "$out/apktool" > "$out/apktool.log" 2>&1 || true
+                if [ -f "$out/apktool/AndroidManifest.xml" ]; then
+                  cp "$out/apktool/AndroidManifest.xml" "$out/AndroidManifest.xml"
+                fi
+                unzip -Z1 "$package" > "$out/apk-entry-list.txt" 2>/dev/null || true
+                : > "$out/strings.txt"
+                while IFS= read -r entry; do
+                  case "$entry" in
+                    classes*.dex|lib/*/*.so|assets/*)
+                      unzip -p "$package" "$entry" 2>/dev/null | strings -a -n 5 >> "$out/strings.txt" || true
+                      ;;
+                  esac
+                done < "$out/apk-entry-list.txt"
+                grep -Eai 'speechrecognizer|texttospeech|translate|translation|khmer|km-KH|gemini|proxyTTS|proxyTranslate|mlkit|speaker|diariz|voice|tts|api\.' "$out/strings.txt" > "$out/relevant-hits.txt" || true
+                echo "- APK entries: $(wc -l < "$out/apk-entry-list.txt")" >> inspection/report/REPORT-DETAILS.md
+                echo "- String candidates: $(wc -l < "$out/strings.txt")" >> inspection/report/REPORT-DETAILS.md
+                echo "- Keyword matches: $(wc -l < "$out/relevant-hits.txt")" >> inspection/report/REPORT-DETAILS.md
+                ;;
+              apks|xapk|aab|jar|aar)
+                echo "- Container/package candidate extracted; nested APK/DEX inspection is listed separately when present." >> inspection/report/REPORT-DETAILS.md
+                ;;
+            esac
+            echo >> inspection/report/REPORT-DETAILS.md
+          done < inspection/report/package-files.list
 
-              apktool d -f "$apk" -o "$out/apktool" > "$out/apktool.log" 2>&1 || true
-              if [ -f "$out/apktool/AndroidManifest.xml" ]; then
-                cp "$out/apktool/AndroidManifest.xml" "$out/AndroidManifest.xml"
-              fi
-
-              unzip -Z1 "$apk" > "$out/apk-entry-list.txt"
-              : > "$out/strings/candidates.txt"
-              while IFS= read -r entry; do
-                case "$entry" in
-                  classes*.dex|lib/*/*.so|assets/*)
-                    unzip -p "$apk" "$entry" 2>/dev/null | strings -a -n 5 >> "$out/strings/candidates.txt" || true
-                    ;;
-                esac
-              done < "$out/apk-entry-list.txt"
-              grep -Eai 'speechrecognizer|texttospeech|translate|translation|khmer|km-KH|gemini|proxyTTS|proxyTranslate|mlkit|speaker|diariz|voice|tts|api\.' "$out/strings/candidates.txt" > "$out/strings/relevant-hits.txt" || true
-
-              if command -v jadx >/dev/null 2>&1; then
-                jadx --no-res -d "$out/jadx-java" "$apk" > "$out/jadx.log" 2>&1 || true
-                echo "- JADX Java-like decompilation: $([ -d "$out/jadx-java" ] && echo available || echo unavailable)" >> inspection/report/REPORT.md
-              else
-                echo "- JADX unavailable; inspect Smali under apktool/." >> inspection/report/REPORT.md
-              fi
-              echo "- APK entries: $(wc -l < "$out/apk-entry-list.txt")" >> inspection/report/REPORT.md
-              echo "- DEX/native/assets string candidates: $(wc -l < "$out/strings/candidates.txt")" >> inspection/report/REPORT.md
-              echo "- Relevant keyword matches: $(wc -l < "$out/strings/relevant-hits.txt")" >> inspection/report/REPORT.md
-              echo >> inspection/report/REPORT.md
-            done < inspection/report/apk-files.list
-          fi
+          while IFS= read -r dex; do
+            [ -f "$dex" ] || continue
+            echo "## Standalone DEX: $dex" >> inspection/report/REPORT-DETAILS.md
+            strings -a -n 5 "$dex" | grep -Eai 'speechrecognizer|texttospeech|translate|translation|khmer|km-KH|gemini|proxyTTS|proxyTranslate|mlkit|speaker|diariz|voice|tts|api\.' | head -n 500 >> inspection/report/REPORT-DETAILS.md || true
+          done < inspection/report/dex-files.list
 
           {
+            echo
             echo "## Static inspection safety and limits"
             echo
             echo "- No APK or bundled executable was launched."
-            echo "- JADX output, when available, is an approximate decompilation, not the original source project."
+            echo "- This workflow recursively inspects ZIP-compatible containers and extracts package metadata and strings only."
+            echo "- APK resources/manifest are decoded with apktool; this is not original Java/Kotlin source."
             echo "- Server-side code, private APIs, and remote model weights are not contained in an APK."
             echo "- Do not copy or reuse proprietary code/assets unless the owner's permission or license explicitly allows it."
+          } >> inspection/report/REPORT-DETAILS.md
+
+          cat inspection/report/REPORT-DETAILS.md >> inspection/report/REPORT.md
+          {
+            echo "## Inspection summary"
             echo
-            echo "## Keyword matches"
-            find inspection/report -name relevant-hits.txt -print
-            while IFS= read -r file; do
-              echo
-              echo "### $file"
-              sed -n '1,500p' "$file"
-            done < <(find inspection/report -name relevant-hits.txt -type f)
-          } >> inspection/report/REPORT.md
+            sed -n '1,180p' inspection/report/REPORT.md
+            echo
+            echo "Full recursive report is available in the workflow artifact."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload static inspection results
         uses: actions/upload-artifact@v4
         with:
-          name: DubMog-Static-Inspection-Report
+          name: DubMog-Recursive-Inspection-Report
           path: inspection/report/
           if-no-files-found: error
           retention-days: 30
