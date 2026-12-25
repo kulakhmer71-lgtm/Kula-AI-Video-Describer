@@ -110,3 +110,8 @@ Next validation gates:
 2. Load the pinned model on an ARM64 Android device; confirm its actual input signature is accepted and that one still frame yields plausible keypoints and boxes.
 3. Verify ARM32 runtime availability and memory/latency; if it cannot run within limits, preserve existing ARM32 functions and expose pose analysis as unsupported there.
 4. Connect bounded timestamped frame extraction to the engine, tracker, and temporal movement reducer; only then evaluate action-event precision/recall on annotated clips.
+## Bounded video-pipeline connection
+
+`OfflinePoseVideoAnalyzer` now connects the existing `AndroidVideoFrameExtractor` and `VideoFrameSamplingPlan` to the new MoveNet engine, multi-person tracker, and temporal arm-event reducer. It processes one bounded frame at a time, preserves source timestamps, recycles frames through the extractor's ownership contract, reports progress even when no people are detected, and stops between frames on cancellation.
+
+This is a callable pipeline component, not yet connected to the app's main analysis button or result/narration UI. It currently reports only conservative arm raise/lower events; it does not yet describe walking, posture transitions, object interaction, detailed hand gestures, or scene semantics. The existing SmolVLM2 analyzer and audio ASR pipeline are not fused with these events yet.
