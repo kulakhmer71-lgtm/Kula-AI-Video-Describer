@@ -15,6 +15,9 @@
     <string name="setting_cloud_processing_help">When enabled, this allows the app to offer cloud processing. Nothing is uploaded by turning on this setting alone. Each upload also requires separate consent, a configured HTTPS backend URL, and a bearer token. Currently, only the first 60 seconds of audio can be sent for speech transcription.</string>
     <string name="status_cloud_preference_on">Cloud processing preference saved as on. No media was uploaded.</string>
     <string name="status_cloud_preference_off">Cloud processing preference saved as off. No media was uploaded.</string>
+    <string name="setting_direct_descriptions">Use direct, factual descriptions</string>
+    <string name="setting_direct_descriptions_accessibility">Use direct, factual descriptions. On by default. Turn on for clear, specific wording; turn off for more general wording.</string>
+    <string name="setting_direct_descriptions_help">When on, describe observable actions and events plainly, without euphemisms or unnecessary vagueness. When off, use more general wording. This preference is separate from the adult-scene setting. Descriptions must remain factual, non-graphic, and limited to what the video actually shows. This preference is saved now; narration generation is not connected yet.</string>
     <string name="setting_adult_scenes">Describe permitted adult scenes</string>
     <string name="setting_adult_scenes_accessibility">Describe permitted adult scenes. Turn on or off. This setting affects only adult-scene descriptions.</string>
     <string name="setting_adult_scenes_help">When on, permitted adult-scene descriptions may be included. When off, those details are omitted. Other video description features remain independent. Safety restrictions always apply. Full video scene analysis is not connected yet.</string>
