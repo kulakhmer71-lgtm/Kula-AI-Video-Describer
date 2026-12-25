@@ -104,8 +104,8 @@ object OfflineFrameTimeline {
     fun analyze(
         context: Context,
         uri: Uri,
-        sampleIntervalMs: Long = 3_000L,
-        maxFrames: Int = 40
+        sampleIntervalMs: Long = 5_000L,
+        maxFrames: Int = 60
     ): Result {
         require(sampleIntervalMs in 1_000L..30_000L)
         require(maxFrames in 1..120)
