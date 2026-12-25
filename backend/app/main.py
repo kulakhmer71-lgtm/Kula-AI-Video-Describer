@@ -145,7 +145,7 @@ async def capabilities():
     openai_speech_ready = OpenAISpeechAdapter().is_configured
     openai_narration_ready = OpenAIKhmerNarrationAdapter().is_configured
     provider_status["openai"] = {
-        "adapter_implemented": openai_speech_ready,
+        "adapter_implemented": openai_speech_ready or openai_narration_ready,
         "supported_tasks": (["speech_transcription"] if openai_speech_ready else []) + (["khmer_narration"] if openai_narration_ready else []),
         "speech_model": "gpt-transcribe" if openai_speech_ready else None,
         "narration_model": os.getenv("OPENAI_NARRATION_MODEL", "gpt-6.3-astra") if openai_narration_ready else None,
@@ -154,7 +154,7 @@ async def capabilities():
     }
     return {
         "backend_api": True,
-        "provider_processing": openai_speech_ready,
+        "provider_processing": openai_speech_ready or openai_narration_ready,
         "providers": provider_status,
         "tasks": {
             "video_analysis": False,
