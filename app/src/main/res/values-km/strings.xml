@@ -155,4 +155,5 @@
     <string name="offline_asr_recognition_complete">បានបញ្ចប់ការស្គាល់សំឡេងនិយាយខ្មែរ និងអង់គ្លេស Offline។</string>
     <string name="offline_asr_run_failed">ការស្គាល់សំឡេងនិយាយ Offline បរាជ័យ។</string>
     <string name="offline_asr_run_failed_detail">កំហុសពេលស្គាល់សំឡេងនិយាយ Offline៖ %1$s</string>
+    <string name="offline_asr_checking">កំពុងពិនិត្យម៉ូឌែលស្គាល់សំឡេង Offline ដែលបានដំឡើងនៅក្នុងផ្ទៃខាងក្រោយ។</string>
 </resources>
