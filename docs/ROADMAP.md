@@ -55,6 +55,7 @@ See [EXPRESSIVE_KHMER_DUBBING_PLAN.md](EXPRESSIVE_KHMER_DUBBING_PLAN.md) for spe
 - [ ] Evaluate speaker consistency and expressive voice options.
 
 ## Phase 4 – Offline processing
+See [OFFLINE_MULTILINGUAL_ASR_PLAN.md](OFFLINE_MULTILINGUAL_ASR_PLAN.md) for the approved six-language source scope (Thai, Chinese, Korean, Japanese, English including US English, and Lao), Whisper Android candidate, English-pivot prototype, and validation gates.
 - [x] Select Karna-base for Khmer/English offline ASR and Anaksor OCR for Khmer/English text detection and recognition; verify model formats, licensing, and model split requirements.
 - [x] Add Microsoft ONNX Runtime Android dependency (1.32.0) and restrict packaged native ABIs to ARM32/ARM64 for the intended Android device range.
 - [ ] Implement verified, resumable model downloads with pinned revisions and SHA-256 checks (Karna model/vocabulary/config; Anaksor detector/recognizer/dictionary).
