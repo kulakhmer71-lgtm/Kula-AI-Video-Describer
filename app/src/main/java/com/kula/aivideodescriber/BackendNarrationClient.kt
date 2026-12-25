@@ -25,7 +25,9 @@ object BackendNarrationClient {
         consentNoticeVersion: String,
         cloudProcessingConsent: Boolean,
         contextKm: String? = null,
-        alreadyNarratedEventIds: List<String> = emptyList()
+        alreadyNarratedEventIds: List<String> = emptyList(),
+        directDescriptionsEnabled: Boolean = true,
+        allowExplicitLanguage: Boolean = false
     ): String {
         require(baseUrl.startsWith("https://", ignoreCase = true)) {
             "Backend URL must use HTTPS."
@@ -57,6 +59,8 @@ object BackendNarrationClient {
         }
         val body = JSONObject()
             .put("detail", detail)
+            .put("direct_descriptions_enabled", directDescriptionsEnabled)
+            .put("allow_explicit_language", allowExplicitLanguage)
             .put("events", eventArray)
             .put("cloud_processing_consent", true)
             .put("consent_notice_version", consentNoticeVersion)
