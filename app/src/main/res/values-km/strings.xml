@@ -191,4 +191,24 @@
     <string name="offline_vision_deleted">បានលុបម៉ូឌែលរូបភាពស្រេចចិត្តចេញពីទំហំផ្ទុកឯកជនរបស់កម្មវិធី។</string>
     <string name="offline_vision_delete_failed">មិនអាចលុបម៉ូឌែលរូបភាពបានទេ៖ %1$s</string>
 
+
+    <string name="offline_vision_unsupported_abi">មុខងារ AI យល់ដឹងពីរូបភាព Offline បច្ចុប្បន្នគាំទ្រតែឧបករណ៍ ARM 64-bit ប៉ុណ្ណោះ។ មុខងារ Offline ផ្សេងទៀតនៅតែអាចប្រើបាន។</string>
+    <string name="offline_vision_analyze_button">វិភាគវីដេអូដែលបានជ្រើសរើស Offline (សាកល្បង)</string>
+    <string name="offline_vision_analyze_accessibility">វិភាគវីដេអូដែលបានជ្រើសរើសនៅក្នុងទូរស័ព្ទ ដោយប្រើម៉ូឌែល SmolVLM2 ដែលបានដំឡើង។ កម្មវិធីយករូបភាពរហូតដល់ 12 សន្លឹក មួយសន្លឹករៀងរាល់ 10 វិនាទី ពីពីរនាទីដំបូង។ រូបភាពនីមួយៗត្រូវបានវិភាគដាច់ដោយឡែក។ វីដេអូមិនត្រូវបានផ្ញើទៅក្រៅទេ។ ត្រូវការឧបករណ៍ ARM 64-bit និងម៉ូឌែលដែលបានផ្ទៀងផ្ទាត់ទំហំ 363 មេកាបៃ។ គុណភាពលទ្ធផលភាសាខ្មែរនៅជាការសាកល្បង និងមិនទាន់បានផ្ទៀងផ្ទាត់ទេ។</string>
+    <string name="offline_vision_analyzing">កំពុងវិភាគរូបភាពក្នុងវីដេអូនៅលើទូរស័ព្ទ។ វាអាចចំណាយពេល។ កម្មវិធីនឹងបញ្ចប់ការវិភាគរូបភាពបច្ចុប្បន្នសិន មុនពេលបោះបង់។</string>
+    <string name="offline_vision_analysis_progress">ការវិភាគរូបភាព Offline៖ រូបភាពទី %1$d ក្នុងចំនួនអតិបរមា %2$d នៅវិនាទីទី %3$.1f។</string>
+    <string name="offline_vision_analysis_cancel_button">បោះបង់ការវិភាគរូបភាព</string>
+    <string name="offline_vision_analysis_cancel_accessibility">បោះបង់ការវិភាគវីដេអូ Offline បច្ចុប្បន្ន បន្ទាប់ពីការវិភាគរូបភាពដែលកំពុងដំណើរការបានបញ្ចប់។ គ្មានវីដេអូ ឬរូបភាពណាមួយត្រូវបានផ្ញើទៅក្រៅទេ។</string>
+    <string name="offline_vision_analysis_cancelling">បានស្នើសុំបោះបង់។ កំពុងរង់ចាំឱ្យការវិភាគរូបភាពបច្ចុប្បន្នបញ្ចប់។</string>
+    <string name="offline_vision_analysis_cancelled">បានបោះបង់ការវិភាគរូបភាព Offline។</string>
+    <string name="offline_vision_analysis_complete">ការវិភាគរូបភាពវីដេអូ Offline បានបញ្ចប់។ សូមពិនិត្យលទ្ធផល ព្រោះព័ត៌មានអាចមិនពេញលេញ ឬមិនត្រឹមត្រូវ។</string>
+    <string name="offline_vision_analysis_failed">ការវិភាគរូបភាព Offline បរាជ័យ។</string>
+    <string name="offline_vision_analysis_failed_detail">មិនអាចវិភាគវីដេអូ Offline បានទេ៖ %1$s</string>
+    <string name="offline_vision_result_title">ការពិពណ៌នារូបភាព Offline សម្រាប់សាកល្បង</string>
+    <string name="offline_vision_frame_label">រូបភាពទី %1$d នៅវិនាទីទី %2$.1f</string>
+    <string name="offline_vision_frame_unavailable">មិនអាចបំប្លែងរូបភាពនេះពីវីដេអូបានទេ។</string>
+    <string name="offline_vision_no_description">ម៉ូឌែលមិនបានផ្តល់ការពិពណ៌នាសម្រាប់រូបភាពនេះទេ។</string>
+    <string name="offline_vision_truncated_note">បានយករូបភាពតែពីពីរនាទីដំបូងប៉ុណ្ណោះ។ ផ្នែកវីដេអូបន្ទាប់មិនត្រូវបានវិភាគទេ។</string>
+    <string name="offline_vision_result_limitations">កម្រិតសំខាន់ៗ៖ ម៉ូឌែលនេះវិភាគរូបភាពនីមួយៗដាច់ដោយឡែក មិនមែនចលនាបន្តបន្ទាប់រវាងរូបភាពទេ។ វាយករូបភាពរៀងរាល់ 10 វិនាទី និងចំនួនអតិបរមា 12 សន្លឹក។ វាអាចខកខានសកម្មភាពខ្លីៗ និងព្រឹត្តិការណ៍ដែលកើតឡើងនៅចន្លោះរូបភាព។ គុណភាពភាសាខ្មែរមិនទាន់បានផ្ទៀងផ្ទាត់ទេ ដូច្នេះសូមប្រៀបធៀបការពិពណ៌នាជាមួយវីដេអូដើម។ ការវិភាគដំណើរការនៅក្នុងទូរស័ព្ទ ហើយមិនផ្ញើវីដេអូដែលបានជ្រើសរើសទៅក្រៅទេ។</string>
+
 </resources>
