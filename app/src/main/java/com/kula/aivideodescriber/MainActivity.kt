@@ -66,9 +66,9 @@ class MainActivity : Activity() {
         private const val MAX_CLOUD_AUDIO_DURATION_MS = 60_000L
         private const val MAX_CLOUD_COMPRESSED_BYTES = 64L * 1024 * 1024
         private const val MAX_CLOUD_PCM_BYTES = 4L * 1024 * 1024
-        private const val MAX_OFFLINE_ASR_DURATION_MS = 120_000L
-        private const val MAX_OFFLINE_ASR_COMPRESSED_BYTES = 128L * 1024 * 1024
-        private const val MAX_OFFLINE_ASR_PCM_BYTES = 8L * 1024 * 1024
+        private const val MAX_OFFLINE_ASR_DURATION_MS = 300_000L
+        private const val MAX_OFFLINE_ASR_COMPRESSED_BYTES = 256L * 1024 * 1024
+        private const val MAX_OFFLINE_ASR_PCM_BYTES = 16L * 1024 * 1024
     }
 
     private fun preferredLanguage(context: Context): String {
