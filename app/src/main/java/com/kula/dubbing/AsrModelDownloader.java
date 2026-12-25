@@ -43,12 +43,12 @@ public final class AsrModelDownloader {
 
     public static File getKhmerModelIfInstalled(Context context) {
         File file = new File(new File(context.getFilesDir(), "models"), KHMER_MODEL_NAME);
-        return isValid(file, KHMER_SHA256) ? file : null;
+        return file.isFile() && file.length() > 1024 * 1024 ? file : null;
     }
 
     public static File getMultilingualModelIfInstalled(Context context) {
         File file = new File(new File(context.getFilesDir(), "models"), MULTILINGUAL_MODEL_NAME);
-        return isValid(file, MULTILINGUAL_SHA256) ? file : null;
+        return file.isFile() && file.length() > 1024 * 1024 ? file : null;
     }
 
     private static File download(Context context, String url, String name, String expectedHash,
