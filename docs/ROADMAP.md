@@ -27,7 +27,9 @@
 - [ ] Evaluate Khmer/multilingual ASR accuracy, language switching, noise/music robustness, and long-video chunk orchestration.
 - [x] Connect Android first-60-second mono PCM16 WAV audio to the authenticated backend speech endpoint with explicit per-request cloud consent (server deployment, live API verification, and device validation pending).
 - [ ] Khmer contextual translation and speaker-turn labels.
+- [x] Add authenticated Responses API narration composer for natural conversational Khmer from timestamped evidence-backed events (language rendering only; visual/audio perception is not connected).
 - [ ] Scene description and OCR pipeline.
+- [ ] Connect visual/audio event analyzers to the Khmer narration composer and validate naturalness with blind/low-vision Khmer listeners.
 - [ ] Time-aligned result delivery.
 
 ## Phase 3 – Khmer voice and mixing
