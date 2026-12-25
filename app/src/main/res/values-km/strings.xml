@@ -217,6 +217,10 @@
     <string name="offline_asr_download_failed_detail">មិនអាចដំឡើងម៉ូឌែលស្គាល់សំឡេង Offline បានទេ៖ %1$s</string>
     <string name="offline_asr_run_button">ស្គាល់សំឡេងនិយាយក្នុងវីដេអូដែលបានជ្រើស Offline</string>
     <string name="offline_asr_run_accessibility">បំប្លែងសំឡេងរហូតដល់ប្រាំនាទីដំបូងនៃវីដេអូនៅក្នុងទូរស័ព្ទ បន្ទាប់មកប្រើម៉ូឌែល ONNX Karna-base ដែលបានដំឡើង ដើម្បីស្គាល់សំឡេងនិយាយខ្មែរ និងអង់គ្លេស។ មិនផ្ញើសំឡេងទៅក្រៅទេ។ លទ្ធផលមានពេលវេលាប៉ាន់ស្មាន។</string>
+    <string name="offline_asr_cancel_button">បោះបង់ការស្គាល់សំឡេង Offline</string>
+    <string name="offline_asr_cancel_accessibility">បោះបង់ការងារស្គាល់សំឡេង Offline ដែលកំពុងដំណើរការ។ ប្រព័ន្ធនឹងឈប់នៅចំណុចសុវត្ថិភាពបន្ទាប់នៃការបំប្លែងសំឡេង ឬដំណើរការម៉ូឌែល។ សំឡេងដែលបានដំណើរការរួចមិនត្រូវបានផ្ញើទៅក្រៅទេ។</string>
+    <string name="offline_asr_cancelling">កំពុងបោះបង់ការស្គាល់សំឡេង Offline។ សូមរង់ចាំឱ្យជំហានដំណើរការបច្ចុប្បន្នឈប់សិន។</string>
+    <string name="offline_asr_cancelled">បានបោះបង់ការស្គាល់សំឡេង Offline។</string>
     <string name="offline_asr_running">កំពុងស្គាល់សំឡេងនិយាយក្នុងទូរស័ព្ទ។ ដំណើរការនេះអាចចំណាយពេលបន្តិច។</string>
     <string name="offline_asr_transcript_title">លទ្ធផលស្គាល់សំឡេង Offline (Karna-base)៖</string>
     <string name="offline_asr_no_speech">មិនបានស្គាល់អត្ថបទសំឡេងនិយាយក្នុងផ្នែកសំឡេងដែលបានដំណើរការទេ។</string>
