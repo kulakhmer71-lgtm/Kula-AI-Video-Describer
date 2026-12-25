@@ -217,6 +217,10 @@
     <string name="offline_asr_download_failed_detail">Could not install the offline speech model: %1$s</string>
     <string name="offline_asr_run_button">Recognize speech in the selected video offline</string>
     <string name="offline_asr_run_accessibility">Decode up to the first five minutes of video audio locally, then recognize Khmer and English speech with the installed Karna-base ONNX model. No audio is uploaded. Results include approximate time ranges.</string>
+    <string name="offline_asr_cancel_button">Cancel offline recognition</string>
+    <string name="offline_asr_cancel_accessibility">Cancel the current offline speech recognition job. Processing stops at the next safe audio or model-window boundary; already processed audio is not uploaded.</string>
+    <string name="offline_asr_cancelling">Cancelling offline speech recognition. Please wait for the current processing step to stop.</string>
+    <string name="offline_asr_cancelled">Offline speech recognition was cancelled.</string>
     <string name="offline_asr_running">Recognizing speech locally. This may take some time.</string>
     <string name="offline_asr_transcript_title">Offline speech recognition results (Karna-base):</string>
     <string name="offline_asr_no_speech">No speech text was recognized in the processed audio.</string>
