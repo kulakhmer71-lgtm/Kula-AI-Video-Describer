@@ -66,6 +66,34 @@
     <string name="backend_partial_audio">Transcription completed for available audio. Extraction stopped: %1$s.</string>
     <string name="backend_failed">Backend transcription failed. No result was received.</string>
     <string name="backend_failed_detail">Error: %1$s</string>
+
+    <string name="offline_translation_heading">Offline English to Khmer translation</string>
+    <string name="offline_translation_help">Download the optional Netra-NMT translation model (about 189 MB) once. It runs on this device using the CPU and does not need an API key. After offline speech recognition, translate each timestamped English segment into Khmer. Translation quality and exact timing alignment still need real-device testing; original ASR time ranges are preserved.</string>
+    <string name="offline_translation_checking">Checking the installed offline translation model.</string>
+    <string name="offline_translation_not_downloaded">Netra English-to-Khmer translation model is not installed.</string>
+    <string name="offline_translation_installed">Netra translation model is installed and its files passed SHA-256 verification.</string>
+    <string name="offline_translation_download_button">Download offline Khmer translation model</string>
+    <string name="offline_translation_download_accessibility">Download the pinned Netra English-to-Khmer ONNX encoder, decoder, and SentencePiece tokenizer into private app storage. The model is about 189 megabytes. Every model payload is checked against the SHA-256 values in its pinned manifest. The selected video and recognized transcript are not uploaded.</string>
+    <string name="offline_translation_downloading">Downloading the offline Khmer translation model. This is a large download; please wait.</string>
+    <string name="offline_translation_progress">Downloading %1$s: %2$d percent.</string>
+    <string name="offline_translation_progress_unknown">Downloading %1$s. Download progress is not available yet.</string>
+    <string name="offline_translation_download_complete">Offline Netra translation model downloaded and verified.</string>
+    <string name="offline_translation_download_failed">Offline translation model download failed.</string>
+    <string name="offline_translation_download_failed_detail">Could not install the offline translation model: %1$s</string>
+    <string name="offline_translation_run_button">Translate recognized speech into Khmer offline</string>
+    <string name="offline_translation_run_accessibility">Translate the recognized speech segments from the most recent offline ASR result into Khmer using the installed Netra ONNX model on this device. No internet connection or API key is needed. The original ASR timestamps are retained.</string>
+    <string name="offline_translation_no_transcript">Run offline speech recognition first so there is text to translate.</string>
+    <string name="offline_translation_running">Translating recognized speech into Khmer on this device. Please wait.</string>
+    <string name="offline_translation_result_title">Offline English-to-Khmer translation results:</string>
+    <string name="offline_translation_source_label">Original: </string>
+    <string name="offline_translation_target_label">Khmer: </string>
+    <string name="offline_translation_empty_segment">The model did not return translated text for this segment.</string>
+    <string name="offline_translation_privacy_note">Translation was performed locally. No video, audio, or transcript was uploaded. Time ranges are inherited from ASR and are not word-level synchronization.</string>
+    <string name="offline_translation_complete">Offline English-to-Khmer translation finished.</string>
+    <string name="offline_translation_cancelled">Offline translation was cancelled.</string>
+    <string name="offline_translation_failed">Offline translation failed.</string>
+    <string name="offline_translation_failed_detail">Offline translation error: %1$s</string>
+
     <string name="offline_ocr_heading">Offline Khmer OCR models</string>
     <string name="offline_ocr_help">Download the Anaksor Khmer text recognition models once. The model graphs and Khmer character dictionary are stored privately on this device (about 95 MB). After verification, offline video scans automatically recognize text in sampled frames. The app checks installed models again each time it starts. This early OCR pipeline uses axis-aligned text regions; rotated or curved text may be missed.</string>
     <string name="offline_ocr_not_downloaded">OCR models have not been verified on this device.</string>
