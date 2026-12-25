@@ -45,6 +45,8 @@ class MainActivity : Activity() {
     private lateinit var asrModelStatus: TextView
     private lateinit var asrDownloadButton: Button
     private lateinit var asrRunButton: Button
+    private lateinit var asrCancelButton: Button
+    @Volatile private var offlineAsrCancelled = false
     private var offlineAsrReady = false
     private lateinit var translationModelStatus: TextView
     private lateinit var translationDownloadButton: Button
@@ -816,6 +818,18 @@ class MainActivity : Activity() {
             setOnClickListener { runOfflineKarnaAsr() }
         }
 
+        asrCancelButton = Button(this).apply {
+            text = getString(R.string.offline_asr_cancel_button)
+            contentDescription = getString(R.string.offline_asr_cancel_accessibility)
+            isEnabled = false
+            setOnClickListener {
+                offlineAsrCancelled = true
+                isEnabled = false
+                asrModelStatus.text = getString(R.string.offline_asr_cancelling)
+                updateStatus(getString(R.string.offline_asr_cancelling))
+            }
+        }
+
         val translationHeading = TextView(this).apply {
             text = getString(R.string.offline_translation_heading)
             textSize = 20f
@@ -1080,6 +1094,7 @@ class MainActivity : Activity() {
         root.addView(asrModelStatus)
         root.addView(asrDownloadButton)
         root.addView(asrRunButton)
+        root.addView(asrCancelButton)
         root.addView(translationHeading)
         root.addView(translationHelp)
         root.addView(translationModelStatus)
@@ -1486,7 +1501,9 @@ class MainActivity : Activity() {
             return
         }
 
+        offlineAsrCancelled = false
         asrRunButton.isEnabled = false
+        asrCancelButton.isEnabled = true
         asrModelStatus.text = getString(R.string.offline_asr_running)
         updateStatus(getString(R.string.offline_asr_running))
         Thread {
@@ -1503,14 +1520,14 @@ class MainActivity : Activity() {
                         maxCompressedBytes = MAX_OFFLINE_ASR_COMPRESSED_BYTES,
                         maxPcmBytes = MAX_OFFLINE_ASR_PCM_BYTES
                     ),
-                    isCancelled = { Thread.currentThread().isInterrupted }
+                    isCancelled = { offlineAsrCancelled || Thread.currentThread().isInterrupted }
                 ) { chunk ->
                     pcmOutput.append(PcmAudioNormalizer.normalize(chunk, CLOUD_SAMPLE_RATE_HZ))
                 }
                 val pcm = pcmOutput.toByteArray()
                 if (pcm.isEmpty()) throw IllegalStateException("No decodable audio was found.")
                 OfflineKarnaAsrEngine(this).use { engine ->
-                    engine.transcribePcm16(pcm) to decodeResult
+                    engine.transcribePcm16(pcm) { offlineAsrCancelled } to decodeResult
                 }
             }
             runOnUiThread {
@@ -1562,13 +1579,18 @@ class MainActivity : Activity() {
                     asrModelStatus.text = getString(R.string.offline_asr_recognition_complete)
                     updateStatus(getString(R.string.offline_asr_recognition_complete))
                 }.onFailure { error ->
+                    val cancelled = error is java.util.concurrent.CancellationException
                     asrModelStatus.text = getString(
-                        R.string.offline_asr_run_failed_detail,
+                        if (cancelled) R.string.offline_asr_cancelled
+                        else R.string.offline_asr_run_failed_detail,
                         error.message ?: error.javaClass.simpleName
                     )
-                    updateStatus(getString(R.string.offline_asr_run_failed))
+                    updateStatus(
+                        getString(if (cancelled) R.string.offline_asr_cancelled else R.string.offline_asr_run_failed)
+                    )
                 }
                 asrRunButton.isEnabled = offlineAsrReady && selectedVideoUri != null
+                asrCancelButton.isEnabled = false
             }
         }.start()
     }
