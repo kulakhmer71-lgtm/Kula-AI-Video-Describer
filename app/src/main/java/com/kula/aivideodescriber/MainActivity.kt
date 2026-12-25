@@ -19,6 +19,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.VideoView
 import android.widget.Switch
+import android.speech.tts.TextToSpeech
 import com.kula.aivideodescriber.audio.AndroidPcmAudioDecoder
 import com.kula.aivideodescriber.audio.AudioDecodeLimits
 import com.kula.aivideodescriber.audio.PcmAudioNormalizer
@@ -42,6 +43,10 @@ class MainActivity : Activity() {
     private lateinit var cloudJobConsent: CheckBox
     private lateinit var transcribeButton: Button
     private lateinit var transcriptView: TextView
+    private lateinit var speakTranscriptButton: Button
+    private lateinit var stopSpeechButton: Button
+    private var systemTts: TextToSpeech? = null
+    private var systemTtsReady = false
 
     companion object {
         private const val REQUEST_VIDEO = 1001
@@ -424,6 +429,24 @@ class MainActivity : Activity() {
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
 
+        speakTranscriptButton = Button(this).apply {
+            text = getString(R.string.tts_read_button)
+            contentDescription = getString(R.string.tts_read_accessibility)
+            isEnabled = false
+            setOnClickListener { speakCurrentResult() }
+        }
+
+        stopSpeechButton = Button(this).apply {
+            text = getString(R.string.tts_stop_button)
+            contentDescription = getString(R.string.tts_stop_accessibility)
+            isEnabled = false
+            setOnClickListener {
+                systemTts?.stop()
+                updateStatus(getString(R.string.tts_stopped))
+                stopSpeechButton.isEnabled = false
+            }
+        }
+
         statusView = TextView(this).apply {            text = getString(R.string.status_ready)
             textSize = 16f
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
@@ -462,8 +485,11 @@ class MainActivity : Activity() {
         root.addView(cloudJobConsent)
         root.addView(transcribeButton)
         root.addView(transcriptView)
+        root.addView(speakTranscriptButton)
+        root.addView(stopSpeechButton)
         root.addView(statusView)
         setContentView(ScrollView(this).apply { isFillViewport = true; addView(root) })
+        initializeSystemTts()
 
         val restoredUri = savedInstanceState?.getString(STATE_SELECTED_VIDEO_URI)
         if (restoredUri != null) {
@@ -486,7 +512,66 @@ class MainActivity : Activity() {
         if (::videoPreview.isInitialized) {
             videoPreview.stopPlayback()
         }
+        systemTts?.stop()
+        systemTts?.shutdown()
+        systemTts = null
+        systemTtsReady = false
         super.onDestroy()
+    }
+
+    private fun initializeSystemTts() {
+        systemTts = TextToSpeech(this) { result ->
+            if (result == TextToSpeech.SUCCESS) {
+                val languageResult = systemTts?.setLanguage(Locale("km", "KH"))
+                systemTtsReady = languageResult != null &&
+                    languageResult >= TextToSpeech.LANG_AVAILABLE
+                runOnUiThread {
+                    speakTranscriptButton.isEnabled = systemTtsReady
+                    updateStatus(
+                        if (systemTtsReady) getString(R.string.tts_ready)
+                        else getString(R.string.tts_khmer_unavailable)
+                    )
+                }
+            } else {
+                systemTtsReady = false
+                runOnUiThread {
+                    speakTranscriptButton.isEnabled = false
+                    updateStatus(getString(R.string.tts_initialization_failed))
+                }
+            }
+        }
+    }
+
+    private fun speakCurrentResult() {
+        val text = transcriptView.text.toString().trim()
+        if (text.isBlank() || text == getString(R.string.backend_transcript_empty)) {
+            updateStatus(getString(R.string.tts_no_text))
+            return
+        }
+        val engine = systemTts
+        if (!systemTtsReady || engine == null) {
+            updateStatus(getString(R.string.tts_khmer_unavailable))
+            return
+        }
+
+        engine.stop()
+        val maxLength = TextToSpeech.getMaxSpeechInputLength()
+        val chunks = mutableListOf<String>()
+        var remaining = text
+        while (remaining.length > maxLength) {
+            var splitAt = remaining.lastIndexOf(' ', maxLength)
+            if (splitAt < maxLength / 2) splitAt = maxLength
+            chunks += remaining.substring(0, splitAt).trim()
+            remaining = remaining.substring(splitAt).trim()
+        }
+        if (remaining.isNotEmpty()) chunks += remaining
+
+        chunks.forEachIndexed { index, chunk ->
+            val queueMode = if (index == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
+            engine.speak(chunk, queueMode, null, "kula_result_$index")
+        }
+        stopSpeechButton.isEnabled = true
+        updateStatus(getString(R.string.tts_speaking))
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
