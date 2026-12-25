@@ -61,6 +61,7 @@ See [OFFLINE_MULTILINGUAL_ASR_PLAN.md](OFFLINE_MULTILINGUAL_ASR_PLAN.md) for the
 - [ ] Implement verified, resumable model downloads with pinned revisions and SHA-256 checks (Karna model/vocabulary/config; Anaksor detector/recognizer/dictionary).
 - [ ] Implement Karna audio preprocessing, ONNX inference, CTC decoding, and Khmer transcript output on-device.
 - [ ] Implement Anaksor image preprocessing, DBNet++ text detection, SVTRv2 recognition, Khmer CTC decoding, and OCR output on-device.
+- [x] Connect the offline OCR engine to bounded video sampling: inspect up to eight evenly spaced frames, cap recognition to 20 lines per frame, deduplicate repeated text, retain approximate observation timestamps, and recycle frame bitmaps. Physical-device accuracy/performance validation and richer scene-level OCR remain pending.
 - [x] Add cautious previous-frame text context to the experimental SmolVLM2 frame analyzer so each sampled image can report evidence-supported changes in visible posture, gestures, and object/person position; this is sparse 10-second sampling, not continuous motion tracking, and Khmer quality/device performance still require validation.
 - [ ] Benchmark candidate on-device models for memory, speed, thermal load, and accuracy on target Android devices.
 - [ ] Add local OCR, speech recognition, and TTS where supported.
