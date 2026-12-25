@@ -153,20 +153,42 @@ public final class PcmAudioConverter {
         private final WavWriter writer;
 
         Resampler(int rate, int channelCount, int pcmEncoding, WavWriter wavWriter) {
+            validateFormat(rate, channelCount, pcmEncoding);
             inputRate = rate; channels = channelCount; encoding = pcmEncoding; writer = wavWriter;
         }
 
         void updateFormat(int rate, int channelCount, int pcmEncoding) {
+            validateFormat(rate, channelCount, pcmEncoding);
             inputRate = rate; channels = channelCount; encoding = pcmEncoding; phase = 0;
         }
 
+        private static void validateFormat(int rate, int channelCount, int pcmEncoding) {
+            if (rate < 8000 || rate > 192000) {
+                throw new IllegalArgumentException("UNSUPPORTED_PCM_SAMPLE_RATE: " + rate);
+            }
+            if (channelCount < 1 || channelCount > 8) {
+                throw new IllegalArgumentException("UNSUPPORTED_PCM_CHANNEL_COUNT: " + channelCount);
+            }
+            if (pcmEncoding != AudioFormat.ENCODING_PCM_16BIT
+                    && pcmEncoding != AudioFormat.ENCODING_PCM_8BIT
+                    && pcmEncoding != AudioFormat.ENCODING_PCM_FLOAT) {
+                throw new IllegalArgumentException("UNSUPPORTED_PCM_ENCODING: " + pcmEncoding);
+            }
+        }
+
         void write(ByteBuffer source, int offset, int size) throws IOException {
-            ByteBuffer pcm = source.duplicate().order(ByteOrder.LITTLE_ENDIAN);
-            pcm.position(offset);
-            pcm.limit(offset + size);
             int bytesPerSample = encoding == AudioFormat.ENCODING_PCM_FLOAT ? 4
                     : encoding == AudioFormat.ENCODING_PCM_8BIT ? 1 : 2;
             int frameBytes = bytesPerSample * channels;
+            if (offset < 0 || size < 0 || offset > source.capacity() - size) {
+                throw new IOException("INVALID_DECODER_OUTPUT_RANGE");
+            }
+            if (size % frameBytes != 0) {
+                throw new IOException("MISALIGNED_DECODER_PCM_FRAME");
+            }
+            ByteBuffer pcm = source.duplicate().order(ByteOrder.LITTLE_ENDIAN);
+            pcm.position(offset);
+            pcm.limit(offset + size);
             while (pcm.remaining() >= frameBytes) {
                 long sum = 0;
                 for (int channel = 0; channel < channels; channel++) {
