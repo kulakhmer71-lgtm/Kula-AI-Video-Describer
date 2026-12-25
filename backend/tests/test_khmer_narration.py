@@ -69,9 +69,25 @@ def test_explicit_language_preferences_default_off_and_are_in_input():
     payload = sample_request()
     assert payload.direct_descriptions_enabled is True
     assert payload.allow_explicit_language is False
+    assert payload.describe_adult_scenes is False
     data = json.loads(build_narration_input(payload))
     assert data["direct_descriptions_enabled"] is True
     assert data["allow_explicit_language"] is False
+    assert data["describe_adult_scenes"] is False
+
+
+
+def test_adult_scene_preference_is_separate_and_never_enables_graphic_narration():
+    default_prompt = build_narration_instructions("deep")
+    enabled_prompt = build_narration_instructions(
+        "deep", direct_descriptions_enabled=True,
+        allow_explicit_language=True, describe_adult_scenes=True,
+    )
+    assert "Do not describe intimate or adult-scene details" in default_prompt
+    assert "observable nudity, clothing state" in enabled_prompt
+    assert "high-level and non-graphic" in enabled_prompt
+    assert "do not narrate explicit sexual mechanics" in enabled_prompt
+    assert "If age is uncertain" in enabled_prompt
 
 
 def test_input_preserves_khmer_and_timestamps():
