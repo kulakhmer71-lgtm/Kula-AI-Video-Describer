@@ -808,6 +808,8 @@ class MainActivity : Activity() {
         root.addView(visionDownloadButton)
         root.addView(visionCancelButton)
         root.addView(visionDeleteButton)
+        root.addView(visionAnalyzeButton)
+        root.addView(visionAnalysisCancelButton)
         root.addView(asrHeading)
         root.addView(asrHelp)
         root.addView(asrModelStatus)
