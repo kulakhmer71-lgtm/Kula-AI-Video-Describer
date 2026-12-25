@@ -361,7 +361,13 @@ class MainActivity : Activity() {
         visionDownloadButton = Button(this).apply {
             text = getString(R.string.offline_vision_download_button)
             contentDescription = getString(R.string.offline_vision_download_accessibility)
+            isEnabled = false
             setOnClickListener {
+                if (!OfflineVisionModelStore.supportsRuntimeAbi()) {
+                    visionModelStatus.text = getString(R.string.offline_vision_unsupported_abi)
+                    updateStatus(getString(R.string.offline_vision_unsupported_abi))
+                    return@setOnClickListener
+                }
                 visionDownloadCancelled = false
                 isEnabled = false
                 visionCancelButton.isEnabled = true
@@ -470,6 +476,7 @@ class MainActivity : Activity() {
 
                 visionAnalysisCancelled = false
                 visionAnalyzeButton.isEnabled = false
+                visionDeleteButton.isEnabled = false
                 visionAnalysisCancelButton.isEnabled = true
                 visionModelStatus.text = getString(R.string.offline_vision_analyzing)
                 transcriptView.text = getString(R.string.offline_vision_analyzing)
@@ -544,6 +551,9 @@ class MainActivity : Activity() {
                                 )
                             )
                         }
+                        visionDeleteButton.isEnabled =
+                            OfflineVisionModelStore.supportsRuntimeAbi() &&
+                            OfflineVisionModelStore.isInstalled(this@MainActivity)
                         visionAnalyzeButton.isEnabled =
                             OfflineVisionModelStore.supportsRuntimeAbi() &&
                             OfflineVisionModelStore.isInstalled(this@MainActivity) &&
