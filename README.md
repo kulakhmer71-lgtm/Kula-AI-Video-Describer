@@ -21,6 +21,7 @@ This is an active engineering foundation, not a finished end-user application.
 - Accessible launch screen, Khmer/English UI resources with system-Khmer default and persistent manual language switch, video document picker, and video share-intent entry points.
 - Persistent user toggle for adult-scene descriptions; safety restrictions remain non-disableable.
 - Persistent, TalkBack-labeled direct-description preference (on by default), separate from the adult-scene preference. It stores the user's wording preference; narration generation is not yet connected, so the setting does not change generated output yet.
+- Persistent, TalkBack-labeled explicit-language preference (off by default), separate from direct factual descriptions and adult-scene descriptions. It is intended to control whether source-grounded profanity and explicit adult-language terms appear in text and speech; the preference UI is stored, but the narration/transcription output pipeline is not yet wired to it.
 - Bounded first-audio-track extraction, PCM decoding/normalization, timestamped audio-window assembly, and heuristic energy-based voice activity detection.
 - Extensive validated data models for video evidence, event timelines, human cues, speaker continuity, and expressive voice planning.
 - Unit tests for the audio pipeline and data models.
