@@ -18,8 +18,11 @@ import java.util.concurrent.CancellationException
  * sample of video frames. The selected video and frames stay on this device.
  *
  * SmolVLM2-500M is used as a single-image model: every frame gets a fresh
- * conversation, as required by the model card. This is not continuous video
- * understanding, speaker recognition, or a validated Khmer language model.
+ * conversation, as required by the model card. The previous sampled-frame
+ * description is supplied as text context so the model can cautiously report
+ * visible changes in posture, gestures, and activity across the sampled timeline.
+ * This is not continuous video understanding, precise motion tracking, speaker
+ * recognition, or a validated Khmer language model.
  */
 object OfflineVisionVideoAnalyzer {
     const val MAX_FRAMES = 12
@@ -86,22 +89,28 @@ object OfflineVisionVideoAnalyzer {
             Engine(engineConfig).use { engine ->
                 engine.initialize()
 
-                val prompt = if (outputLanguage == "km") {
-                    "Describe only what is clearly visible in this video frame. " +
-                        "Write in natural, simple Khmer. State visible people, body positions, " +
-                        "gestures, facial expressions, clothing, objects, setting, and visible " +
-                        "actions. Be direct, neutral, factual, and concise. Do not guess names, " +
-                        "relationships, motives, emotions, ages, or events outside this frame. " +
-                        "If a detail is unclear, say it is unclear. Do not invent details."
+                val basePrompt = if (outputLanguage == "km") {
+                    "ពិពណ៌នាតែអ្វីដែលអាចមើលឃើញច្បាស់ក្នុងរូបភាពនេះ។ " +
+                        "ប្រើភាសាខ្មែរធម្មជាតិ ងាយយល់ និងពាក្យពេចន៍ព្យាក្រឹត។ " +
+                        "ប្រាប់ពីមនុស្ស ទីតាំងរាងកាយ កាយវិការ ទឹកមុខ សម្លៀកបំពាក់ វត្ថុ " +
+                        "ទីកន្លែង និងសកម្មភាពដែលអាចមើលឃើញ។ បើមានព័ត៌មានរូបភាពមុន " +
+                        "សូមប្រៀបធៀបដោយប្រុងប្រយ័ត្ន ហើយប្រាប់ថាអ្វីបានផ្លាស់ប្តូរ " +
+                        "ឧទាហរណ៍ ការប្រែទីតាំងរាងកាយ ការលើកឬបន្ទាបដៃ ការងាកក្បាល " +
+                        "ការដើរ ឬការផ្លាស់ទីរបស់វត្ថុ។ កុំអះអាងថាជាចលនាបន្តជាក់លាក់ " +
+                        "បើរូបភាពមិនបញ្ជាក់។ កុំសន្និដ្ឋានឈ្មោះ ទំនាក់ទំនង មូលហេតុ " +
+                        "អាយុ ឬអារម្មណ៍ដែលមើលមិនឃើញ។ បើមិនច្បាស់ សូមប្រាប់ថាមិនច្បាស់។"
                 } else {
                     "Describe only what is clearly visible in this video frame. " +
-                        "State visible people, body positions, gestures, facial expressions, " +
-                        "clothing, objects, setting, and visible actions. Be direct, neutral, " +
-                        "factual, and concise. Do not guess names, relationships, motives, " +
-                        "emotions, ages, or events outside this frame. If a detail is unclear, " +
-                        "say it is unclear. Do not invent details."
+                        "State people, body posture, gestures, facial expressions, clothing, " +
+                        "objects, setting, and visible actions. If a previous sampled-frame " +
+                        "description is supplied, cautiously compare the current frame with it " +
+                        "and state observable changes such as posture, hand or head position, " +
+                        "walking, or object position. Do not claim continuous motion when the " +
+                        "sampled images cannot establish it. Do not guess names, relationships, " +
+                        "motives, age, or unobservable emotions. State when something is unclear."
                 }
 
+                var previousFrameDescription: String? = null
                 var timestampMs = 0L
                 while (timestampMs < durationMs && descriptions.size < MAX_FRAMES) {
                     checkCancelled(isCancelled)
@@ -115,6 +124,35 @@ object OfflineVisionVideoAnalyzer {
                         try {
                             writeCompressedFrame(frame, frameFile)
                             checkCancelled(isCancelled)
+                            val previousContext = previousFrameDescription?.takeIf { it.isNotBlank() }
+                            val prompt = buildString {
+                                append(basePrompt)
+                                if (previousContext != null) {
+                                    append(
+                                        if (outputLanguage == "km") {
+                                            "\\n\\nការពិពណ៌នារូបភាពមុន (សម្រាប់ប្រៀបធៀបប៉ុណ្ណោះ): "
+                                        } else {
+                                            "\\n\\nPrevious sampled-frame description (comparison context only): "
+                                        }
+                                    )
+                                    append(previousContext.take(1_200))
+                                    append(
+                                        if (outputLanguage == "km") {
+                                            "\\nសូមប្រាប់តែការផ្លាស់ប្តូរដែលរូបភាពបច្ចុប្បន្នគាំទ្រ។"
+                                        } else {
+                                            "\\nReport only changes supported by the current image."
+                                        }
+                                    )
+                                } else {
+                                    append(
+                                        if (outputLanguage == "km") {
+                                            "\\nនេះជារូបភាពដំបូងក្នុងលំដាប់។"
+                                        } else {
+                                            "\\nThis is the first sampled frame."
+                                        }
+                                    )
+                                }
+                            }
                             val answer = engine.createConversation().use { conversation ->
                                 conversation.sendMessage(
                                     Contents.of(
@@ -123,6 +161,7 @@ object OfflineVisionVideoAnalyzer {
                                     )
                                 ).toString().trim()
                             }
+                            previousFrameDescription = answer
                             descriptions += FrameDescription(timestampMs, answer, true)
                         } finally {
                             frame.recycle()
