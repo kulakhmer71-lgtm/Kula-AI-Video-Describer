@@ -1,6 +1,7 @@
 package com.kula.dubbing;
 
 import android.content.Context;
+import android.media.MediaCodec;
 import android.media.MediaExtractor;
 import android.media.MediaFormat;
 import android.media.MediaMuxer;
@@ -53,7 +54,7 @@ public final class AudioTrackExtractor {
             int maxInputSize = audioFormat.containsKey(MediaFormat.KEY_MAX_INPUT_SIZE)
                     ? audioFormat.getInteger(MediaFormat.KEY_MAX_INPUT_SIZE) : 1024 * 1024;
             ByteBuffer buffer = ByteBuffer.allocateDirect(Math.max(maxInputSize, 256 * 1024));
-            MediaMuxer.BufferInfo info = new MediaMuxer.BufferInfo();
+            MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
             while (true) {
                 buffer.clear();
                 int size = extractor.readSampleData(buffer, 0);
