@@ -98,7 +98,7 @@ class MoveNetPoseTrackAssociator(
         }
 
         if (ambiguousTrackIds.isNotEmpty()) {
-            ambiguousTrackIds.forEach(tracks::remove)
+            ambiguousTrackIds.forEach { tracks.remove(it) }
             accepted.entries.removeAll { it.value in ambiguousTrackIds }
         }
 
