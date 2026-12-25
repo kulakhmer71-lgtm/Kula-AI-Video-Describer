@@ -1,0 +1,26 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(kula_whisper_android LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(WHISPER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(WHISPER_BUILD_SERVER OFF CACHE BOOL "" FORCE)
+set(WHISPER_BUILD_BENCHMARKS OFF CACHE BOOL "" FORCE)
+set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
+set(GGML_VULKAN OFF CACHE BOOL "" FORCE)
+set(GGML_CUDA OFF CACHE BOOL "" FORCE)
+
+set(WHISPER_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/whisper.cpp")
+if(NOT EXISTS "${WHISPER_SOURCE_DIR}/CMakeLists.txt")
+    message(FATAL_ERROR "Pinned whisper.cpp source is missing. Run the repository Android CI bootstrap step.")
+endif()
+
+add_subdirectory("${WHISPER_SOURCE_DIR}" whisper-build)
+
+add_library(kula_whisper SHARED whisper_jni.cpp)
+find_library(android-log log)
+target_include_directories(kula_whisper PRIVATE "${WHISPER_SOURCE_DIR}/include")
+target_link_libraries(kula_whisper PRIVATE whisper ${android-log} android)
+target_compile_options(kula_whisper PRIVATE -O3 -fvisibility=hidden)
