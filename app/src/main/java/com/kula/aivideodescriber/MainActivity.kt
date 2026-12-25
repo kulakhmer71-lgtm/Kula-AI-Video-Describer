@@ -801,8 +801,8 @@ class MainActivity : Activity() {
                 val diagnostic = OfflineVideoDiagnostics.scan(this, uri)
                 val timeline = OfflineFrameTimeline.analyze(this, uri)
                 val audioTimeline = OfflineAudioTimeline.analyze(this, uri)
-                diagnostic.toLocalizedText(this) + "\\n\\n" + timeline.toLocalizedText(this) +
-                    "\\n\\n" + audioTimeline.toLocalizedText(this)
+                diagnostic.toLocalizedText(this) + "\n\n" + timeline.toLocalizedText(this) +
+                    "\n\n" + audioTimeline.toLocalizedText(this)
             }
             runOnUiThread {
                 result.onSuccess { report ->
@@ -889,16 +889,16 @@ class MainActivity : Activity() {
                     translateTranscriptButton.isEnabled = lastTranscriptResponse != null
                     transcriptView.text = buildString {
                         append(getString(R.string.offline_asr_transcript_title))
-                        append("\\n\\n")
-                        append(if (lines.isEmpty()) getString(R.string.offline_asr_no_speech) else lines.joinToString("\\n"))
-                        append("\\n\\n")
+                        append("\n\n")
+                        append(if (lines.isEmpty()) getString(R.string.offline_asr_no_speech) else lines.joinToString("\n"))
+                        append("\n\n")
                         append(getString(
                             if (decode.complete) R.string.offline_asr_complete_note
                             else R.string.offline_asr_partial_note,
                             transcript.processedDurationMs / 1000L,
                             decode.stopReason.name
                         ))
-                        append("\\n")
+                        append("\n")
                         append(getString(R.string.offline_asr_privacy_note))
                     }
                     asrModelStatus.text = getString(R.string.offline_asr_recognition_complete)
