@@ -66,6 +66,34 @@
     <string name="backend_partial_audio">បានបញ្ចប់ការបម្លែងសំឡេងដែលអាចរកបាន។ ការស្រង់សំឡេងបានឈប់ដោយសារ៖ %1$s។</string>
     <string name="backend_failed">ការបម្លែងសំឡេងនៅ Backend បរាជ័យ។ មិនទទួលបានលទ្ធផលទេ។</string>
     <string name="backend_failed_detail">កំហុស៖ %1$s</string>
+
+    <string name="offline_translation_heading">ការបកប្រែពីអង់គ្លេសទៅខ្មែរដោយមិនប្រើអ៊ីនធឺណិត</string>
+    <string name="offline_translation_help">ទាញយកម៉ូឌែលបកប្រែ Netra-NMT ម្តង មានទំហំប្រហែល ១៨៩ MB។ វាដំណើរការលើ CPU ក្នុងទូរស័ព្ទនេះ មិនត្រូវការ API Key និងមិនផ្ញើវីដេអូចេញទេ។ បន្ទាប់ពីស្គាល់សំឡេងនិយាយ Offline អ្នកអាចបកប្រែអត្ថបទនីមួយៗដែលមានពេលវេលាទៅជាភាសាខ្មែរ។ គុណភាពបកប្រែ និងការតម្រឹមពេលវេលាត្រូវការសាកល្បងលើទូរស័ព្ទពិតបន្ថែម។ ពេលវេលាដើមពី ASR ត្រូវបានរក្សាទុក។</string>
+    <string name="offline_translation_checking">កំពុងពិនិត្យម៉ូឌែលបកប្រែ Offline ដែលបានដំឡើង។</string>
+    <string name="offline_translation_not_downloaded">មិនទាន់បានដំឡើងម៉ូឌែលបកប្រែពីអង់គ្លេសទៅខ្មែររបស់ Netra ទេ។</string>
+    <string name="offline_translation_installed">បានដំឡើងម៉ូឌែលបកប្រែ Netra ហើយ ហើយឯកសារបានឆ្លងកាត់ការផ្ទៀងផ្ទាត់ SHA-256។</string>
+    <string name="offline_translation_download_button">ទាញយកម៉ូឌែលបកប្រែខ្មែរ Offline</string>
+    <string name="offline_translation_download_accessibility">ទាញយកម៉ូឌែល ONNX Encoder, Decoder និង SentencePiece Tokenizer របស់ Netra ដែលបានកំណត់កំណែជាក់លាក់ ហើយរក្សាទុកជាឯកជនក្នុងទូរស័ព្ទ។ ម៉ូឌែលមានទំហំប្រហែល ១៨៩ មេកាបៃ។ ឯកសារម៉ូឌែលនីមួយៗត្រូវបានផ្ទៀងផ្ទាត់ SHA-256 តាម Manifest។ មិនផ្ញើវីដេអូ ឬអត្ថបទសំឡេងដែលបានស្គាល់ចេញទេ។</string>
+    <string name="offline_translation_downloading">កំពុងទាញយកម៉ូឌែលបកប្រែខ្មែរ Offline។ ឯកសារមានទំហំធំ សូមរង់ចាំ។</string>
+    <string name="offline_translation_progress">កំពុងទាញយក %1$s៖ %2$d ភាគរយ។</string>
+    <string name="offline_translation_progress_unknown">កំពុងទាញយក %1$s។ មិនទាន់មានព័ត៌មានអំពីភាគរយទេ។</string>
+    <string name="offline_translation_download_complete">បានទាញយក និងផ្ទៀងផ្ទាត់ម៉ូឌែលបកប្រែ Netra Offline រួចហើយ។</string>
+    <string name="offline_translation_download_failed">ការទាញយកម៉ូឌែលបកប្រែ Offline បរាជ័យ។</string>
+    <string name="offline_translation_download_failed_detail">មិនអាចដំឡើងម៉ូឌែលបកប្រែ Offline បានទេ៖ %1$s</string>
+    <string name="offline_translation_run_button">បកប្រែសំឡេងដែលបានស្គាល់ទៅជាខ្មែរ Offline</string>
+    <string name="offline_translation_run_accessibility">បកប្រែផ្នែកអត្ថបទសំឡេងដែលបានស្គាល់ដោយ ASR Offline លើកចុងក្រោយទៅជាភាសាខ្មែរ ដោយប្រើម៉ូឌែល Netra ONNX ក្នុងទូរស័ព្ទនេះ។ មិនត្រូវការអ៊ីនធឺណិត ឬ API Key ទេ។ ពេលវេលាដើមពី ASR ត្រូវបានរក្សាទុក។</string>
+    <string name="offline_translation_no_transcript">សូមដំណើរការស្គាល់សំឡេង Offline ជាមុនសិន ដើម្បីទទួលបានអត្ថបទសម្រាប់បកប្រែ។</string>
+    <string name="offline_translation_running">កំពុងបកប្រែអត្ថបទសំឡេងទៅជាភាសាខ្មែរនៅក្នុងទូរស័ព្ទ។ សូមរង់ចាំ។</string>
+    <string name="offline_translation_result_title">លទ្ធផលបកប្រែពីអង់គ្លេសទៅខ្មែរ Offline៖</string>
+    <string name="offline_translation_source_label">អត្ថបទដើម៖ </string>
+    <string name="offline_translation_target_label">ភាសាខ្មែរ៖ </string>
+    <string name="offline_translation_empty_segment">ម៉ូឌែលមិនបានបង្កើតអត្ថបទបកប្រែសម្រាប់ផ្នែកនេះទេ។</string>
+    <string name="offline_translation_privacy_note">ការបកប្រែបានដំណើរការក្នុងទូរស័ព្ទ។ មិនមានវីដេអូ សំឡេង ឬអត្ថបទត្រូវបានផ្ញើចេញទេ។ ពេលវេលាត្រូវបានយកពី ASR មិនមែនជាការតម្រឹមសំឡេងតាមពាក្យនីមួយៗទេ។</string>
+    <string name="offline_translation_complete">ការបកប្រែពីអង់គ្លេសទៅខ្មែរ Offline បានបញ្ចប់។</string>
+    <string name="offline_translation_cancelled">បានបោះបង់ការបកប្រែ Offline។</string>
+    <string name="offline_translation_failed">ការបកប្រែ Offline បរាជ័យ។</string>
+    <string name="offline_translation_failed_detail">កំហុសពេលបកប្រែ Offline៖ %1$s</string>
+
     <string name="offline_ocr_heading">ម៉ូឌែល OCR ខ្មែរដំណើរការក្នុងទូរស័ព្ទ</string>
     <string name="offline_ocr_help">ទាញយកម៉ូឌែលស្គាល់អក្សរខ្មែរ Anaksor ម្តង។ ឯកសារម៉ូឌែល និងវចនានុក្រមតួអក្សរត្រូវបានរក្សាទុកជាឯកជនក្នុងទូរស័ព្ទនេះ មានទំហំប្រហែល ៩៥ MB។ បន្ទាប់ពីផ្ទៀងផ្ទាត់រួច ការស្កេនវីដេអូ Offline នឹងស្គាល់អក្សរនៅលើស៊ុមរូបភាពដែលបានស្រង់ដោយស្វ័យប្រវត្តិ។ កម្មវិធីពិនិត្យម៉ូឌែលដែលបានដំឡើងឡើងវិញរាល់ពេលបើកកម្មវិធី។</string>
     <string name="offline_ocr_not_downloaded">មិនទាន់បានទាញយក និងផ្ទៀងផ្ទាត់ម៉ូឌែល OCR នៅលើទូរស័ព្ទនេះទេ។</string>
