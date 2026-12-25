@@ -1,0 +1,53 @@
+# Offline human-pose and movement analysis plan
+
+## Product requirement
+
+The video describer must explain observable human activity in chronological Khmer, not merely list static objects in isolated frames. It should report evidence-supported posture and body-position changes, for example:
+- a person is standing, sitting, bending, or lying down when the landmarks support that posture;
+- an arm or hand rises, lowers, extends, or changes position;
+- the person's torso or body center changes position across frames;
+- multiple people approach, move apart, or make visible contact only when the sampled evidence supports it.
+
+Do not infer intent, relationships, identity, or internal emotion from pose alone. Do not call an arm movement a wave, greeting, threat, or other specific gesture unless additional visual evidence supports that interpretation.
+
+## Leading on-device pose candidate
+
+Evaluate Google's MediaPipe Tasks Vision Pose Landmarker, starting with the Lite model. Official Android usage is Kotlin/Java through `com.google.mediapipe:tasks-vision`. The model estimates 33 body landmarks with normalized image coordinates and 3D world coordinates, including shoulders, elbows, wrists, hips, knees, ankles, heels, and feet.
+
+- Android sample: https://github.com/google-ai-edge/mediapipe-samples/tree/main/examples/pose_landmarker/android
+- Official guide: https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker
+- Lite model bundle: `pose_landmarker_lite.task`
+- The current upstream sample requires Android API 28+; this app's minimum remains API 26, so the feature must be capability-gated and must not break the rest of the app on Android 8/8.1.
+- Verify the exact Maven artifact's native ABI coverage before adding it. The app currently packages ARM32 and ARM64. If the published runtime is ARM64-only, keep pose analysis optional on ARM64 and retain the existing VLM/other functions on ARM32.
+
+## Temporal processing design
+
+1. Extract bounded chronological frames with their original presentation timestamps.
+2. Feed frames in timestamp order to Pose Landmarker in VIDEO mode where supported, not as unrelated IMAGE calls, so the task can use its video tracking behavior.
+3. Request a bounded number of poses per frame; start with a small cap and measure crowded scenes before increasing it.
+4. Keep only landmarks with adequate visibility/presence confidence. Missing or occluded joints are unknown, not zero-position joints.
+5. Normalize joint positions relative to body scale (for example shoulder width and torso length) so movement thresholds are less sensitive to distance from the camera.
+6. Associate a person across adjacent frames only when the match is unambiguous. If multiple people cross or association confidence is low, break the track rather than assigning the wrong person's action.
+7. Derive conservative observations from landmark changes: raised/lowered arm, bent/straightened elbow, torso inclination change, vertical body-center change, and approximate displacement.
+8. Aggregate observations over a time window and require persistence across multiple samples before narrating an action. Suppress one-frame spikes and low-confidence transitions.
+9. Supply structured, timestamped pose observations to the multimodal event timeline and Khmer narration composer. The VLM should add scene context, not override the measured pose evidence.
+10. Keep the original frame descriptions as a fallback if pose inference is unavailable or fails.
+
+## Important limitations
+
+Pose landmarks are estimates, not a full action-recognition model. Sparse samples can miss brief gestures and cannot prove continuous motion between frames. The Lite pose model is intended for visible human bodies; it can fail with occlusion, small/distant people, unusual camera angles, partial bodies, fast movement, or multiple overlapping people.
+
+Pose landmarks alone do not reliably identify fine finger gestures, facial expression, gaze, or emotion. Those require separate hand/face analysis and their own confidence/evaluation gates. Never claim that the system understands every action in every video.
+
+## Validation
+
+Create annotated clips with one person, multiple people, occlusion, seated/standing transitions, walking, arm raising/lowering, object interaction, fast movement, and camera motion. Include different body sizes, clothing, lighting, and camera angles. Evaluate:
+- person-track identity switches and missed detections;
+- landmark visibility and jitter;
+- precision/recall for each narrated movement event;
+- timestamp error and minimum detectable gesture duration;
+- false action claims during camera movement or occlusion;
+- CPU/GPU latency, peak memory, heat, and battery on ARM64 devices;
+- graceful fallback on ARM32 and Android API 26–27.
+
+Do not mark action recognition complete until representative clips have been evaluated and false-positive rates are acceptable.
