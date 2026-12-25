@@ -48,7 +48,7 @@ class KarnaCtcDecoderTest {
             sampleOffset = 0,
             frameOffset = 0,
             sampleRateHz = 16_000,
-            convolutionLayers = listOf(Triple(3, 2, 1)),
+            convolutionLayers = listOf(Triple(3, 160, 1)),
             maxSampleExclusive = 16_000
         )
 
