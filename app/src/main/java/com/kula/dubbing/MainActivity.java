@@ -18,6 +18,7 @@ import java.util.Locale;
 
 public class MainActivity extends Activity {
     private static final int REQUEST_VIDEO = 4101;
+    private static final int REQUEST_SAVE_AUDIO = 4102;
     private TextView status;
     private TextView selectedFile;
     private Button sourceLanguageButton;
@@ -25,6 +26,11 @@ public class MainActivity extends Activity {
     private Button downloadAsrButton;
     private Button transcribeButton;
     private TextView transcriptResult;
+    private Button createDubbingButton;
+    private Button playDubbingButton;
+    private Button saveDubbingButton;
+    private String transcriptText = "";
+    private java.io.File dubbedAudioFile;
     private Uri selectedVideoUri;
     private java.io.File normalizedAudioFile;
     private java.io.File selectedAsrModel;
@@ -99,6 +105,24 @@ public class MainActivity extends Activity {
         transcriptResult.setTextIsSelectable(true);
         root.addView(transcriptResult);
 
+        createDubbingButton = new Button(this);
+        createDubbingButton.setText(R.string.create_khmer_dub);
+        createDubbingButton.setEnabled(false);
+        createDubbingButton.setOnClickListener(v -> createKhmerDub());
+        root.addView(createDubbingButton);
+
+        playDubbingButton = new Button(this);
+        playDubbingButton.setText(R.string.play_khmer_dub);
+        playDubbingButton.setEnabled(false);
+        playDubbingButton.setOnClickListener(v -> playKhmerDub());
+        root.addView(playDubbingButton);
+
+        saveDubbingButton = new Button(this);
+        saveDubbingButton.setText(R.string.save_khmer_dub);
+        saveDubbingButton.setEnabled(false);
+        saveDubbingButton.setOnClickListener(v -> saveKhmerDub());
+        root.addView(saveDubbingButton);
+
         ScrollView scroll = new ScrollView(this);
         scroll.addView(root);
         setContentView(scroll);
@@ -137,9 +161,22 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode,int resultCode,Intent data) {
         super.onActivityResult(requestCode,resultCode,data);
+        if (requestCode == REQUEST_SAVE_AUDIO) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null && dubbedAudioFile != null) {
+                copyDubToUri(data.getData());
+            }
+            return;
+        }
         if(requestCode!=REQUEST_VIDEO||resultCode!=RESULT_OK||data==null||data.getData()==null)return;
         Uri uri=data.getData();
         selectedVideoUri = uri;
+        normalizedAudioFile = null;
+        transcriptText = "";
+        dubbedAudioFile = null;
+        transcriptResult.setText(R.string.transcript_empty);
+        playDubbingButton.setEnabled(false);
+        saveDubbingButton.setEnabled(false);
+        createDubbingButton.setEnabled(false);
         extractAudioButton.setEnabled(true);
         try{getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);}
         catch(SecurityException ignored){}
@@ -186,7 +223,7 @@ public class MainActivity extends Activity {
         } else {
             selectedAsrModel = AsrModelDownloader.getMultilingualModelIfInstalled(this);
         }
-        downloadAsrButton.setEnabled(selectedAsrModel == null);
+        downloadAsrButton.setEnabled(supported && selectedAsrModel == null);
         transcribeButton.setEnabled(supported && normalizedAudioFile != null && selectedAsrModel != null);
         downloadAsrButton.setContentDescription(supported
                 ? getString(R.string.download_asr_model)
@@ -248,9 +285,11 @@ public class MainActivity extends Activity {
             try {
                 String transcript = OfflineWhisperEngine.transcribeWav(wav, model, language);
                 runOnUiThread(() -> {
-                    transcriptResult.setText(transcript.trim().isEmpty()
-                            ? getString(R.string.transcript_no_speech) : transcript);
+                    transcriptText = transcript.trim();
+                    transcriptResult.setText(transcriptText.isEmpty()
+                            ? getString(R.string.transcript_no_speech) : transcriptText);
                     status.setText(R.string.asr_transcription_complete);
+                    createDubbingButton.setEnabled(!transcriptText.isEmpty());
                     status.announceForAccessibility(getString(R.string.asr_transcription_complete));
                     refreshAsrControls();
                 });
@@ -262,6 +301,106 @@ public class MainActivity extends Activity {
                 });
             }
         }, "KulaOfflineASR").start();
+    }
+
+
+    private void createKhmerDub() {
+        if (normalizedAudioFile == null || transcriptText.isEmpty()) {
+            status.setText(R.string.dub_missing_source);
+            return;
+        }
+        CloudDubbingClient cloud = new CloudDubbingClient();
+        if (!cloud.isConfigured()) {
+            status.setText(R.string.dub_backend_not_configured);
+            status.announceForAccessibility(getString(R.string.dub_backend_not_configured));
+            return;
+        }
+        createDubbingButton.setEnabled(false);
+        playDubbingButton.setEnabled(false);
+        saveDubbingButton.setEnabled(false);
+        status.setText(R.string.dub_pipeline_starting);
+        status.announceForAccessibility(getString(R.string.dub_pipeline_starting));
+        java.io.File source = normalizedAudioFile;
+        String transcript = transcriptText;
+        String language = selectedLanguage.translationCode;
+        new Thread(() -> {
+            try {
+                java.io.File directory = new java.io.File(getCacheDir(), "dubbed");
+                if (!directory.exists() && !directory.mkdirs()) throw new java.io.IOException("DUB_OUTPUT_DIR_FAILED");
+                java.io.File output = new java.io.File(directory, "Kula-Dubbing-" + System.currentTimeMillis() + ".wav");
+                java.io.File result = DubFilePipeline.create(source, transcript, language, output,
+                        (current, total, stage) -> runOnUiThread(() -> {
+                            String message = getString(R.string.dub_pipeline_progress, current, total,
+                                    stage.equals("TRANSLATING") ? getString(R.string.dub_stage_translate)
+                                    : stage.equals("SYNTHESIZING") ? getString(R.string.dub_stage_speech)
+                                    : getString(R.string.dub_stage_mix));
+                            status.setText(message);
+                        }));
+                runOnUiThread(() -> {
+                    dubbedAudioFile = result;
+                    status.setText(R.string.dub_pipeline_complete);
+                    status.announceForAccessibility(getString(R.string.dub_pipeline_complete));
+                    playDubbingButton.setEnabled(true);
+                    saveDubbingButton.setEnabled(true);
+                    createDubbingButton.setEnabled(true);
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    String reason = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                    status.setText(getString(R.string.dub_pipeline_failed, reason));
+                    status.announceForAccessibility(status.getText());
+                    createDubbingButton.setEnabled(true);
+                });
+            }
+        }, "KulaFileDubbing").start();
+    }
+
+    private void playKhmerDub() {
+        if (dubbedAudioFile == null || !dubbedAudioFile.isFile()) return;
+        try {
+            android.media.MediaPlayer player = new android.media.MediaPlayer();
+            player.setDataSource(dubbedAudioFile.getAbsolutePath());
+            player.setOnPreparedListener(android.media.MediaPlayer::start);
+            player.setOnCompletionListener(android.media.MediaPlayer::release);
+            player.setOnErrorListener((mp, what, extra) -> {
+                mp.release();
+                status.setText(R.string.dub_playback_failed);
+                return true;
+            });
+            player.prepareAsync();
+            status.setText(R.string.dub_playback_starting);
+        } catch (Exception e) {
+            status.setText(R.string.dub_playback_failed);
+        }
+    }
+
+    private void saveKhmerDub() {
+        if (dubbedAudioFile == null || !dubbedAudioFile.isFile()) return;
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("audio/wav");
+        intent.putExtra(Intent.EXTRA_TITLE, "Kula-Dubbing-Khmer.wav");
+        try { startActivityForResult(intent, REQUEST_SAVE_AUDIO); }
+        catch (Exception e) { status.setText(R.string.dub_save_failed); }
+    }
+
+    private void copyDubToUri(Uri destination) {
+        new Thread(() -> {
+            try (java.io.InputStream input = new java.io.FileInputStream(dubbedAudioFile);
+                 java.io.OutputStream output = getContentResolver().openOutputStream(destination, "w")) {
+                if (output == null) throw new java.io.IOException("SAVE_STREAM_UNAVAILABLE");
+                byte[] buffer = new byte[65536];
+                int count;
+                while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                output.flush();
+                runOnUiThread(() -> {
+                    status.setText(R.string.dub_saved);
+                    status.announceForAccessibility(getString(R.string.dub_saved));
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> status.setText(R.string.dub_save_failed));
+            }
+        }, "KulaDubSave").start();
     }
 
     private String getDisplayName(Uri uri) {
