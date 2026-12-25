@@ -49,6 +49,13 @@ public class MainActivity extends Activity {
         Button chooseVideo = new Button(this);
         chooseVideo.setText(R.string.choose_video);
         chooseVideo.setOnClickListener(v -> openVideoPicker()); root.addView(chooseVideo);
+
+        extractAudioButton = new Button(this);
+        extractAudioButton.setText(R.string.extract_audio);
+        extractAudioButton.setEnabled(false);
+        extractAudioButton.setOnClickListener(v -> extractSelectedAudio());
+        root.addView(extractAudioButton);
+
         selectedFile = new TextView(this);
         selectedFile.setText(R.string.no_video_selected); selectedFile.setTextSize(16);
         selectedFile.setPadding(0,pad/2,0,pad/2); root.addView(selectedFile);
