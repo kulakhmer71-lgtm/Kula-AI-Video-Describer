@@ -186,7 +186,7 @@ public class MainActivity extends Activity {
         } else {
             selectedAsrModel = AsrModelDownloader.getMultilingualModelIfInstalled(this);
         }
-        downloadAsrButton.setEnabled(supported && selectedAsrModel == null);
+        downloadAsrButton.setEnabled(selectedAsrModel == null);
         transcribeButton.setEnabled(supported && normalizedAudioFile != null && selectedAsrModel != null);
         downloadAsrButton.setContentDescription(supported
                 ? getString(R.string.download_asr_model)
@@ -199,6 +199,7 @@ public class MainActivity extends Activity {
             return;
         }
         final boolean khmer = selectedLanguage.localeTag.equals("km-KH");
+        lastModelProgressMb = -1;
         downloadAsrButton.setEnabled(false);
         status.setText(R.string.asr_model_downloading);
         status.announceForAccessibility(getString(R.string.asr_model_downloading));
@@ -228,7 +229,7 @@ public class MainActivity extends Activity {
     private void announceModelProgress(long downloaded, long total) {
         final long downloadedMb = downloaded / (1024 * 1024);
         final long totalMb = total > 0 ? total / (1024 * 1024) : 0;
-        if (downloadedMb == lastModelProgressMb) return;
+        if (downloadedMb == lastModelProgressMb || downloadedMb % 5 != 0) return;
         lastModelProgressMb = downloadedMb;
         runOnUiThread(() -> status.setText(getString(
                 R.string.asr_model_progress, downloadedMb, totalMb)));
