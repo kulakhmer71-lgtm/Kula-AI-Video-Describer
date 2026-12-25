@@ -335,19 +335,14 @@ class MainActivity : Activity() {
         }
 
         asrModelStatus = TextView(this).apply {
-            text = getString(
-                if (OfflineAsrModelStore.isInstalled(this@MainActivity)) {
-                    R.string.offline_asr_installed
-                } else {
-                    R.string.offline_asr_not_downloaded
-                }
-            )
+            text = getString(R.string.offline_asr_checking)
             textSize = 16f
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             setPadding(0, 8, 0, 8)
         }
 
-        offlineAsrReady = OfflineAsrModelStore.isInstalled(this)
+        // Model checksum verification can read hundreds of megabytes; never do it on the UI thread.
+        offlineAsrReady = false
 
         asrDownloadButton = Button(this).apply {
             text = getString(R.string.offline_asr_download_button)
@@ -380,7 +375,7 @@ class MainActivity : Activity() {
                             asrRunButton.isEnabled = selectedVideoUri != null
                             updateStatus(getString(R.string.offline_asr_download_complete))
                         }.onFailure { error ->
-                            offlineAsrReady = OfflineAsrModelStore.isInstalled(this@MainActivity)
+                            offlineAsrReady = false
                             asrModelStatus.text = getString(
                                 R.string.offline_asr_download_failed_detail,
                                 error.message ?: error.javaClass.simpleName
@@ -581,6 +576,16 @@ class MainActivity : Activity() {
         root.addView(statusView)
         setContentView(ScrollView(this).apply { isFillViewport = true; addView(root) })
         initializeSystemTts()
+        Thread {
+            val installed = OfflineAsrModelStore.isInstalled(this@MainActivity)
+            runOnUiThread {
+                offlineAsrReady = installed
+                asrModelStatus.text = getString(
+                    if (installed) R.string.offline_asr_installed else R.string.offline_asr_not_downloaded
+                )
+                asrRunButton.isEnabled = installed && selectedVideoUri != null
+            }
+        }.start()
 
         val restoredUri = savedInstanceState?.getString(STATE_SELECTED_VIDEO_URI)
         if (restoredUri != null) {
@@ -786,8 +791,7 @@ class MainActivity : Activity() {
             updateStatus(getString(R.string.backend_no_video))
             return
         }
-        if (!OfflineAsrModelStore.isInstalled(this)) {
-            offlineAsrReady = false
+        if (!offlineAsrReady) {
             asrRunButton.isEnabled = false
             updateStatus(getString(R.string.offline_asr_not_downloaded))
             return
