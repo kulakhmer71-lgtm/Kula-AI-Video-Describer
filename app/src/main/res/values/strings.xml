@@ -117,4 +117,7 @@
     <string name="offline_timeline_frame">Sample %1$d at %2$s seconds:</string>
     <string name="offline_timeline_no_text">No readable text detected in this sampled frame.</string>
     <string name="offline_timeline_limitations">This timeline reports sampled frames and on-device OCR only. It does not yet identify people, body parts, gestures, actions, emotions, objects, or scene meaning. Unsampled moments may be missed. All processing is local; no video is uploaded.</string>
+
+    <string name="offline_timeline_visual_change">Visual difference from the previous sample: %1$d percent. This may reflect movement, camera changes, lighting, or a scene transition.</string>
+    <string name="offline_timeline_scene_change">Possible scene transition: %1$d percent of sampled pixels changed significantly. This is an image-based estimate, not a confirmed event.</string>
 </resources>
