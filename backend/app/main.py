@@ -153,17 +153,17 @@ async def capabilities():
         "supported_tasks": (["speech_transcription"] if openai_speech_ready else []) + (["khmer_narration"] if openai_narration_ready else []) + (["khmer_translation"] if openai_translation_ready else []),
         "speech_model": "gpt-transcribe" if openai_speech_ready else None,
         "narration_model": os.getenv("OPENAI_NARRATION_MODEL", "gpt-6.3-astra") if openai_narration_ready else None,
+        "translation_model": os.getenv("OPENAI_TRANSLATION_MODEL", "gpt-6.3-astra") if openai_translation_ready else None,
         "word_timestamps": False,
         "speaker_diarization": False,
     }
     return {
         "backend_api": True,
-        "provider_processing": openai_speech_ready or openai_narration_ready,
+        "provider_processing": openai_speech_ready or openai_narration_ready or openai_translation_ready,
         "providers": provider_status,
         "tasks": {
             "video_analysis": False,
             "speech_transcription": openai_speech_ready,
-            "khmer_translation": False,
             "ocr": False,
             "khmer_dubbing": False,
             "khmer_narration": openai_narration_ready,
