@@ -32,25 +32,25 @@ public final class CloudDubbingClient {
         this.baseUrl = baseUrl == null ? "" : baseUrl.trim().replaceAll("/+$", "");
     }
 
-    public void translateToKhmer(String text, String engine, Callback callback) {
+    public void translateToKhmer(String text, String sourceLanguage, Callback callback) {
         JSONObject data = new JSONObject();
         try {
             data.put("text", text);
             data.put("targetLanguage", "km-KH");
-            data.put("engine", engine == null ? "auto" : engine);
+            if (sourceLanguage != null && !sourceLanguage.trim().isEmpty()) data.put("sourceLanguage", sourceLanguage.trim());
             call("proxyTranslate", data, callback);
         } catch (Exception e) {
             deliverError(callback, "មិនអាចរៀបចំសំណើបកប្រែបានទេ។");
         }
     }
 
-    public void synthesizeKhmer(String text, String voiceName, float speakingRate, Callback callback) {
+    public void synthesizeKhmer(String text, String voiceName, String style, Callback callback) {
         JSONObject data = new JSONObject();
         try {
             data.put("text", text);
             data.put("languageCode", "km-KH");
             data.put("voiceName", voiceName == null ? "default" : voiceName);
-            data.put("speakingRate", speakingRate);
+            data.put("style", style == null ? "Speak clearly and naturally in Khmer." : style);
             call("proxyTTS", data, callback);
         } catch (Exception e) {
             deliverError(callback, "មិនអាចរៀបចំសំណើសំឡេងបានទេ។");
