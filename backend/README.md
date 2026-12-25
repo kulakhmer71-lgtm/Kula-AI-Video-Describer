@@ -14,7 +14,7 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Set `BACKEND_API_TOKEN` to a long random secret. Set `CLOUD_CONSENT_NOTICE_VERSION` to the current consent-notice revision (default: `2026-12-24`) so the server can reject requests that acknowledged an outdated notice. To enable OpenAI speech transcription, set `OPENAI_API_KEY` in the backend environment. Never put this key in the Android app or commit it to GitHub.
+Set `BACKEND_API_TOKEN` to a long random secret. Set `CLOUD_CONSENT_NOTICE_VERSION` to the current consent-notice revision (default: `2026-12-24`) so the server can reject requests that acknowledged an outdated notice. To enable OpenAI speech transcription and Khmer translation, set `OPENAI_API_KEY` in the backend environment. Optionally set `OPENAI_TRANSLATION_MODEL` to select the translation model (default: `gpt-6.3-astra`). Never put this key in the Android app or commit it to GitHub.
 
 Run the service:
 
@@ -38,6 +38,7 @@ The backend test suite runs both synchronous API validation and asynchronous pro
 - `GET /v1/capabilities`: authenticated capability status; OpenAI speech is reported ready only when its backend key is configured.
 - `POST /v1/routing/preview`: authenticated single-provider routing preview.
 - `POST /v1/speech/transcribe`: authenticated upload of one PCM16 WAV chunk, maximum 25,000,000 bytes, to OpenAI `gpt-transcribe`.
+- `POST /v1/speech/translate-km`: translate supplied transcript segments into natural neutral Khmer, preserving source segment timestamps and speaker IDs. This endpoint does not analyze audio and requires explicit cloud consent.
 - `POST /v1/narration/compose`: compose natural Khmer narration from timestamped, evidence-backed event observations using the OpenAI Responses API. It does not analyze raw video.
 - `POST /v1/transcripts/validate`: validates a supplied timestamped transcript contract; it does not perform ASR.
 - `POST /v1/transcripts/assemble`: combines up to 256 chunk-level transcript results that share one full-audio duration and absolute timeline.
