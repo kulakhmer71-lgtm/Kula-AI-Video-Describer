@@ -93,7 +93,7 @@ Report source changes, CI build results, and physical-device test results separa
 - [x] Add evidence-validated two-person interaction model for observable contact, affection gestures, and response cues.
 - [ ] Implement temporal human-interaction recognition and evaluate false positives/negatives.
 See [OFFLINE_POSE_AND_MOVEMENT_PLAN.md](OFFLINE_POSE_AND_MOVEMENT_PLAN.md) for the proposed MediaPipe Pose Landmarker path, temporal tracking design, limitations, and validation gates.
-- [ ] Implement pose estimation, temporal action recognition, and movement-sequence tracking.
+- [x] Add a pure Kotlin temporal pose-landmark reducer for left/right arm raise/lower transitions, with normalized torso-relative thresholds, confidence gating, hysteresis, stable track separation, and two-sample persistence; unit tests cover transient spikes, occlusion, and track isolation. This is not a pose detector and is not yet connected to video frames.\n- [ ] Integrate a verified on-device pose detector in VIDEO mode and connect timestamped landmarks to the temporal reducer.
 - [x] Add evidence-validated affect, interaction-tone, and broad apparent-age data models.
 - [ ] Implement calibrated affect recognition and broad age-band estimation with bias/uncertainty evaluation.
 - [x] Add timestamped, evidence-linked human cue records and temporal cue-window aggregation with quality gating and distinct-family evidence checks.
