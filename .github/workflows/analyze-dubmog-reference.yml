@@ -26,11 +26,6 @@ jobs:
           sha256sum com.dubmog.app_2.3.13.zip
           unzip -t com.dubmog.app_2.3.13.zip
 
-      - name: Install static inspection tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y apktool unzip file p7zip-full
-
       - name: Recursively inventory nested packages and archives
         shell: bash
         run: |
@@ -152,9 +147,13 @@ jobs:
                 name="$(basename "$package" .apk)"
                 out="inspection/report/decompiled/$name"
                 mkdir -p "$out"
-                apktool d -f "$package" -o "$out/apktool" > "$out/apktool.log" 2>&1 || true
-                if [ -f "$out/apktool/AndroidManifest.xml" ]; then
-                  cp "$out/apktool/AndroidManifest.xml" "$out/AndroidManifest.xml"
+                if command -v apktool >/dev/null 2>&1; then
+                  apktool d -f "$package" -o "$out/apktool" > "$out/apktool.log" 2>&1 || true
+                  if [ -f "$out/apktool/AndroidManifest.xml" ]; then
+                    cp "$out/apktool/AndroidManifest.xml" "$out/AndroidManifest.xml"
+                  fi
+                else
+                  echo "apktool unavailable; raw APK archive and DEX inspection only" > "$out/apktool.log"
                 fi
                 unzip -Z1 "$package" > "$out/apk-entry-list.txt" 2>/dev/null || true
                 : > "$out/strings.txt"
