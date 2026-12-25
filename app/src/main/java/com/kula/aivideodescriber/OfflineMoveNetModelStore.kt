@@ -6,6 +6,7 @@ import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import java.util.concurrent.CancellationException
 
 /**
  * Installs the pinned MoveNet MultiPose ONNX model into app-private storage.
@@ -37,6 +38,7 @@ object OfflineMoveNetModelStore {
     /** Call on a worker thread. A verified model is required before inference. */
     fun download(
         context: Context,
+        isCancelled: () -> Boolean = { false },
         onProgress: (DownloadProgress) -> Unit = {}
     ): File {
         val destination = modelFile(context)
@@ -85,8 +87,8 @@ object OfflineMoveNetModelStore {
                 FileOutputStream(partial, append).use { output ->
                     val buffer = ByteArray(64 * 1024)
                     while (true) {
-                        if (Thread.currentThread().isInterrupted) {
-                            throw InterruptedException("MoveNet model download cancelled.")
+                        if (isCancelled() || Thread.currentThread().isInterrupted) {
+                            throw CancellationException("MoveNet model download cancelled.")
                         }
                         val count = input.read(buffer)
                         if (count < 0) break
