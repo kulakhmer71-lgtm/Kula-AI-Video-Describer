@@ -53,6 +53,7 @@ class MainActivity : Activity() {
     private lateinit var translationModelStatus: TextView
     private lateinit var translationDownloadButton: Button
     private lateinit var offlineTranslateButton: Button
+    private lateinit var offlineTranslationCancelButton: Button
     private var offlineTranslationReady = false
     private var lastOfflineAsrSegments: List<OfflineKarnaAsrEngine.Segment> = emptyList()
     @Volatile private var offlineTranslationCancelled = false
@@ -927,6 +928,18 @@ class MainActivity : Activity() {
             setOnClickListener { runOfflineNetraTranslation() }
         }
 
+        offlineTranslationCancelButton = Button(this).apply {
+            text = getString(R.string.offline_translation_cancel_button)
+            contentDescription = getString(R.string.offline_translation_cancel_accessibility)
+            isEnabled = false
+            setOnClickListener {
+                offlineTranslationCancelled = true
+                isEnabled = false
+                translationModelStatus.text = getString(R.string.offline_translation_cancelling)
+                updateStatus(getString(R.string.offline_translation_cancelling))
+            }
+        }
+
         val cloudProcessingSetting = Switch(this).apply {
             text = getString(R.string.setting_cloud_processing)
             contentDescription = getString(R.string.setting_cloud_processing_accessibility)
@@ -1123,6 +1136,7 @@ class MainActivity : Activity() {
         root.addView(translationModelStatus)
         root.addView(translationDownloadButton)
         root.addView(offlineTranslateButton)
+        root.addView(offlineTranslationCancelButton)
         root.addView(transcriptView)
         root.addView(speakTranscriptButton)
         root.addView(stopSpeechButton)
@@ -1631,6 +1645,7 @@ class MainActivity : Activity() {
 
         offlineTranslationCancelled = false
         offlineTranslateButton.isEnabled = false
+        offlineTranslationCancelButton.isEnabled = true
         translationDownloadButton.isEnabled = false
         translationModelStatus.text = getString(R.string.offline_translation_running)
         transcriptView.text = getString(R.string.offline_translation_running)
@@ -1688,6 +1703,7 @@ class MainActivity : Activity() {
                 }
                 offlineTranslateButton.isEnabled =
                     offlineTranslationReady && lastOfflineAsrSegments.isNotEmpty()
+                offlineTranslationCancelButton.isEnabled = false
                 translationDownloadButton.isEnabled =
                     !OfflineNetraTranslationModelStore.isInstalled(this@MainActivity)
             }
