@@ -1121,6 +1121,7 @@ class MainActivity : Activity() {
     }
 
     private fun prepareVideoPreview(uri: Uri) {
+        offlineTranslationCancelled = true
         lastTranscriptResponse = null
         lastOfflineAsrSegments = emptyList()
         if (::offlineTranslateButton.isInitialized) offlineTranslateButton.isEnabled = false
@@ -1175,6 +1176,9 @@ class MainActivity : Activity() {
     }
 
     private fun runOfflineKarnaAsr() {
+        offlineTranslationCancelled = true
+        lastOfflineAsrSegments = emptyList()
+        if (::offlineTranslateButton.isInitialized) offlineTranslateButton.isEnabled = false
         lastTranscriptResponse = null
         if (::translateTranscriptButton.isInitialized) translateTranscriptButton.isEnabled = false
         val uri = selectedVideoUri ?: run {
