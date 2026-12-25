@@ -92,6 +92,7 @@ Report source changes, CI build results, and physical-device test results separa
 - [x] Add evidence-validated human action, posture, and movement-sequence observation model.
 - [x] Add evidence-validated two-person interaction model for observable contact, affection gestures, and response cues.
 - [ ] Implement temporal human-interaction recognition and evaluate false positives/negatives.
+See [OFFLINE_POSE_AND_MOVEMENT_PLAN.md](OFFLINE_POSE_AND_MOVEMENT_PLAN.md) for the proposed MediaPipe Pose Landmarker path, temporal tracking design, limitations, and validation gates.
 - [ ] Implement pose estimation, temporal action recognition, and movement-sequence tracking.
 - [x] Add evidence-validated affect, interaction-tone, and broad apparent-age data models.
 - [ ] Implement calibrated affect recognition and broad age-band estimation with bias/uncertainty evaluation.
