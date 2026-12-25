@@ -1,22 +1,30 @@
 package com.kula.dubbing;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.database.Cursor;
+import android.media.MediaMetadataRetriever;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.OpenableColumns;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import java.util.Locale;
 
 public class MainActivity extends Activity {
+    private static final int REQUEST_VIDEO = 4101;
     private TextView status;
+    private TextView selectedFile;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(32, 40, 32, 32);
+        int pad = (int) (24 * getResources().getDisplayMetrics().density);
+        root.setPadding(pad, pad, pad, pad);
         root.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
 
         TextView title = new TextView(this);
@@ -29,24 +37,87 @@ public class MainActivity extends Activity {
         TextView intro = new TextView(this);
         intro.setText(R.string.home_intro);
         intro.setTextSize(18);
-        intro.setPadding(0, 20, 0, 24);
+        intro.setPadding(0, pad / 2, 0, pad);
         root.addView(intro);
 
-        addMode(root, R.string.file_dubbing, R.string.mode_not_ready);
-        addMode(root, R.string.web_dubbing, R.string.web_not_ready);
-        addMode(root, R.string.live_dubbing, R.string.live_not_ready);
+        Button chooseVideo = new Button(this);
+        chooseVideo.setText(R.string.choose_video);
+        chooseVideo.setOnClickListener(v -> openVideoPicker());
+        root.addView(chooseVideo);
+
+        selectedFile = new TextView(this);
+        selectedFile.setText(R.string.no_video_selected);
+        selectedFile.setTextSize(16);
+        selectedFile.setPadding(0, pad / 2, 0, pad / 2);
+        root.addView(selectedFile);
+
+        addUnavailableMode(root, R.string.web_dubbing, R.string.web_not_ready);
+        addUnavailableMode(root, R.string.live_dubbing, R.string.live_not_ready);
 
         status = new TextView(this);
         status.setText(R.string.status_scaffold);
         status.setTextSize(16);
-        status.setPadding(0, 24, 0, 0);
+        status.setPadding(0, pad, 0, 0);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         root.addView(status);
-
         setContentView(root);
     }
 
-    private void addMode(LinearLayout root, int label, int message) {
+    private void openVideoPicker() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("video/*");
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        try {
+            startActivityForResult(intent, REQUEST_VIDEO);
+        } catch (Exception e) {
+            status.setText(R.string.file_picker_unavailable);
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_VIDEO || resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        Uri uri = data.getData();
+        try {
+            getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (SecurityException ignored) {
+            // Some document providers grant temporary access only.
+        }
+        String name = getDisplayName(uri);
+        String duration = getVideoDuration(uri);
+        selectedFile.setText(getString(R.string.selected_video, name, duration));
+        status.setText(R.string.video_selected_not_processed);
+        status.announceForAccessibility(getString(R.string.video_selected_announcement, name));
+    }
+
+    private String getDisplayName(Uri uri) {
+        try (Cursor cursor = getContentResolver().query(uri, null, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                if (index >= 0) return cursor.getString(index);
+            }
+        } catch (Exception ignored) { }
+        return uri.getLastPathSegment() == null ? getString(R.string.unknown_file) : uri.getLastPathSegment();
+    }
+
+    private String getVideoDuration(Uri uri) {
+        MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+        try {
+            retriever.setDataSource(this, uri);
+            String raw = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
+            if (raw == null) return getString(R.string.duration_unknown);
+            long seconds = Long.parseLong(raw) / 1000L;
+            return String.format(Locale.getDefault(), "%02d:%02d:%02d", seconds / 3600, (seconds % 3600) / 60, seconds % 60);
+        } catch (Exception e) {
+            return getString(R.string.duration_unavailable);
+        } finally {
+            try { retriever.release(); } catch (Exception ignored) { }
+        }
+    }
+
+    private void addUnavailableMode(LinearLayout root, int label, int message) {
         Button button = new Button(this);
         button.setText(label);
         button.setContentDescription(getString(label) + ". " + getString(R.string.not_available_yet));
