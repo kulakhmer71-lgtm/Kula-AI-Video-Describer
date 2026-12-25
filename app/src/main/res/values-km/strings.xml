@@ -156,4 +156,15 @@
     <string name="offline_asr_run_failed">ការស្គាល់សំឡេងនិយាយ Offline បរាជ័យ។</string>
     <string name="offline_asr_run_failed_detail">កំហុសពេលស្គាល់សំឡេងនិយាយ Offline៖ %1$s</string>
     <string name="offline_asr_checking">កំពុងពិនិត្យម៉ូឌែលស្គាល់សំឡេង Offline ដែលបានដំឡើងនៅក្នុងផ្ទៃខាងក្រោយ។</string>
+
+    <string name="backend_translation_consent">ខ្ញុំយល់ព្រមផ្ញើតែអត្ថបទសន្ទនាដែលបានស្គាល់រួច ទៅ Backend ដែលខ្ញុំបានកំណត់ ដើម្បីបកប្រែជាភាសាខ្មែរ។</string>
+    <string name="backend_translation_consent_accessibility">ការយល់ព្រមសម្រាប់លើកនេះ ដើម្បីផ្ញើតែអត្ថបទសន្ទនាដែលបានស្គាល់រួច មិនមែនវីដេអូ ឬសំឡេងដើមទេ ទៅ Backend ដែលបានកំណត់ ដើម្បីបកប្រែជាភាសាខ្មែរ។ បិទជាលំនាំដើម។</string>
+    <string name="backend_translate_button">បកប្រែអត្ថបទសន្ទនាជាភាសាខ្មែរ</string>
+    <string name="backend_translate_accessibility">ផ្ញើតែអត្ថបទសន្ទនាដែលបានស្គាល់រួច ទៅ Backend HTTPS ដែលបានកំណត់ ដើម្បីបកប្រែជាភាសាខ្មែរព្យាក្រឹត្យ។ រក្សាពេលវេលាដើម និងលេខសម្គាល់អ្នកនិយាយ។ មិនផ្ញើវីដេអូ ឬសំឡេងដើមទេ។</string>
+    <string name="backend_translation_processing">កំពុងបកប្រែអត្ថបទសន្ទនាទៅជាភាសាខ្មែរ។ មិនមានវីដេអូ ឬសំឡេងដើមត្រូវបានផ្ញើទេ។</string>
+    <string name="backend_translation_complete">ការបកប្រែអត្ថបទសន្ទនាជាភាសាខ្មែរបានបញ្ចប់។</string>
+    <string name="backend_translation_failed">ការបកប្រែអត្ថបទសន្ទនាជាភាសាខ្មែរបរាជ័យ។</string>
+    <string name="backend_translation_failed_detail">ការបកប្រែភាសាខ្មែរបរាជ័យ៖ %1$s</string>
+    <string name="backend_translation_no_transcript">សូមស្គាល់សំឡេងនិយាយជាមុនសិន។ មិនទាន់មានអត្ថបទសន្ទនាសម្រាប់បកប្រែទេ។</string>
+    <string name="backend_translation_consent_required">សូមធីកប្រអប់យល់ព្រមសម្រាប់លើកនេះ មុនពេលផ្ញើអត្ថបទសន្ទនាទៅបកប្រែ។ មិនមានអត្ថបទត្រូវបានផ្ញើទេ។</string>
 </resources>
