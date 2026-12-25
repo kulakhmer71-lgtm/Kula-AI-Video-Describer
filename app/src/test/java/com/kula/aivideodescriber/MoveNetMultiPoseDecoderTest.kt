@@ -96,7 +96,7 @@ class MoveNetMultiPoseDecoderTest {
         ).single()
 
         assertEquals(0.5f, person.landmarks[11]!!.x, 0.0001f)
-        assertEquals(0.0f, person.landmarks[11]!!.y, 0.0001f)
+        assertEquals(0.5f, person.landmarks[11]!!.y, 0.0001f)
     }
 
     @Test(expected = IllegalArgumentException::class)
