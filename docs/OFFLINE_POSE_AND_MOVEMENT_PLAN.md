@@ -115,3 +115,13 @@ Next validation gates:
 `OfflinePoseVideoAnalyzer` now connects the existing `AndroidVideoFrameExtractor` and `VideoFrameSamplingPlan` to the new MoveNet engine, multi-person tracker, and temporal arm-event reducer. It processes one bounded frame at a time, preserves source timestamps, recycles frames through the extractor's ownership contract, reports progress even when no people are detected, and stops between frames on cancellation.
 
 This is a callable pipeline component, not yet connected to the app's main analysis button or result/narration UI. It currently reports only conservative arm raise/lower events; it does not yet describe walking, posture transitions, object interaction, detailed hand gestures, or scene semantics. The existing SmolVLM2 analyzer and audio ASR pipeline are not fused with these events yet.
+## App UI integration progress
+
+The main Android screen now exposes an accessible experimental MoveNet section with:
+- live-region model status;
+- download, safe cancellation/resume, and delete controls for the 5.3 MB pinned model;
+- an analyze action enabled only when a video is selected and the model passes SHA-256 verification;
+- between-frame analysis cancellation;
+- timestamped event output and a TalkBack-accessible spoken-result action using the device TTS.
+
+The UI text explicitly limits the current result to left/right arm raising and lowering, warns that other actions may be missed, and states that the video is processed locally. This is not yet a complete video description and does not fuse scene descriptions, dialogue, OCR, or Khmer dubbing.
