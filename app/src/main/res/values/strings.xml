@@ -131,4 +131,28 @@
     <string name="offline_audio_timeline_loud">Loud audio</string>
     <string name="offline_audio_timeline_limit">This measures audio level only. It cannot confirm speech, music, a human voice, or the sound source. Analysis is performed on this device.</string>
     <string name="offline_audio_timeline_partial">Only the beginning of the audio was analyzed because of the test limit: %1$s</string>
+
+    <string name="offline_asr_heading">Offline Khmer and English speech recognition</string>
+    <string name="offline_asr_help">Karna-base is an optional on-device speech recognition model. The first download is large (hundreds of MB) and requires internet and storage. After installation, audio is decoded and transcribed locally. This model recognizes Khmer and English speech; it does not translate, identify speakers, or describe video scenes. The offline test is limited to the first two minutes.</string>
+    <string name="offline_asr_not_downloaded">Karna ASR model is not installed.</string>
+    <string name="offline_asr_installed">Karna ASR model is installed and its files passed SHA-256 checks.</string>
+    <string name="offline_asr_download_button">Download offline speech model</string>
+    <string name="offline_asr_download_accessibility">Download the Karna-base Khmer and English speech recognition model into private app storage. The model is several hundred megabytes. Downloads can resume after interruption. Audio stays on this device during recognition.</string>
+    <string name="offline_asr_downloading">Downloading the Karna speech model. You can wait here; interrupted downloads can resume.</string>
+    <string name="offline_asr_progress">Downloading %1$s: %2$d percent.</string>
+    <string name="offline_asr_progress_unknown">Downloading %1$s. Progress total is not available yet.</string>
+    <string name="offline_asr_download_complete">Offline Karna speech model downloaded and verified.</string>
+    <string name="offline_asr_download_failed">Offline speech model download failed.</string>
+    <string name="offline_asr_download_failed_detail">Could not install the offline speech model: %1$s</string>
+    <string name="offline_asr_run_button">Recognize speech in the selected video offline</string>
+    <string name="offline_asr_run_accessibility">Decode up to the first two minutes of video audio locally, then recognize Khmer and English speech with the installed Karna-base ONNX model. No audio is uploaded. Results include approximate time ranges.</string>
+    <string name="offline_asr_running">Recognizing speech locally. This may take some time.</string>
+    <string name="offline_asr_transcript_title">Offline speech recognition results (Karna-base):</string>
+    <string name="offline_asr_no_speech">No speech text was recognized in the processed audio.</string>
+    <string name="offline_asr_complete_note">Audio processed: %1$d seconds. Decoder status: %2$s.</string>
+    <string name="offline_asr_partial_note">Audio processed: %1$d seconds. Processing stopped at a configured limit: %2$s.</string>
+    <string name="offline_asr_privacy_note">Audio was processed on this device and was not uploaded. Recognition is not speaker identification or translation.</string>
+    <string name="offline_asr_recognition_complete">Offline Khmer and English speech recognition finished.</string>
+    <string name="offline_asr_run_failed">Offline speech recognition failed.</string>
+    <string name="offline_asr_run_failed_detail">Offline speech recognition error: %1$s</string>
 </resources>
