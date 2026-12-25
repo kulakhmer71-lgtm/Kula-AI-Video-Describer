@@ -120,6 +120,7 @@ See [FACIAL_CUES_AND_AFFECT_ENGINEERING_PLAN.md](FACIAL_CUES_AND_AFFECT_ENGINEER
 - [x] Specify multi-cue facial-expression, body-language, and cautious apparent-affect analysis requirements.
 - [x] Add persistent TalkBack-accessible adult-scene setting with independent stored preference and expose it with direct-description and explicit-language controls in the main settings UI (ON/OFF device verification remains pending).
 - [x] Add a separate `describe_adult_scenes` flag to the Khmer narration API contract; default it off and enforce factual, clinical, non-graphic narration when enabled, with an age-uncertainty safety guard and regression tests.
+- [x] Pass the saved adult-scene preference into the experimental offline frame-description prompt in Khmer and English; this is prompt guidance for sampled frames, not a validated age detector or full-video classifier.
 - [ ] Connect the Android adult-scene preference to a complete evidence-backed narration workflow; the current app does not yet produce scene events for the composer.
 - [ ] Verify adult-scene setting ON/OFF behavior on supported Android devices and confirm it does not disable other analysis features.
 - [x] Add provider-neutral evidence data models for facial, gaze/head, posture/motion, gesture, interaction-response, and vocal-prosody cues; keep cues separate from uncertain affect interpretation.
