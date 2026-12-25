@@ -132,6 +132,10 @@
     <string name="offline_report_limitations">ការសាកល្បង Offline នេះមិនទាន់ស្គាល់សំឡេងនិយាយ បកប្រែជាខ្មែរ ពិពណ៌នាឈុតឆាក សម្គាល់អ្នកនិយាយ ឬអានអក្សរខ្មែរទេ។ ម៉ូដែល AI ទាំងនោះមិនទាន់បានភ្ជាប់។ គ្មានវីដេអូ ឬសំឡេងណាមួយត្រូវបានផ្ញើចេញទេ។</string>
     <string name="offline_ocr_run_button">ស្គាល់អក្សរនៅស៊ុមដំបូងនៃវីដេអូ</string>
     <string name="offline_ocr_run_accessibility">ដំណើរការម៉ូឌែល OCR ទាំងពីរនៅក្នុងទូរស័ព្ទនេះទាំងស្រុង។ ស្រង់ស៊ុមវីដេអូដំបូងដែលអាចរកបាន រកតំបន់អក្សរ ហើយអានអក្សរខ្មែរ ឬឡាតាំង។ មិនផ្ញើវីដេអូទៅក្រៅទេ។ កំណែដំបូងនេះប្រើប្រអប់អក្សរត្រង់។</string>
+    <string name="offline_ocr_cancel_button">បោះបង់ការស្គាល់អត្ថបទ Offline</string>
+    <string name="offline_ocr_cancel_accessibility">បោះបង់ការងារស្គាល់អត្ថបទក្នុងវីដេអូដែលកំពុងដំណើរការ។ រូបភាពបច្ចុប្បន្នអាចបញ្ចប់មុនពេលប្រព័ន្ធឈប់។ មិនមានការផ្ញើវីដេអូ ឬរូបភាពទៅក្រៅទេ។</string>
+    <string name="offline_ocr_cancelling">កំពុងបោះបង់ការស្គាល់អត្ថបទ Offline។ សូមរង់ចាំ។</string>
+    <string name="offline_ocr_cancelled">បានបោះបង់ការស្គាល់អត្ថបទ Offline។</string>
     <string name="offline_ocr_running">កំពុងស្គាល់អក្សរពីស៊ុមដំបូងនៃវីដេអូដោយមិនប្រើអ៊ីនធឺណិត។ សូមរង់ចាំបន្តិច។</string>
     <string name="offline_ocr_frame_failed">មិនអាចស្រង់ស៊ុមរូបភាពពីវីដេអូនេះបានទេ។</string>
     <string name="offline_ocr_no_text">មិនបានរកឃើញអក្សរដែលអាចអានបាននៅក្នុងស៊ុមដំបូងនៃវីដេអូទេ។</string>
