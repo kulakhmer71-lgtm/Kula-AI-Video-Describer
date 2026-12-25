@@ -120,4 +120,15 @@
 
     <string name="offline_timeline_visual_change">ភាពខុសគ្នានៃរូបភាពពីស៊ុមមុន៖ %1$d ភាគរយ។ វាអាចបណ្តាលមកពីចលនា ការផ្លាស់ទីកាមេរ៉ា ពន្លឺ ឬការប្តូរឈុតឆាក។</string>
     <string name="offline_timeline_scene_change">អាចមានការប្តូរឈុតឆាក៖ មាន %1$d ភាគរយនៃភីកសែលដែលបានផ្លាស់ប្តូរយ៉ាងច្បាស់។ នេះគ្រាន់តែជាការប៉ាន់ស្មានតាមរូបភាព មិនមែនជាហេតុការណ៍ដែលបានបញ្ជាក់ទេ។</string>
+
+    <string name="offline_audio_timeline_title">ការវិភាគកម្រិតសំឡេង Offline តាមពេលវេលា៖</string>
+    <string name="offline_audio_timeline_no_track">វីដេអូនេះមិនមានផ្លូវសំឡេងដែលអាចអានបានទេ។</string>
+    <string name="offline_audio_timeline_unsupported">ទម្រង់ PCM នៃសំឡេងនេះមិនទាន់គាំទ្រសម្រាប់ការគណនាកម្រិតសំឡេងទេ។</string>
+    <string name="offline_audio_timeline_interval">វិនាទី %1$d៖ %2$s (កម្រិត RMS %3$d ភាគរយ)</string>
+    <string name="offline_audio_timeline_silence">ស្ងាត់ ឬសំឡេងទាបខ្លាំង</string>
+    <string name="offline_audio_timeline_low">សំឡេងស្រាល</string>
+    <string name="offline_audio_timeline_medium">សំឡេងមធ្យម</string>
+    <string name="offline_audio_timeline_loud">សំឡេងខ្លាំង</string>
+    <string name="offline_audio_timeline_limit">លទ្ធផលនេះវាស់តែកម្រិតសំឡេង មិនអាចបញ្ជាក់ថាជាសំឡេងនិយាយ តន្ត្រី សំឡេងមនុស្ស ឬប្រភពសំឡេងអ្វីបានទេ។ ការវិភាគធ្វើក្នុងទូរស័ព្ទ។</string>
+    <string name="offline_audio_timeline_partial">បានវិភាគតែផ្នែកដំបូងនៃសំឡេង ដោយសារដែនកំណត់ការសាកល្បង៖ %1$s</string>
 </resources>
