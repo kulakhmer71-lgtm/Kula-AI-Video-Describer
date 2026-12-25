@@ -168,4 +168,27 @@
     <string name="backend_translation_failed_detail">Khmer translation failed: %1$s</string>
     <string name="backend_translation_no_transcript">Recognize speech first. There is no transcript to translate yet.</string>
     <string name="backend_translation_consent_required">Please confirm the one-time consent to send transcript text for Khmer translation. No text was sent.</string>
+
+    <string name="offline_vision_heading">Optional offline visual understanding model</string>
+    <string name="offline_vision_help">This optional model is about 363 MB and needs internet for its first download. It is stored in private app storage. Downloads can resume after interruption, can be cancelled, and the model can be deleted to free storage. The file is verified with SHA-256. Important: the model is not connected to video analysis yet, and reliable Khmer output has not been validated. Downloading it does not mean scene descriptions are ready.</string>
+    <string name="offline_vision_checking">Checking the installed offline visual model.</string>
+    <string name="offline_vision_not_downloaded">The optional visual model is not installed.</string>
+    <string name="offline_vision_installed">The 363 MB visual model is installed and passed SHA-256 verification. Video analysis integration is not ready yet.</string>
+    <string name="offline_vision_download_button">Download optional visual model (363 MB)</string>
+    <string name="offline_vision_download_accessibility">Download the optional SmolVLM2 visual model, approximately 363 megabytes, from the pinned official model revision into private app storage. The app verifies the exact file size and SHA-256 checksum. The download can resume after interruption, can be cancelled, and the model can be deleted. This does not upload any video. The model is not yet connected to video analysis and Khmer output quality is not validated.</string>
+    <string name="offline_vision_downloading">Downloading the optional visual model. The file is about 363 megabytes. You can cancel the download.</string>
+    <string name="offline_vision_progress">Offline visual model download: %1$d percent.</string>
+    <string name="offline_vision_cancel_button">Cancel model download</string>
+    <string name="offline_vision_cancel_accessibility">Cancel the current offline visual model download. Any safe partial download is kept so it can resume later.</string>
+    <string name="offline_vision_cancelling">Cancelling the download safely. Please wait.</string>
+    <string name="offline_vision_cancelled">The model download was cancelled. Any safe partial file can be resumed later.</string>
+    <string name="offline_vision_download_complete">The offline visual model was downloaded and its SHA-256 checksum was verified. Video analysis integration is not ready yet.</string>
+    <string name="offline_vision_download_failed">Offline visual model download failed.</string>
+    <string name="offline_vision_download_failed_detail">Could not download or verify the offline visual model: %1$s</string>
+    <string name="offline_vision_verification_failed">The offline visual model did not pass installation verification.</string>
+    <string name="offline_vision_delete_button">Delete visual model and free storage</string>
+    <string name="offline_vision_delete_accessibility">Delete the installed optional visual model and its verification marker from this app's private storage to free about 363 megabytes. This does not delete videos or other offline models.</string>
+    <string name="offline_vision_deleted">The optional visual model was deleted from private app storage.</string>
+    <string name="offline_vision_delete_failed">Could not delete the visual model: %1$s</string>
+
 </resources>
