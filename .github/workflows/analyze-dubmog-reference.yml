@@ -14,13 +14,14 @@ permissions:
 jobs:
   inspect-reference:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
       - name: Verify reference archive
         run: |
+          set -euo pipefail
           test -f com.dubmog.app_2.3.13.zip
           sha256sum com.dubmog.app_2.3.13.zip
           unzip -t com.dubmog.app_2.3.13.zip
@@ -29,16 +30,20 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y apktool unzip
+          if apt-cache show jadx >/dev/null 2>&1; then
+            sudo apt-get install -y jadx
+          else
+            echo "JADX package unavailable; DEX string and Smali inspection will still run."
+          fi
 
-      - name: Inspect archive without executing its contents
+      - name: Inventory and safely extract reference archive
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p inspection/input inspection/extracted inspection/report
-          cp com.dubmog.app_2.3.13.zip inspection/input/
+          mkdir -p inspection/extracted inspection/report
           python3 - <<'PY'
           import hashlib, pathlib, zipfile
-          src = pathlib.Path("inspection/input/com.dubmog.app_2.3.13.zip")
+          src = pathlib.Path("com.dubmog.app_2.3.13.zip")
           out = pathlib.Path("inspection/extracted")
           report = pathlib.Path("inspection/report/archive-inventory.txt")
           lines = [f"Archive: {src.name}", f"Size: {src.stat().st_size} bytes",
@@ -46,67 +51,87 @@ jobs:
           with zipfile.ZipFile(src) as z:
               for item in z.infolist():
                   lines.append(f"{item.file_size:>12} bytes  {item.filename}")
-                  # Extract only APKs, nested ZIPs and text/XML metadata; reject path traversal.
                   p = pathlib.PurePosixPath(item.filename)
-                  if p.is_absolute() or ".." in p.parts:
-                      continue
-                  if item.is_dir():
+                  if p.is_absolute() or ".." in p.parts or item.is_dir():
                       continue
                   if item.filename.lower().endswith((".apk", ".zip", ".txt", ".xml", ".json")):
                       dest = out.joinpath(*p.parts)
                       dest.parent.mkdir(parents=True, exist_ok=True)
                       dest.write_bytes(z.read(item))
-          report.write_text("\\n".join(lines), encoding="utf-8")
+          report.write_text("\n".join(lines) + "\n", encoding="utf-8")
           PY
-
           find inspection/extracted -type f -name '*.apk' -print0 > inspection/report/apk-files.list
-          if [ -s inspection/report/apk-files.list ]; then
+          {
+            echo "# DubMog archive inventory"
+            echo
+            echo "- File entries: $(grep -c ' bytes  ' inspection/report/archive-inventory.txt || true)"
+            echo "- Nested APK files: $(tr -cd '\0' < inspection/report/apk-files.list | wc -c)"
+            echo
+            echo "First 250 archive entries:"
+            sed -n '1,254p' inspection/report/archive-inventory.txt
+          } > inspection/report/REPORT.md
+
+      - name: Decompile APKs for static review only
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -s inspection/report/apk-files.list ]; then
+            echo "No nested APK found. Archive inventory is the current result." >> inspection/report/REPORT.md
+          else
             while IFS= read -r -d '' apk; do
               base="$(basename "$apk" .apk)"
               out="inspection/report/$base"
-              mkdir -p "$out"
-              echo "## APK: $apk" >> inspection/report/summary.md
-              sha256sum "$apk" >> inspection/report/summary.md
-              apktool d -f -s "$apk" -o "$out/decoded" >> inspection/report/apktool.log 2>&1 || true
-              if [ -f "$out/decoded/AndroidManifest.xml" ]; then
-                cp "$out/decoded/AndroidManifest.xml" "$out/AndroidManifest.xml"
-              fi
-              find "$apk" -maxdepth 0 -type f >/dev/null
-              unzip -Z1 "$apk" > "$out/apk-entry-list.txt" || true
               mkdir -p "$out/strings"
+              echo "## APK: $apk" >> inspection/report/REPORT.md
+              sha256sum "$apk" >> inspection/report/REPORT.md
+
+              apktool d -f "$apk" -o "$out/apktool" > "$out/apktool.log" 2>&1 || true
+              if [ -f "$out/apktool/AndroidManifest.xml" ]; then
+                cp "$out/apktool/AndroidManifest.xml" "$out/AndroidManifest.xml"
+              fi
+
+              unzip -Z1 "$apk" > "$out/apk-entry-list.txt"
+              : > "$out/strings/candidates.txt"
               while IFS= read -r entry; do
                 case "$entry" in
                   classes*.dex|lib/*/*.so|assets/*)
-                    mkdir -p "$out/strings/$(dirname "$entry")"
                     unzip -p "$apk" "$entry" 2>/dev/null | strings -a -n 5 >> "$out/strings/candidates.txt" || true
                     ;;
                 esac
               done < "$out/apk-entry-list.txt"
               grep -Eai 'speechrecognizer|texttospeech|translate|translation|khmer|km-KH|gemini|proxyTTS|proxyTranslate|mlkit|speaker|diariz|voice|tts|api\.' "$out/strings/candidates.txt" > "$out/strings/relevant-hits.txt" || true
+
+              if command -v jadx >/dev/null 2>&1; then
+                jadx --no-res -d "$out/jadx-java" "$apk" > "$out/jadx.log" 2>&1 || true
+                echo "- JADX Java-like decompilation: $([ -d "$out/jadx-java" ] && echo available || echo unavailable)" >> inspection/report/REPORT.md
+              else
+                echo "- JADX unavailable; inspect Smali under apktool/." >> inspection/report/REPORT.md
+              fi
+              echo "- APK entries: $(wc -l < "$out/apk-entry-list.txt")" >> inspection/report/REPORT.md
+              echo "- DEX/native/assets string candidates: $(wc -l < "$out/strings/candidates.txt")" >> inspection/report/REPORT.md
+              echo "- Relevant keyword matches: $(wc -l < "$out/strings/relevant-hits.txt")" >> inspection/report/REPORT.md
+              echo >> inspection/report/REPORT.md
             done < inspection/report/apk-files.list
-          else
-            echo "No nested APK was found. Review archive-inventory.txt to identify the archive format." > inspection/report/summary.md
           fi
 
           {
-            echo "# DubMog reference static-inspection report"
+            echo "## Static inspection safety and limits"
             echo
-            echo "- Inspection type: static only; no APK or bundled executable was run."
-            echo "- Input archive: com.dubmog.app_2.3.13.zip"
-            echo "- Archive SHA-256:"
-            sha256sum com.dubmog.app_2.3.13.zip
+            echo "- No APK or bundled executable was launched."
+            echo "- JADX output, when available, is an approximate decompilation, not the original source project."
+            echo "- Server-side code, private APIs, and remote model weights are not contained in an APK."
+            echo "- Do not copy or reuse proprietary code/assets unless the owner's permission or license explicitly allows it."
             echo
-            echo "## Archive inventory"
-            cat inspection/report/archive-inventory.txt
-            echo
-            echo "## APK inspection summary"
-            cat inspection/report/summary.md 2>/dev/null || true
-            echo
-            echo "## Relevant string matches"
+            echo "## Keyword matches"
             find inspection/report -name relevant-hits.txt -print
-          } > inspection/report/REPORT.md
+            while IFS= read -r file; do
+              echo
+              echo "### $file"
+              sed -n '1,500p' "$file"
+            done < <(find inspection/report -name relevant-hits.txt -type f)
+          } >> inspection/report/REPORT.md
 
-      - name: Upload inspection report
+      - name: Upload static inspection results
         uses: actions/upload-artifact@v4
         with:
           name: DubMog-Static-Inspection-Report
