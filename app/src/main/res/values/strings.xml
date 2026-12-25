@@ -114,6 +114,7 @@
 
     <string name="offline_timeline_summary">Chronological frame samples: %1$d, spaced about %2$d seconds apart (up to five minutes).</string>
     <string name="offline_timeline_ocr_unavailable">OCR models are not installed, so on-screen text was not recognized.</string>
+    <string name="offline_timeline_truncated">Only the first five minutes were sampled because the frame limit was reached. Later parts of this video were not analyzed.</string>
     <string name="offline_timeline_frame">Sample %1$d at %2$s seconds:</string>
     <string name="offline_timeline_no_text">No readable text detected in this sampled frame.</string>
     <string name="offline_timeline_limitations">This timeline reports sampled frames and on-device OCR only. It does not yet identify people, body parts, gestures, actions, emotions, objects, or scene meaning. Unsampled moments may be missed. All processing is local; no video is uploaded.</string>
