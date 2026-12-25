@@ -74,10 +74,8 @@ object OfflineAsrModelStore {
 
         val graphFile = verifiedPayload(directory, graphName, files, MAX_MODEL_BYTES)
         val vocabFile = verifiedPayload(directory, vocabName, files, MAX_VOCAB_BYTES)
-        val vocabJson = JSONObject("{\"pieces\":[]}").let {
-            // The official vocab.json is a JSON array, not an object.
-            org.json.JSONArray(vocabFile.readText(Charsets.UTF_8))
-        }
+        // The official Karna vocabulary is a JSON array in token-id order.
+        val vocabJson = org.json.JSONArray(vocabFile.readText(Charsets.UTF_8))
         require(vocabJson.length() in 9_000..10_000) {
             "Karna vocabulary has an unexpected number of tokens."
         }
