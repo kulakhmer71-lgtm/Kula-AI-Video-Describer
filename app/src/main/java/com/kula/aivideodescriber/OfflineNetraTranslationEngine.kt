@@ -10,8 +10,6 @@ import com.sentencepiece.Scoring
 import com.sentencepiece.SentencePieceAlgorithm
 import java.nio.FloatBuffer
 import java.nio.LongBuffer
-import java.text.Normalizer
-import java.util.Locale
 import java.util.concurrent.CancellationException
 
 /**
@@ -83,10 +81,7 @@ class OfflineNetraTranslationEngine(context: Context) : AutoCloseable {
         sourceText: String,
         isCancelled: () -> Boolean
     ): String {
-        val normalized = Normalizer.normalize(sourceText, Normalizer.Form.NFC)
-            .replace(Regex("\\s+"), " ")
-            .trim()
-            .lowercase(Locale.ROOT)
+        val normalized = NetraTranslationText.normalizeEnglishSource(sourceText)
         val inputText = "${bundle.targetLanguageMarker} $normalized"
         val inputIds = tokenizer.encodeNormalized(inputText, tokenizerAlgorithm)
             .take(bundle.maxInputTokens)
@@ -255,9 +250,7 @@ class OfflineNetraTranslationEngine(context: Context) : AutoCloseable {
 
     private fun decodeKhmer(ids: List<Int>): String {
         val text = tokenizer.decodeSmart(ids)
-        return desegmentKhmer(text)
-            .replace(Regex("\\s+"), " ")
-            .trim()
+        return NetraTranslationText.desegmentKhmer(text)
     }
 
     override fun close() {
@@ -280,10 +273,6 @@ class OfflineNetraTranslationEngine(context: Context) : AutoCloseable {
             return bestIndex
         }
 
-        private fun desegmentKhmer(text: String): String {
-            val khmer = "ក-៿᧠-᧿"
-            return Regex("(?<=[$khmer]) +(?=[$khmer])").replace(text, "")
-        }
     }
 }
 
