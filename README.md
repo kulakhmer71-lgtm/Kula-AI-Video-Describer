@@ -39,6 +39,10 @@ This is an active engineering foundation, not a finished end-user application.
 - This is speech-to-text only. It does not translate English, identify speakers, separate overlapping voices, or describe video scenes. The current UI reports approximate segment time ranges. It is an initial integration and still requires validation against real Khmer/English recordings and physical Android devices.
 - Karna is released under Apache-2.0. Its upstream model card notes that two corpora in the training mix have unsettled terms (one without a declared licence and one marked research-only); review the upstream attribution/terms before commercial distribution.
 
+### Optional offline visual model installer
+- Added an optional SmolVLM2-500M model installer (about 363 MB) using a pinned Hugging Face revision, exact file-size limit, SHA-256 verification, resumable HTTP Range downloads, cancellation, and deletion from app-private storage.
+- The installer and accessible status controls are integrated, but the model is not yet loaded by LiteRT-LM or connected to sampled video frames. Khmer generation quality is unvalidated; downloading the model does not enable AI scene descriptions. Do not claim this feature is ready until inference, language-quality, privacy, performance, and device tests pass.
+
 ### Experimental offline video analysis
 - Chronological frame sampling, optional Anaksor Khmer/English OCR, image-change estimates, and a bounded first-60-second one-second audio-energy timeline are available as diagnostic foundations. They do not yet identify people, actions, speech, speakers, or sound sources.
 - Anaksor OCR model files are downloaded on demand into app-private storage, are not bundled in the APK, and are SHA-256 checked against a pinned upstream revision. Interrupted model downloads now resume with HTTP Range where supported; if the server ignores Range, the download restarts safely. Partial files are size-bounded and never loaded as models.
