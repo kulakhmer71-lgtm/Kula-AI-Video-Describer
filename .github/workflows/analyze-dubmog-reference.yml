@@ -206,17 +206,33 @@ jobs:
       - name: Print key findings in job log
         shell: bash
         run: |
-          set -euo pipefail
-          echo "===== DUBMOG APK SUMMARY ====="
-          find inspection/report/decompiled -name AndroidManifest.xml -type f -maxdepth 4 -print -exec grep -E 'manifest |uses-sdk|uses-permission|application ' {} \\; | head -n 160 || true
-          echo "===== APK CONTENTS ====="
-          find inspection/report/decompiled -name apk-entry-list.txt -type f -exec grep -E 'classes[0-9]*\\.dex|lib/[^/]+/[^/]+\\.so|assets/' {} \\; | head -n 220 || true
-          echo "===== DEX/NATIVE/ASSET KEYWORD HITS ====="
-          find inspection/report/decompiled -name relevant-hits.txt -type f -exec sh -c 'echo "--- $1"; sed -n "1,400p" "$1"' _ {} \\;
-          echo "===== APKTOOL STATUS ====="
-          find inspection/report/decompiled -name apktool.log -type f -exec sh -c 'echo "--- $1"; tail -n 60 "$1"' _ {} \\;
-          echo "===== REPORT DETAILS ====="
-          sed -n '1,260p' inspection/report/REPORT-DETAILS.md
+          python3 - <<'PY'
+          import pathlib
+          root = pathlib.Path("inspection/report/decompiled")
+          print("===== APK SUMMARY =====")
+          for p in root.rglob("AndroidManifest.xml"):
+              print("---", p)
+              for line in p.read_text(errors="replace").splitlines():
+                  if any(x in line for x in ("<manifest", "<uses-sdk", "<uses-permission", "<application")):
+                      print(line[:500])
+          print("===== APK ENTRY TYPES =====")
+          for p in root.rglob("apk-entry-list.txt"):
+              print("---", p)
+              for line in p.read_text(errors="replace").splitlines():
+                  if line.endswith(".dex") or ".so" in line or line.startswith("assets/"):
+                      print(line)
+          print("===== RELEVANT STRING HITS =====")
+          for p in root.rglob("relevant-hits.txt"):
+              print("---", p)
+              print("\\n".join(p.read_text(errors="replace").splitlines()[:350]))
+          print("===== APKTOOL LOGS =====")
+          for p in root.rglob("apktool.log"):
+              print("---", p)
+              print("\\n".join(p.read_text(errors="replace").splitlines()[-60:]))
+          print("===== REPORT DETAILS =====")
+          p = pathlib.Path("inspection/report/REPORT-DETAILS.md")
+          print(p.read_text(errors="replace")[:30000] if p.exists() else "Missing report details")
+          PY
 
       - name: Upload static inspection results
         uses: actions/upload-artifact@v4
