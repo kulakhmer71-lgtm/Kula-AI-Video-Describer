@@ -67,7 +67,7 @@
     <string name="backend_failed">Backend transcription failed. No result was received.</string>
     <string name="backend_failed_detail">Error: %1$s</string>
     <string name="offline_ocr_heading">Offline Khmer OCR models</string>
-    <string name="offline_ocr_help">Download the Anaksor Khmer text recognition models once. The model graphs and Khmer character dictionary are stored privately on this device (about 95 MB). After verification, you can test offline text recognition on the first available frame of a selected video. This early OCR pipeline uses axis-aligned text regions; rotated or curved text may be missed.</string>
+    <string name="offline_ocr_help">Download the Anaksor Khmer text recognition models once. The model graphs and Khmer character dictionary are stored privately on this device (about 95 MB). After verification, offline video scans automatically recognize text in sampled frames. The app checks installed models again each time it starts. This early OCR pipeline uses axis-aligned text regions; rotated or curved text may be missed.</string>
     <string name="offline_ocr_not_downloaded">OCR models have not been verified on this device.</string>
     <string name="offline_ocr_download_button">Download or verify OCR models</string>
     <string name="offline_ocr_download_accessibility">Download the two Anaksor Khmer OCR model graphs and the Khmer character dictionary over HTTPS, verify their SHA-256 checksums, and store them privately on this device. This does not upload your video and does not yet perform OCR.</string>
@@ -85,8 +85,8 @@
     <string name="offline_ocr_models_load_failed">Could not load one or both OCR model graphs.</string>
     <string name="offline_ocr_models_load_failed_detail">OCR model loading failed: %1$s</string>
     <string name="offline_ocr_verification_failed">The downloaded OCR models could not be verified.</string>
-    <string name="offline_scan_button">Run offline media test</string>
-    <string name="offline_scan_accessibility">Analyze the selected video locally without internet. This tests video metadata, frame decoding, and audio decoding only; it does not generate AI scene descriptions or transcripts.</string>
+    <string name="offline_scan_button">Run offline video scan</string>
+    <string name="offline_scan_accessibility">Scan the selected video locally without an API key. This checks media metadata, samples up to five minutes of video, recognizes on-screen text when the OCR model is installed, and measures up to 60 seconds of audio level. It does not understand actions or generate scene descriptions.</string>
     <string name="offline_scan_running">Testing the selected video locally. No media is uploaded.</string>
     <string name="offline_scan_complete">Offline media test completed.</string>
     <string name="offline_scan_failed">Offline media test failed.</string>
@@ -112,7 +112,7 @@
     <string name="offline_ocr_run_failed">Offline OCR could not process this video frame.</string>
     <string name="offline_ocr_run_failed_detail">Offline OCR failed: %1$s</string>
 
-    <string name="offline_timeline_summary">Chronological frame samples: %1$d, spaced about %2$d seconds apart.</string>
+    <string name="offline_timeline_summary">Chronological frame samples: %1$d, spaced about %2$d seconds apart (up to five minutes).</string>
     <string name="offline_timeline_ocr_unavailable">OCR models are not installed, so on-screen text was not recognized.</string>
     <string name="offline_timeline_frame">Sample %1$d at %2$s seconds:</string>
     <string name="offline_timeline_no_text">No readable text detected in this sampled frame.</string>
