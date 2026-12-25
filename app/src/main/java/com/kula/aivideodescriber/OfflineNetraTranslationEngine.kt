@@ -5,7 +5,6 @@ import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
 import com.sentencepiece.Model
-import com.sentencepiece.ResultBuilderImpl
 import com.sentencepiece.Scoring
 import com.sentencepiece.SentencePieceAlgorithm
 import java.nio.FloatBuffer
@@ -66,7 +65,11 @@ class OfflineNetraTranslationEngine(context: Context) : AutoCloseable {
             if (isCancelled()) throw CancellationException("Offline translation was cancelled.")
             val source = segment.text.trim()
             if (source.isBlank()) continue
-            val output = translateSentence(source, isCancelled)
+            val output = if (NetraTranslationText.isPredominantlyKhmer(source)) {
+                source
+            } else {
+                translateSentence(source, isCancelled)
+            }
             translated += TranslatedSegment(
                 startMs = segment.startMs,
                 endMs = segment.endMs,
