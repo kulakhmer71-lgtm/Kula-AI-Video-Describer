@@ -120,4 +120,15 @@
 
     <string name="offline_timeline_visual_change">Visual difference from the previous sample: %1$d percent. This may reflect movement, camera changes, lighting, or a scene transition.</string>
     <string name="offline_timeline_scene_change">Possible scene transition: %1$d percent of sampled pixels changed significantly. This is an image-based estimate, not a confirmed event.</string>
+
+    <string name="offline_audio_timeline_title">Offline audio-level timeline:</string>
+    <string name="offline_audio_timeline_no_track">This video has no readable audio track.</string>
+    <string name="offline_audio_timeline_unsupported">This PCM audio encoding is not supported for level analysis.</string>
+    <string name="offline_audio_timeline_interval">Second %1$d: %2$s (RMS level %3$d percent)</string>
+    <string name="offline_audio_timeline_silence">Silence or very low audio</string>
+    <string name="offline_audio_timeline_low">Low audio</string>
+    <string name="offline_audio_timeline_medium">Moderate audio</string>
+    <string name="offline_audio_timeline_loud">Loud audio</string>
+    <string name="offline_audio_timeline_limit">This measures audio level only. It cannot confirm speech, music, a human voice, or the sound source. Analysis is performed on this device.</string>
+    <string name="offline_audio_timeline_partial">Only the beginning of the audio was analyzed because of the test limit: %1$s</string>
 </resources>
