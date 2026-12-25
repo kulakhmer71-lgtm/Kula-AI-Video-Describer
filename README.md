@@ -68,3 +68,14 @@ Support depends on source-app restrictions, DRM, device resources, network acces
 
 ## Security
 Provider credentials must remain on the backend and must never be embedded in the Android APK. Do not commit API keys, signing keys, private user videos, or personal recordings. Cloud processing must not begin without clear user consent.
+
+## Offline-first operation
+
+The Android app can scan a selected local video without an API key or network connection after optional model files have been installed. The offline scan reads local media metadata, samples up to five minutes of video at five-second intervals, estimates visual changes, optionally recognizes visible Khmer/Latin text with the installed Anaksor OCR model, and measures audio level for up to 60 seconds. These are bounded local analysis signals, not semantic scene understanding.
+
+Optional offline models:
+- Anaksor Khmer OCR: approximately 95 MB; install once while online. When installed, OCR is included automatically in sampled-frame scans.
+- Karna-base Khmer/English ASR: several hundred MB; install once while online. After installation, speech recognition runs locally on up to the first five minutes of audio.
+- Khmer speech output uses the Android system TTS engine and requires a Khmer voice installed on the device.
+
+The app verifies installed model files at startup and restores their ready state. No video or audio is uploaded by offline operations. Offline mode does not yet identify people or speakers, understand actions/gestures/emotions, translate recognized speech into Khmer, or generate semantic audio description. Results explicitly distinguish measured signals and recognized text from capabilities that are not yet implemented.
