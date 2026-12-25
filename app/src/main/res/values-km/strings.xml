@@ -33,7 +33,7 @@
     <string name="status_invalid_video">មិនអាចបញ្ជាក់ថាឯកសារនេះជាវីដេអូដែលគាំទ្របានទេ។ សូមជ្រើសរើសឯកសារវីដេអូមួយ។</string>
     <string name="status_link_not_supported">បានទទួលតំណភ្ជាប់គេហទំព័រ។ មុខងារដំណើរការវីដេអូដោយផ្ទាល់ពីតំណភ្ជាប់មិនទាន់មានទេ។</string>
     <string name="backend_connection_heading">ការតភ្ជាប់ Backend</string>
-    <string name="backend_connection_help">បញ្ចូលអាសយដ្ឋាន HTTPS របស់ Backend ដែលបានដាក់ឱ្យដំណើរការ និង Bearer Token។ Token រក្សាទុកតែក្នុងអង្គចងចាំប៉ុណ្ណោះ មិនត្រូវបានរក្សាទុកឡើយ។ កម្មវិធីផ្ញើតែសំឡេង ៦០ វិនាទីដំបូងនៃវីដេអូ នៅពេលអ្នកយល់ព្រមយ៉ាងច្បាស់។ ត្រូវមានម៉ាស៊ីនមេ Backend ដែលបានដាក់ឱ្យដំណើរការ និងកំណត់រួចជាមុន។</string>
+    <string name="backend_connection_help">បញ្ចូលអាសយដ្ឋាន HTTPS របស់ Backend ដែលបានដាក់ឱ្យដំណើរការ និង Bearer Token។ Token រក្សាទុកតែក្នុងអង្គចងចាំប៉ុណ្ណោះ មិនត្រូវបានរក្សាទុកឡើយ។ ការបម្លែងសំឡេងទៅជាអត្ថបទផ្ញើសំឡេងរហូតដល់ ៦០ វិនាទីដំបូង។ ការបកប្រែភាសាខ្មែរផ្ញើតែអត្ថបទសន្ទនាប៉ុណ្ណោះ មិនផ្ញើវីដេអូ ឬសំឡេងដើមទេ ហើយត្រូវការការយល់ព្រមដាច់ដោយឡែកសម្រាប់លើកនីមួយៗ។ ត្រូវមានម៉ាស៊ីនមេ Backend ដែលបានដាក់ឱ្យដំណើរការ និងកំណត់រួចជាមុន។</string>
     <string name="backend_url_hint">អាសយដ្ឋាន HTTPS របស់ Backend</string>
     <string name="backend_url_accessibility">អាសយដ្ឋានមូលដ្ឋាន HTTPS របស់ Backend</string>
     <string name="backend_token_hint">Bearer Token របស់ Backend</string>
