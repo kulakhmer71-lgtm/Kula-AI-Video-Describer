@@ -7,6 +7,11 @@
 <string name="source_language_selected">ភាសាដើម៖ %1$s</string>
 <string name="source_language_changed">បានជ្រើសរើសភាសាដើម %1$s។ លទ្ធភាពស្គាល់សំឡេង និងបកប្រែ អាស្រ័យលើម៉ាស៊ីនដែលបានភ្ជាប់។</string>
 <string name="choose_video">ជ្រើសរើសវីដេអូ</string>
+<string name="extract_audio">ដកស្រង់សំឡេងចេញពីវីដេអូ</string>
+<string name="audio_extracting">កំពុងដកស្រង់សំឡេងពីវីដេអូ។</string>
+<string name="audio_extracted">បានដកស្រង់សំឡេងរួចរាល់។ ឯកសារសំឡេងត្រូវបានរក្សាទុកក្នុងឃ្លាំងបណ្ដោះអាសន្នរបស់កម្មវិធី។ ជំហានស្គាល់ពាក្យមិនទាន់ភ្ជាប់ទេ។</string>
+<string name="audio_extract_no_track">វីដេអូនេះមិនមានបទសំឡេងទេ។</string>
+<string name="audio_extract_failed">មិនអាចដកស្រង់សំឡេងបានទេ។ សូមសាកល្បងឯកសារផ្សេង។</string>
 <string name="no_video_selected">មិនទាន់បានជ្រើសរើសវីដេអូទេ។</string>
 <string name="selected_video">វីដេអូដែលបានជ្រើស៖ %1$s\nរយៈពេល៖ %2$s</string>
 <string name="unknown_file">ឯកសារមិនស្គាល់ឈ្មោះ</string>
