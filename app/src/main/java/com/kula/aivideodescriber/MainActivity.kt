@@ -890,6 +890,8 @@ class MainActivity : Activity() {
         if (::videoPreview.isInitialized) {
             videoPreview.stopPlayback()
         }
+        visionAnalysisCancelled = true
+        visionDownloadCancelled = true
         systemTts?.stop()
         systemTts?.shutdown()
         systemTts = null
@@ -1034,6 +1036,10 @@ class MainActivity : Activity() {
         offlineScanButton.isEnabled = true
         offlineOcrButton?.isEnabled = offlineOcrReady
         if (::asrRunButton.isInitialized) asrRunButton.isEnabled = offlineAsrReady
+        if (::visionAnalyzeButton.isInitialized) {
+            visionAnalyzeButton.isEnabled = OfflineVisionModelStore.supportsRuntimeAbi() &&
+                OfflineVisionModelStore.isInstalled(this) && selectedVideoUri != null
+        }
         transcribeButton.isEnabled = true
         videoPreview.setVideoURI(uri)
     }
