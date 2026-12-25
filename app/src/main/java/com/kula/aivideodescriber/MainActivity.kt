@@ -37,6 +37,10 @@ class MainActivity : Activity() {
     private lateinit var offlineScanButton: Button
     private var offlineOcrButton: Button? = null
     private var offlineOcrReady = false
+    private lateinit var asrModelStatus: TextView
+    private lateinit var asrDownloadButton: Button
+    private lateinit var asrRunButton: Button
+    private var offlineAsrReady = false
     private var selectedVideoUri: Uri? = null
     private lateinit var backendUrlInput: EditText
     private lateinit var backendTokenInput: EditText
@@ -62,6 +66,9 @@ class MainActivity : Activity() {
         private const val MAX_CLOUD_AUDIO_DURATION_MS = 60_000L
         private const val MAX_CLOUD_COMPRESSED_BYTES = 64L * 1024 * 1024
         private const val MAX_CLOUD_PCM_BYTES = 4L * 1024 * 1024
+        private const val MAX_OFFLINE_ASR_DURATION_MS = 120_000L
+        private const val MAX_OFFLINE_ASR_COMPRESSED_BYTES = 128L * 1024 * 1024
+        private const val MAX_OFFLINE_ASR_PCM_BYTES = 8L * 1024 * 1024
     }
 
     private fun preferredLanguage(context: Context): String {
@@ -314,6 +321,85 @@ class MainActivity : Activity() {
             }
         }
 
+        val asrHeading = TextView(this).apply {
+            text = getString(R.string.offline_asr_heading)
+            textSize = 20f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) isAccessibilityHeading = true
+            setPadding(0, 24, 0, 8)
+        }
+
+        val asrHelp = TextView(this).apply {
+            text = getString(R.string.offline_asr_help)
+            textSize = 14f
+        }
+
+        asrModelStatus = TextView(this).apply {
+            text = getString(
+                if (OfflineAsrModelStore.isInstalled(this@MainActivity)) {
+                    R.string.offline_asr_installed
+                } else {
+                    R.string.offline_asr_not_downloaded
+                }
+            )
+            textSize = 16f
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            setPadding(0, 8, 0, 8)
+        }
+
+        offlineAsrReady = OfflineAsrModelStore.isInstalled(this)
+
+        asrDownloadButton = Button(this).apply {
+            text = getString(R.string.offline_asr_download_button)
+            contentDescription = getString(R.string.offline_asr_download_accessibility)
+            setOnClickListener {
+                isEnabled = false
+                asrModelStatus.text = getString(R.string.offline_asr_downloading)
+                Thread {
+                    val result = runCatching {
+                        OfflineAsrModelStore.download(this@MainActivity) { progress ->
+                            val percent = if (progress.totalBytes > 0L) {
+                                ((progress.downloadedBytes * 100L) / progress.totalBytes)
+                                    .toInt().coerceIn(0, 100)
+                            } else -1
+                            if (percent < 0 || percent == 100 || progress.downloadedBytes % (8L * 1024L * 1024L) < 64L * 1024L) {
+                                runOnUiThread {
+                                    asrModelStatus.text = if (percent >= 0) {
+                                        getString(R.string.offline_asr_progress, progress.fileName, percent)
+                                    } else {
+                                        getString(R.string.offline_asr_progress_unknown, progress.fileName)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    runOnUiThread {
+                        result.onSuccess {
+                            offlineAsrReady = true
+                            asrModelStatus.text = getString(R.string.offline_asr_download_complete)
+                            asrRunButton.isEnabled = selectedVideoUri != null
+                            updateStatus(getString(R.string.offline_asr_download_complete))
+                        }.onFailure { error ->
+                            offlineAsrReady = OfflineAsrModelStore.isInstalled(this@MainActivity)
+                            asrModelStatus.text = getString(
+                                R.string.offline_asr_download_failed_detail,
+                                error.message ?: error.javaClass.simpleName
+                            )
+                            updateStatus(getString(R.string.offline_asr_download_failed))
+                        }
+                        isEnabled = true
+                    }
+                }.start()
+            }
+        }
+
+        asrRunButton = Button(this).apply {
+            text = getString(R.string.offline_asr_run_button)
+            contentDescription = getString(R.string.offline_asr_run_accessibility)
+            isEnabled = false
+            setOnClickListener { runOfflineKarnaAsr() }
+        }
+
         val cloudProcessingSetting = Switch(this).apply {
             text = getString(R.string.setting_cloud_processing)
             contentDescription = getString(R.string.setting_cloud_processing_accessibility)
@@ -470,6 +556,11 @@ class MainActivity : Activity() {
         root.addView(ocrDownloadButton)
         root.addView(ocrLoadTestButton)
         root.addView(ocrRunButton)
+        root.addView(asrHeading)
+        root.addView(asrHelp)
+        root.addView(asrModelStatus)
+        root.addView(asrDownloadButton)
+        root.addView(asrRunButton)
         root.addView(cloudProcessingSetting)
         root.addView(cloudProcessingHelp)
         root.addView(directDescriptionSetting)
@@ -653,6 +744,7 @@ class MainActivity : Activity() {
         pauseVideoButton.isEnabled = true
         offlineScanButton.isEnabled = true
         offlineOcrButton?.isEnabled = offlineOcrReady
+        if (::asrRunButton.isInitialized) asrRunButton.isEnabled = offlineAsrReady
         transcribeButton.isEnabled = true
         videoPreview.setVideoURI(uri)
     }
@@ -685,6 +777,80 @@ class MainActivity : Activity() {
                     updateStatus(getString(R.string.offline_scan_failed))
                 }
                 offlineScanButton.isEnabled = selectedVideoUri != null
+            }
+        }.start()
+    }
+
+    private fun runOfflineKarnaAsr() {
+        val uri = selectedVideoUri ?: run {
+            updateStatus(getString(R.string.backend_no_video))
+            return
+        }
+        if (!OfflineAsrModelStore.isInstalled(this)) {
+            offlineAsrReady = false
+            asrRunButton.isEnabled = false
+            updateStatus(getString(R.string.offline_asr_not_downloaded))
+            return
+        }
+
+        asrRunButton.isEnabled = false
+        asrModelStatus.text = getString(R.string.offline_asr_running)
+        updateStatus(getString(R.string.offline_asr_running))
+        Thread {
+            val result = runCatching {
+                val pcmOutput = com.kula.aivideodescriber.audio.PcmTimelineAssembler(
+                    CLOUD_SAMPLE_RATE_HZ,
+                    MAX_OFFLINE_ASR_PCM_BYTES
+                )
+                val decodeResult = AndroidPcmAudioDecoder().decode(
+                    this,
+                    uri,
+                    limits = AudioDecodeLimits(
+                        maxDurationMs = MAX_OFFLINE_ASR_DURATION_MS,
+                        maxCompressedBytes = MAX_OFFLINE_ASR_COMPRESSED_BYTES,
+                        maxPcmBytes = MAX_OFFLINE_ASR_PCM_BYTES
+                    ),
+                    isCancelled = { Thread.currentThread().isInterrupted }
+                ) { chunk ->
+                    pcmOutput.append(PcmAudioNormalizer.normalize(chunk, CLOUD_SAMPLE_RATE_HZ))
+                }
+                val pcm = pcmOutput.toByteArray()
+                if (pcm.isEmpty()) throw IllegalStateException("No decodable audio was found.")
+                OfflineKarnaAsrEngine(this).use { engine ->
+                    engine.transcribePcm16(pcm) to decodeResult
+                }
+            }
+            runOnUiThread {
+                result.onSuccess { (transcript, decode) ->
+                    val lines = transcript.segments.map { segment ->
+                        val start = segment.startMs / 1000.0
+                        val end = segment.endMs / 1000.0
+                        String.format(Locale.US, "[%.1f–%.1f] %s", start, end, segment.text)
+                    }
+                    transcriptView.text = buildString {
+                        append(getString(R.string.offline_asr_transcript_title))
+                        append("\\n\\n")
+                        append(if (lines.isEmpty()) getString(R.string.offline_asr_no_speech) else lines.joinToString("\\n"))
+                        append("\\n\\n")
+                        append(getString(
+                            if (decode.complete) R.string.offline_asr_complete_note
+                            else R.string.offline_asr_partial_note,
+                            transcript.processedDurationMs / 1000L,
+                            decode.stopReason.name
+                        ))
+                        append("\\n")
+                        append(getString(R.string.offline_asr_privacy_note))
+                    }
+                    asrModelStatus.text = getString(R.string.offline_asr_recognition_complete)
+                    updateStatus(getString(R.string.offline_asr_recognition_complete))
+                }.onFailure { error ->
+                    asrModelStatus.text = getString(
+                        R.string.offline_asr_run_failed_detail,
+                        error.message ?: error.javaClass.simpleName
+                    )
+                    updateStatus(getString(R.string.offline_asr_run_failed))
+                }
+                asrRunButton.isEnabled = offlineAsrReady && selectedVideoUri != null
             }
         }.start()
     }
