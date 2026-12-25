@@ -72,7 +72,7 @@ object MoveNetMultiPoseDecoder {
             }
 
             val landmarks = MutableList<OfflinePoseMovementAnalyzer.Landmark?>(33) { null }
-            COCO_TO_MEDIAPIPE.forEachIndexed { cocoIndex, mediapipeIndex ->
+            COCO_TO_MEDIAPIPE.forEach { (cocoIndex, mediapipeIndex) ->
                 val offset = base + cocoIndex * VALUES_PER_KEYPOINT
                 val y = values[offset]
                 val x = values[offset + 1]
