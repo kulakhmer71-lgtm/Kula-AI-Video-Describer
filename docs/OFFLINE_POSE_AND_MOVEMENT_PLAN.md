@@ -51,3 +51,16 @@ Create annotated clips with one person, multiple people, occlusion, seated/stand
 - graceful fallback on ARM32 and Android API 26–27.
 
 Do not mark action recognition complete until representative clips have been evaluated and false-positive rates are acceptable.
+## Dependency compatibility check (2026-12-25)
+
+The current MediaPipe Tasks Android setup guide documents Android SDK 28+ as its supported minimum, while the published tasks-vision:1.1.1 and tasks-core:1.1.1 AAR manifests declare minSdk 24. The app remains minSdk 26, so the integration must be capability-gated to API 28+ unless Google confirms API 26–27 support; do not raise the whole app minimum just for this optional feature.
+
+Inspection of the published tasks-core:1.1.1 AAR inventory confirms native JNI binaries for both arm64-v8a and armeabi-v7a (as well as x86 variants). This resolves the earlier ARM32 ABI uncertainty for that exact version. However, the AAR is approximately 28.3 MB, so its effect on APK size must be measured before adoption.
+
+The published tasks-vision:1.1.1 dependency metadata also lists litertlm-android:0.18.0, while this app currently uses LiteRT-LM 0.19.0. Gradle's selected runtime version and binary compatibility must be verified; do not blindly add the dependency or downgrade the existing VLM runtime. Keep the dependency version pinned rather than using latest.release.
+
+References:
+- Google Android setup guide: https://developers.google.com/edge/mediapipe/solutions/setup_android
+- Google Pose Landmarker guide: https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker
+- Published tasks-vision 1.1.1 AAR metadata: https://www.mavenpackages.com/packages/com.google.mediapipe/tasks-vision/1.1.1/analyze
+- Published tasks-core 1.1.1 AAR inventory: https://www.mavenpackages.com/packages/com.google.mediapipe/tasks-core/1.1.1/analyze
