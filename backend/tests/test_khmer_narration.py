@@ -56,7 +56,10 @@ def test_direct_and_explicit_language_preferences_are_applied_separately():
         "deep", direct_descriptions_enabled=False, allow_explicit_language=False
     )
     assert "direct, plain, factual wording" in direct_prompt
-    assert "genitals, sexual fluids, or sexual acts in explicit" in direct_prompt
+    assert "name the visible anatomy accurately using" in direct_prompt
+    assert "neutral clinical terms" in direct_prompt
+    assert "graphic sexual-act detail" in direct_prompt
+    assert "source is unclear" in direct_prompt
     assert "Preserve clearly audible profanity" not in direct_prompt
     assert "Preserve clearly audible profanity" in explicit_prompt
     assert "direct, plain, factual wording" not in restrained_prompt
