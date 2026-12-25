@@ -25,6 +25,7 @@ import com.kula.aivideodescriber.audio.AudioDecodeLimits
 import com.kula.aivideodescriber.audio.PcmAudioNormalizer
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
 
@@ -853,6 +854,26 @@ class MainActivity : Activity() {
                         val end = segment.endMs / 1000.0
                         String.format(Locale.US, "[%.1f–%.1f] %s", start, end, segment.text)
                     }
+                    val transcriptSegments = JSONArray()
+                    transcript.segments.forEachIndexed { index, segment ->
+                        transcriptSegments.put(
+                            JSONObject()
+                                .put("start_ms", segment.startMs)
+                                .put("end_ms", segment.endMs)
+                                .put("text", segment.text)
+                                .put("language", "und")
+                        )
+                    }
+                    lastTranscriptResponse = if (transcript.segments.isNotEmpty()) {
+                        JSONObject().put(
+                            "transcript",
+                            JSONObject()
+                                .put("audio_duration_ms", transcript.processedDurationMs)
+                                .put("detected_languages", JSONArray())
+                                .put("segments", transcriptSegments)
+                        ).toString()
+                    } else null
+                    translateTranscriptButton.isEnabled = lastTranscriptResponse != null
                     transcriptView.text = buildString {
                         append(getString(R.string.offline_asr_transcript_title))
                         append("\\n\\n")
