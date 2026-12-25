@@ -2,13 +2,20 @@
 <resources>
     <string name="app_name">Kula Dubbing</string>
     <string name="home_title">Kula Dubbing</string>
-    <string name="home_intro">បកប្រែសំឡេង និងបង្កើតសំឡេងនិយាយជាភាសាខ្មែរ។</string>
-    <string name="file_dubbing">ការបកប្រែវីដេអូ និងឯកសារ</string>
+    <string name="home_intro">ជ្រើសរើសវីដេអូ ដើម្បីរៀបចំការបកប្រែ និងនិយាយជាភាសាខ្មែរ។</string>
+    <string name="choose_video">ជ្រើសរើសវីដេអូ</string>
+    <string name="no_video_selected">មិនទាន់បានជ្រើសរើសវីដេអូទេ។</string>
+    <string name="selected_video">វីដេអូដែលបានជ្រើស៖ %1$s\nរយៈពេល៖ %2$s</string>
+    <string name="unknown_file">ឯកសារមិនស្គាល់ឈ្មោះ</string>
+    <string name="duration_unknown">មិនស្គាល់រយៈពេល</string>
+    <string name="duration_unavailable">មិនអាចអានរយៈពេលបាន</string>
+    <string name="video_selected_not_processed">បានជ្រើសរើសវីដេអូហើយ។ ការបកប្រែ និងបង្កើតសំឡេងខ្មែរមិនទាន់ដំណើរការទេ។</string>
+    <string name="video_selected_announcement">បានជ្រើសរើសវីដេអូ %1$s។ មិនទាន់ចាប់ផ្ដើមបកប្រែទេ។</string>
+    <string name="file_picker_unavailable">មិនអាចបើកកម្មវិធីជ្រើសរើសឯកសារបានទេ។</string>
     <string name="web_dubbing">ការបកប្រែតាមគេហទំព័រ</string>
     <string name="live_dubbing">ការបកប្រែសំឡេងកំពុងចាក់</string>
     <string name="not_available_yet">មុខងារនេះមិនទាន់ដំណើរការទេ</string>
-    <string name="mode_not_ready">មុខងារបកប្រែឯកសារកំពុងរៀបចំ។ មិនទាន់មានម៉ាស៊ីនបកប្រែសំឡេងពេញលេញទេ។</string>
     <string name="web_not_ready">មុខងារបកប្រែគេហទំព័រកំពុងរៀបចំ។</string>
     <string name="live_not_ready">មុខងារបកប្រែសំឡេងប្រព័ន្ធត្រូវការការអនុញ្ញាត និងការសាកល្បងលើទូរស័ព្ទ។</string>
-    <string name="status_scaffold">នេះជាគ្រោងកម្មវិធីថ្មី។ មុខងារនឹងត្រូវបានបើកបន្ទាប់ពីម៉ាស៊ីនដំណើរការពិត និងឆ្លងកាត់ការសាកល្បង។</string>
+    <string name="status_scaffold">បច្ចុប្បន្នអាចជ្រើសរើសវីដេអូ និងអានព័ត៌មានឯកសារបាន។ ម៉ាស៊ីនស្ដាប់ បកប្រែ និងបង្កើតសំឡេងខ្មែរនឹងត្រូវភ្ជាប់បន្ទាប់។</string>
 </resources>
