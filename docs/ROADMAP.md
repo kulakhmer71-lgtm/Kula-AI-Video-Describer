@@ -45,6 +45,7 @@ See [EXPRESSIVE_KHMER_DUBBING_PLAN.md](EXPRESSIVE_KHMER_DUBBING_PLAN.md) for spe
 - [x] Add bounded timestamp-aware PCM window assembly with configurable overlap, continuity-gap reset, and partial-tail flushing (windowing only; no VAD or speech recognition).
 - [x] Add bounded energy-based voice activity detection baseline for timestamped mono PCM16 windows (heuristic only; speech recognition, speaker diarization, and vocal-delivery recognition remain pending). See [ENERGY_VOICE_ACTIVITY_DETECTION.md](ENERGY_VOICE_ACTIVITY_DETECTION.md).
 - [ ] Evaluate VAD on Khmer/multilingual speech, music, noise, and quiet speech; integrate a validated neural VAD if quality requires it.
+- [x] Add an accessible cancel control for offline Karna ASR; cancellation is checked during media decoding and between bounded ONNX inference windows, with a localized completion state.
 - [ ] Implement speech recognition, speaker diarization, and vocal-delivery recognition with calibrated confidence.
 - [ ] Connect delivery profiles and stable speaker assignments to licensed Khmer expressive TTS voices.
 - [ ] Evaluate timing, speaker consistency, intelligibility, voice presentation, and expressive fidelity with Khmer listeners, including blind/low-vision users.
