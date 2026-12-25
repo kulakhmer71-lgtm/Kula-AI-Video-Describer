@@ -28,6 +28,7 @@ public class MainActivity extends Activity {
     private Uri selectedVideoUri;
     private java.io.File normalizedAudioFile;
     private java.io.File selectedAsrModel;
+    private volatile long lastModelProgressMb = -1;
     private LanguageCatalog.LanguageOption selectedLanguage;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -227,6 +228,8 @@ public class MainActivity extends Activity {
     private void announceModelProgress(long downloaded, long total) {
         final long downloadedMb = downloaded / (1024 * 1024);
         final long totalMb = total > 0 ? total / (1024 * 1024) : 0;
+        if (downloadedMb == lastModelProgressMb) return;
+        lastModelProgressMb = downloadedMb;
         runOnUiThread(() -> status.setText(getString(
                 R.string.asr_model_progress, downloadedMb, totalMb)));
     }
