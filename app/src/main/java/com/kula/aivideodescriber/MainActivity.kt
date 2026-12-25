@@ -667,11 +667,13 @@ class MainActivity : Activity() {
         updateStatus(getString(R.string.offline_scan_running))
         Thread {
             val result = runCatching {
-                OfflineVideoDiagnostics.scan(this, uri)
+                val diagnostic = OfflineVideoDiagnostics.scan(this, uri)
+                val timeline = OfflineFrameTimeline.analyze(this, uri)
+                diagnostic.toLocalizedText(this) + "\\n\\n" + timeline.toLocalizedText(this)
             }
             runOnUiThread {
                 result.onSuccess { report ->
-                    transcriptView.text = report.toLocalizedText(this)
+                    transcriptView.text = report
                     updateStatus(getString(R.string.offline_scan_complete))
                 }.onFailure { error ->
                     transcriptView.text = getString(
