@@ -556,6 +556,8 @@ class MainActivity : Activity() {
                             context = this@MainActivity,
                             uri = uri,
                             outputLanguage = preferredLanguage(this@MainActivity),
+                            describeAdultScenes = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                                .getBoolean(PREF_ADULT_SCENE_DESCRIPTIONS, false),
                             isCancelled = { visionAnalysisCancelled }
                         ) { completed, total, timestampMs ->
                             runOnUiThread {
