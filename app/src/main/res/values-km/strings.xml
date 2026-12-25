@@ -90,6 +90,9 @@
     <string name="offline_translation_empty_segment">ម៉ូឌែលមិនបានបង្កើតអត្ថបទបកប្រែសម្រាប់ផ្នែកនេះទេ។</string>
     <string name="offline_translation_privacy_note">ការបកប្រែបានដំណើរការក្នុងទូរស័ព្ទ។ មិនមានវីដេអូ សំឡេង ឬអត្ថបទត្រូវបានផ្ញើចេញទេ។ ពេលវេលាត្រូវបានយកពី ASR មិនមែនជាការតម្រឹមសំឡេងតាមពាក្យនីមួយៗទេ។</string>
     <string name="offline_translation_complete">ការបកប្រែពីអង់គ្លេសទៅខ្មែរ Offline បានបញ្ចប់។</string>
+    <string name="offline_translation_cancel_button">បោះបង់ការបកប្រែខ្មែរ Offline</string>
+    <string name="offline_translation_cancel_accessibility">បោះបង់ការបកប្រែភាសាខ្មែរនៅក្នុងទូរស័ព្ទដែលកំពុងដំណើរការ។ ប្រព័ន្ធនឹងឈប់នៅចន្លោះផ្នែកអត្ថបទសុវត្ថិភាពបន្ទាប់។ វីដេអូ និងសំឡេងដើមមិនត្រូវបានផ្ញើទៅក្រៅទេ។</string>
+    <string name="offline_translation_cancelling">កំពុងបោះបង់ការបកប្រែខ្មែរ Offline។ សូមរង់ចាំ។</string>
     <string name="offline_translation_cancelled">បានបោះបង់ការបកប្រែ Offline។</string>
     <string name="offline_translation_failed">ការបកប្រែ Offline បរាជ័យ។</string>
     <string name="offline_translation_failed_detail">កំហុសពេលបកប្រែ Offline៖ %1$s</string>
