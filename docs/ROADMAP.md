@@ -60,6 +60,7 @@ See [EXPRESSIVE_KHMER_DUBBING_PLAN.md](EXPRESSIVE_KHMER_DUBBING_PLAN.md) for spe
 - [ ] Implement verified, resumable model downloads with pinned revisions and SHA-256 checks (Karna model/vocabulary/config; Anaksor detector/recognizer/dictionary).
 - [ ] Implement Karna audio preprocessing, ONNX inference, CTC decoding, and Khmer transcript output on-device.
 - [ ] Implement Anaksor image preprocessing, DBNet++ text detection, SVTRv2 recognition, Khmer CTC decoding, and OCR output on-device.
+- [x] Add cautious previous-frame text context to the experimental SmolVLM2 frame analyzer so each sampled image can report evidence-supported changes in visible posture, gestures, and object/person position; this is sparse 10-second sampling, not continuous motion tracking, and Khmer quality/device performance still require validation.
 - [ ] Benchmark candidate on-device models for memory, speed, thermal load, and accuracy on target Android devices.
 - [ ] Add local OCR, speech recognition, and TTS where supported.
 - [ ] Add explicit capability indicators and network fallback.
