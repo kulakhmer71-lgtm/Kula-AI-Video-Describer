@@ -156,4 +156,15 @@
     <string name="offline_asr_run_failed">Offline speech recognition failed.</string>
     <string name="offline_asr_run_failed_detail">Offline speech recognition error: %1$s</string>
     <string name="offline_asr_checking">Checking the installed offline speech model in the background.</string>
+
+    <string name="backend_translation_consent">I agree to send the recognized transcript text to my configured backend for Khmer translation.</string>
+    <string name="backend_translation_consent_accessibility">One-time consent to send the recognized transcript text, not the video or audio, to the configured backend for Khmer translation. Off by default.</string>
+    <string name="backend_translate_button">Translate transcript into Khmer</string>
+    <string name="backend_translate_accessibility">Send the existing recognized transcript text to the configured HTTPS backend and translate it into neutral Khmer. Original segment timestamps and speaker labels are preserved. This does not upload video or audio.</string>
+    <string name="backend_translation_processing">Translating the recognized transcript into Khmer. No video or audio is being uploaded.</string>
+    <string name="backend_translation_complete">Khmer transcript translation is complete.</string>
+    <string name="backend_translation_failed">Khmer transcript translation failed.</string>
+    <string name="backend_translation_failed_detail">Khmer translation failed: %1$s</string>
+    <string name="backend_translation_no_transcript">Recognize speech first. There is no transcript to translate yet.</string>
+    <string name="backend_translation_consent_required">Please confirm the one-time consent to send transcript text for Khmer translation. No text was sent.</string>
 </resources>
