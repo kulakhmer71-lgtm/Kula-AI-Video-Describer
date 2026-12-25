@@ -40,7 +40,7 @@ def sample_request():
 
 def test_prompt_requires_natural_khmer_and_evidence_grounding():
     prompt = build_narration_instructions("deep")
-    assert "natural, conversational standard Khmer" in prompt
+    assert "natural, conversational neutral Khmer" in prompt
     assert "Never invent" in prompt
     assert "chronological order" in prompt
 
