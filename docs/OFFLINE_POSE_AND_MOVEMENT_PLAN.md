@@ -79,3 +79,19 @@ Because the MediaPipe Tasks native runtime adds roughly 20–28 MB before the po
 References:
 - MoveNet SinglePose Lightning quantized ONNX (2.79 MB, Apache-2.0): https://huggingface.co/Xenova/movenet-singlepose-lightning/blob/main/onnx/model_quantized.onnx
 - MoveNet MultiPose Lightning quantized ONNX (5.26 MB, Apache-2.0): https://huggingface.co/Xenova/movenet-multipose-lightning/blob/main/onnx/model_quantized.onnx
+## Pinned multi-person ONNX candidate and decoder contract (2026-12-25)
+
+Selected for the first multi-person adapter prototype: Xenova/movenet-multipose-lightning `onnx/model_quantized.onnx`, pinned to repository revision `733c0edc75baf80c4a301dfb42cf07753a85b6b4`.
+- File size: 5,263,565 bytes.
+- SHA-256: `dbbc2a5eed8dde08c469d9e1702d299964055d0f7012d663a9f246d1b1310f5c`.
+- Model repository declares Apache-2.0.
+- Documented output: float32 `[1, 6, 56]`; each detection contains 17 `(y, x, score)` triples followed by `(yMin, xMin, yMax, xMax, boxScore)`. COCO-17 order is nose, eyes, ears, shoulders, elbows, wrists, hips, knees, ankles. Up to six people may be returned.
+- The pure Kotlin decoder validates shape, confidence, finite coordinates, and box geometry, and maps the COCO shoulder/elbow/wrist/hip subset to the canonical MediaPipe-33 landmark slots used by the temporal reducer.
+- The separate lightweight tracker uses mutual-best box overlap/center similarity and refuses ambiguous matches; it starts a new track rather than silently swapping identities. It is not person re-identification and may lose continuity during crossings or long occlusion.
+- The ONNX input tensor name/type/shape and exact resize/padding preprocessing have not yet been verified from the actual ONNX graph. Do not connect inference or mark pose detection complete until these are inspected and tested on Android.
+- The decoder and tracker are pure Kotlin components with unit tests; they do not yet load the model or analyze extracted video frames.
+
+References:
+- Pinned model file and checksum: https://huggingface.co/Xenova/movenet-multipose-lightning/blob/733c0edc75baf80c4a301dfb42cf07753a85b6b4/onnx/model_quantized.onnx
+- Model output tensor contract and six-person limit: https://storage.googleapis.com/movenet/MoveNet.MultiPose%20Model%20Card.pdf
+- Official TensorFlow.js MoveNet output parser: https://github.com/tensorflow/tfjs-models/blob/master/pose-detection/src/movenet/detector.ts
