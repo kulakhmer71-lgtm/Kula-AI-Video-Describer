@@ -12,6 +12,7 @@ from app.providers import NoProviderAvailable, PlannedProviderAdapter, ProviderN
 from app.speech import TranscriptResult
 from app.openai_speech import MAX_AUDIO_BYTES, OpenAISpeechAdapter, SpeechProviderError
 from app.transcript_assembly import TranscriptAssemblyRequest, assemble_transcript_chunks
+from app.khmer_translation import KhmerTranslationRequest, KhmerTranslationProviderError, OpenAIKhmerTranslationAdapter
 from app.khmer_narration import (
     KhmerNarrationRequest,
     NarrationProviderError,
@@ -27,6 +28,7 @@ app = FastAPI(
 MAX_REQUEST_BYTES = int(os.getenv("BACKEND_MAX_REQUEST_BYTES", "16384"))
 MAX_AUDIO_REQUEST_BYTES = MAX_AUDIO_BYTES + 128 * 1024
 MAX_NARRATION_REQUEST_BYTES = 64 * 1024
+MAX_TRANSLATION_REQUEST_BYTES = 64 * 1024
 CLOUD_CONSENT_NOTICE_VERSION = os.getenv("CLOUD_CONSENT_NOTICE_VERSION", "2026-12-24")
 provider_router = ProviderRouter(adapters=[
     PlannedProviderAdapter(ProviderName.GEMINI),
@@ -96,6 +98,7 @@ async def enforce_request_size(request: Request, call_next):
     request_limit = (
         MAX_AUDIO_REQUEST_BYTES if request.url.path == "/v1/speech/transcribe"
         else MAX_NARRATION_REQUEST_BYTES if request.url.path == "/v1/narration/compose"
+        else MAX_TRANSLATION_REQUEST_BYTES if request.url.path == "/v1/speech/translate-km"
         else MAX_REQUEST_BYTES
     )
     if request.url.path == "/v1/speech/transcribe" and not content_length:
@@ -144,9 +147,10 @@ async def capabilities():
     }
     openai_speech_ready = OpenAISpeechAdapter().is_configured
     openai_narration_ready = OpenAIKhmerNarrationAdapter().is_configured
+    openai_translation_ready = OpenAIKhmerTranslationAdapter().is_configured
     provider_status["openai"] = {
-        "adapter_implemented": openai_speech_ready or openai_narration_ready,
-        "supported_tasks": (["speech_transcription"] if openai_speech_ready else []) + (["khmer_narration"] if openai_narration_ready else []),
+        "adapter_implemented": openai_speech_ready or openai_narration_ready or openai_translation_ready,
+        "supported_tasks": (["speech_transcription"] if openai_speech_ready else []) + (["khmer_narration"] if openai_narration_ready else []) + (["khmer_translation"] if openai_translation_ready else []),
         "speech_model": "gpt-transcribe" if openai_speech_ready else None,
         "narration_model": os.getenv("OPENAI_NARRATION_MODEL", "gpt-6.3-astra") if openai_narration_ready else None,
         "word_timestamps": False,
@@ -163,6 +167,7 @@ async def capabilities():
             "ocr": False,
             "khmer_dubbing": False,
             "khmer_narration": openai_narration_ready,
+            "khmer_translation": openai_translation_ready,
         },
     }
 
@@ -259,6 +264,33 @@ async def compose_khmer_narration(payload: NarrationComposeRequest):
         "event_count": len(payload.events),
         "narration_km": narration,
         "source_video_analyzed": False,
+    }
+
+
+@app.post("/v1/speech/translate-km", dependencies=[Depends(require_api_token)])
+async def translate_speech_to_khmer(payload: KhmerTranslationRequest):
+    """Translate supplied timestamped speech segments; this endpoint does not analyze audio."""
+    if not payload.cloud_processing_consent:
+        raise HTTPException(status_code=403, detail={"code": "cloud_processing_consent_required"})
+    if payload.consent_notice_version != CLOUD_CONSENT_NOTICE_VERSION:
+        raise HTTPException(status_code=409, detail={"code": "cloud_consent_notice_outdated"})
+    adapter = OpenAIKhmerTranslationAdapter()
+    if not adapter.is_configured:
+        raise HTTPException(status_code=503, detail={"code": "khmer_translation_not_configured"})
+    try:
+        translated = await adapter.translate(payload)
+    except KhmerTranslationProviderError as exc:
+        if str(exc) == "Translation input is too large.":
+            raise HTTPException(status_code=413, detail={"code": "translation_input_too_large"}) from exc
+        raise HTTPException(status_code=502, detail={"code": "khmer_translation_provider_failed"}) from exc
+    return {
+        "translation_executed": True,
+        "target_language": "km",
+        "segment_count": len(translated),
+        "timestamp_granularity": "source_segment",
+        "speaker_labels_preserved": True,
+        "source_audio_analyzed": False,
+        "translations": [item.model_dump(mode="json") for item in translated],
     }
 
 
