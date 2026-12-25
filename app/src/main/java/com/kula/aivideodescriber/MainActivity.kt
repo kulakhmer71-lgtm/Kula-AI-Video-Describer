@@ -48,7 +48,10 @@ class MainActivity : Activity() {
     private lateinit var visionDownloadButton: Button
     private lateinit var visionCancelButton: Button
     private lateinit var visionDeleteButton: Button
+    private lateinit var visionAnalyzeButton: Button
+    private lateinit var visionAnalysisCancelButton: Button
     @Volatile private var visionDownloadCancelled = false
+    @Volatile private var visionAnalysisCancelled = false
     private var selectedVideoUri: Uri? = null
     private lateinit var backendUrlInput: EditText
     private lateinit var backendTokenInput: EditText
