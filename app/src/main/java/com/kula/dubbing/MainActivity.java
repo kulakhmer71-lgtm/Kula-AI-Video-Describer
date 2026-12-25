@@ -11,6 +11,7 @@ import android.provider.OpenableColumns;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import java.util.List;
 import java.util.Locale;
@@ -21,7 +22,12 @@ public class MainActivity extends Activity {
     private TextView selectedFile;
     private Button sourceLanguageButton;
     private Button extractAudioButton;
+    private Button downloadAsrButton;
+    private Button transcribeButton;
+    private TextView transcriptResult;
     private Uri selectedVideoUri;
+    private java.io.File normalizedAudioFile;
+    private java.io.File selectedAsrModel;
     private LanguageCatalog.LanguageOption selectedLanguage;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -56,6 +62,17 @@ public class MainActivity extends Activity {
         extractAudioButton.setOnClickListener(v -> extractSelectedAudio());
         root.addView(extractAudioButton);
 
+        downloadAsrButton = new Button(this);
+        downloadAsrButton.setText(R.string.download_asr_model);
+        downloadAsrButton.setOnClickListener(v -> downloadSelectedAsrModel());
+        root.addView(downloadAsrButton);
+
+        transcribeButton = new Button(this);
+        transcribeButton.setText(R.string.transcribe_audio);
+        transcribeButton.setEnabled(false);
+        transcribeButton.setOnClickListener(v -> transcribeSelectedAudio());
+        root.addView(transcribeButton);
+
         selectedFile = new TextView(this);
         selectedFile.setText(R.string.no_video_selected); selectedFile.setTextSize(16);
         selectedFile.setPadding(0,pad/2,0,pad/2); root.addView(selectedFile);
@@ -65,7 +82,26 @@ public class MainActivity extends Activity {
         status.setText(R.string.status_scaffold); status.setTextSize(16);
         status.setPadding(0,pad,0,0);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        root.addView(status); setContentView(root);
+        root.addView(status);
+
+        TextView transcriptHeading = new TextView(this);
+        transcriptHeading.setText(R.string.transcript_heading);
+        transcriptHeading.setTextSize(20);
+        transcriptHeading.setTypeface(null, android.graphics.Typeface.BOLD);
+        if (android.os.Build.VERSION.SDK_INT >= 28) transcriptHeading.setAccessibilityHeading(true);
+        root.addView(transcriptHeading);
+
+        transcriptResult = new TextView(this);
+        transcriptResult.setText(R.string.transcript_empty);
+        transcriptResult.setTextSize(18);
+        transcriptResult.setPadding(0, pad / 2, 0, pad);
+        transcriptResult.setTextIsSelectable(true);
+        root.addView(transcriptResult);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(root);
+        setContentView(scroll);
+        refreshAsrControls();
     }
 
     private void updateLanguageButton() {
@@ -85,6 +121,7 @@ public class MainActivity extends Activity {
             .setSingleChoiceItems(labels,selected,(dialog,which)->{
                 selectedLanguage=languages.get(which); updateLanguageButton();
                 status.setText(getString(R.string.source_language_changed,selectedLanguage.displayName()));
+                refreshAsrControls();
                 dialog.dismiss();
             }).setNegativeButton(android.R.string.cancel,null).show();
     }
@@ -122,10 +159,12 @@ public class MainActivity extends Activity {
                 String outputName = "audio_" + System.currentTimeMillis();
                 java.io.File audio = PcmAudioConverter.convertTo16kMonoWav(this, source, outputName);
                 runOnUiThread(() -> {
+                    normalizedAudioFile = audio;
                     String message = getString(R.string.audio_pcm_ready, audio.length());
                     status.setText(message);
                     status.announceForAccessibility(message);
                     extractAudioButton.setEnabled(true);
+                    refreshAsrControls();
                 });
             } catch (java.io.IOException e) {
                 final boolean noTrack = e.getMessage() != null && e.getMessage().contains("NO_AUDIO_TRACK");
@@ -136,6 +175,89 @@ public class MainActivity extends Activity {
                 });
             }
         }, "KulaAudioExtract").start();
+    }
+
+
+    private void refreshAsrControls() {
+        boolean supported = selectedLanguage.recognizerCode != null;
+        if (selectedLanguage.localeTag.equals("km-KH")) {
+            selectedAsrModel = AsrModelDownloader.getKhmerModelIfInstalled(this);
+        } else {
+            selectedAsrModel = AsrModelDownloader.getMultilingualModelIfInstalled(this);
+        }
+        downloadAsrButton.setEnabled(supported && selectedAsrModel == null);
+        transcribeButton.setEnabled(supported && normalizedAudioFile != null && selectedAsrModel != null);
+        downloadAsrButton.setContentDescription(supported
+                ? getString(R.string.download_asr_model)
+                : getString(R.string.asr_language_not_supported));
+    }
+
+    private void downloadSelectedAsrModel() {
+        if (selectedLanguage.recognizerCode == null) {
+            status.setText(R.string.asr_language_not_supported);
+            return;
+        }
+        final boolean khmer = selectedLanguage.localeTag.equals("km-KH");
+        downloadAsrButton.setEnabled(false);
+        status.setText(R.string.asr_model_downloading);
+        status.announceForAccessibility(getString(R.string.asr_model_downloading));
+        new Thread(() -> {
+            try {
+                java.io.File model = khmer
+                        ? AsrModelDownloader.downloadKhmerModel(this,
+                            (downloaded, total) -> announceModelProgress(downloaded, total))
+                        : AsrModelDownloader.downloadMultilingualModel(this,
+                            (downloaded, total) -> announceModelProgress(downloaded, total));
+                runOnUiThread(() -> {
+                    selectedAsrModel = model;
+                    status.setText(R.string.asr_model_ready);
+                    status.announceForAccessibility(getString(R.string.asr_model_ready));
+                    refreshAsrControls();
+                });
+            } catch (java.io.IOException e) {
+                runOnUiThread(() -> {
+                    status.setText(getString(R.string.asr_model_download_failed, e.getMessage()));
+                    status.announceForAccessibility(status.getText());
+                    refreshAsrControls();
+                });
+            }
+        }, "KulaAsrModelDownload").start();
+    }
+
+    private void announceModelProgress(long downloaded, long total) {
+        final long downloadedMb = downloaded / (1024 * 1024);
+        final long totalMb = total > 0 ? total / (1024 * 1024) : 0;
+        runOnUiThread(() -> status.setText(getString(
+                R.string.asr_model_progress, downloadedMb, totalMb)));
+    }
+
+    private void transcribeSelectedAudio() {
+        if (normalizedAudioFile == null || selectedAsrModel == null
+                || selectedLanguage.recognizerCode == null) return;
+        transcribeButton.setEnabled(false);
+        status.setText(R.string.asr_transcribing);
+        status.announceForAccessibility(getString(R.string.asr_transcribing));
+        final String language = selectedLanguage.recognizerCode;
+        final java.io.File wav = normalizedAudioFile;
+        final java.io.File model = selectedAsrModel;
+        new Thread(() -> {
+            try {
+                String transcript = OfflineWhisperEngine.transcribeWav(wav, model, language);
+                runOnUiThread(() -> {
+                    transcriptResult.setText(transcript.trim().isEmpty()
+                            ? getString(R.string.transcript_no_speech) : transcript);
+                    status.setText(R.string.asr_transcription_complete);
+                    status.announceForAccessibility(getString(R.string.asr_transcription_complete));
+                    refreshAsrControls();
+                });
+            } catch (java.io.IOException | UnsatisfiedLinkError e) {
+                runOnUiThread(() -> {
+                    status.setText(getString(R.string.asr_transcription_failed, e.getMessage()));
+                    status.announceForAccessibility(status.getText());
+                    refreshAsrControls();
+                });
+            }
+        }, "KulaOfflineASR").start();
     }
 
     private String getDisplayName(Uri uri) {
