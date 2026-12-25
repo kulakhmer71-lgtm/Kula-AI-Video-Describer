@@ -1134,6 +1134,8 @@ class MainActivity : Activity() {
         }
         visionAnalysisCancelled = true
         visionDownloadCancelled = true
+        poseAnalysisCancelled = true
+        poseDownloadCancelled = true
         offlineTranslationCancelled = true
         systemTts?.stop()
         systemTts?.shutdown()
