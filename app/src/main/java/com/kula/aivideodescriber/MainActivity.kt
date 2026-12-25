@@ -854,12 +854,18 @@ class MainActivity : Activity() {
                 )
                 offlineOcrDiagnosticsButton?.isEnabled = ocrInstalled
                 offlineOcrButton?.isEnabled = ocrInstalled && selectedVideoUri != null
+                val visionAbiSupported = OfflineVisionModelStore.supportsRuntimeAbi()
                 visionModelStatus.text = getString(
-                    if (visionInstalled) R.string.offline_vision_installed
-                    else R.string.offline_vision_not_downloaded
+                    when {
+                        !visionAbiSupported -> R.string.offline_vision_unsupported_abi
+                        visionInstalled -> R.string.offline_vision_installed
+                        else -> R.string.offline_vision_not_downloaded
+                    }
                 )
-                visionDownloadButton.isEnabled = !visionInstalled
-                visionDeleteButton.isEnabled = visionInstalled
+                visionDownloadButton.isEnabled = visionAbiSupported && !visionInstalled
+                visionDeleteButton.isEnabled = visionAbiSupported && visionInstalled
+                visionAnalyzeButton.isEnabled =
+                    visionAbiSupported && visionInstalled && selectedVideoUri != null
             }
         }.start()
 
