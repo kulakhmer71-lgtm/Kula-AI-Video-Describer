@@ -49,6 +49,7 @@ class MainActivity : Activity() {
         private const val PREFS_NAME = "video_describer_settings"
         private const val PREF_ADULT_SCENE_DESCRIPTIONS = "describe_adult_scenes"
         private const val PREF_DIRECT_DESCRIPTIONS = "direct_descriptions_enabled"
+        private const val PREF_EXPLICIT_WORDING = "explicit_wording_enabled"
         private const val PREF_CLOUD_PROCESSING_ALLOWED = "cloud_processing_allowed"
         private const val PREF_APP_LANGUAGE = "app_language"
         private const val CLOUD_CONSENT_NOTICE_VERSION = "2026-12-24"
@@ -348,6 +349,24 @@ class MainActivity : Activity() {
             setPadding(0, 8, 0, 20)
         }
 
+        val explicitWordingSetting = Switch(this).apply {
+            text = getString(R.string.setting_explicit_wording)
+            contentDescription = getString(R.string.setting_explicit_wording_accessibility)
+            isChecked = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                .getBoolean(PREF_EXPLICIT_WORDING, false)
+            setOnCheckedChangeListener { _, isChecked ->
+                getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit()
+                    .putBoolean(PREF_EXPLICIT_WORDING, isChecked)
+                    .apply()
+            }
+        }
+
+        val explicitWordingHelp = TextView(this).apply {
+            text = getString(R.string.setting_explicit_wording_help)
+            textSize = 14f
+            setPadding(0, 8, 0, 20)
+        }
+
         val adultSceneSetting = Switch(this).apply {
             text = getString(R.string.setting_adult_scenes)
             contentDescription = getString(R.string.setting_adult_scenes_accessibility)
@@ -432,6 +451,8 @@ class MainActivity : Activity() {
         root.addView(cloudProcessingHelp)
         root.addView(directDescriptionSetting)
         root.addView(directDescriptionHelp)
+        root.addView(explicitWordingSetting)
+        root.addView(explicitWordingHelp)
         root.addView(adultSceneSetting)
         root.addView(adultSceneHelp)
         root.addView(backendHeading)
