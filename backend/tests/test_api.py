@@ -418,3 +418,83 @@ def test_natural_khmer_narration_rejects_outdated_consent(monkeypatch):
     response = client.post("/v1/narration/compose", headers=AUTH, json=payload)
     assert response.status_code == 409
     assert response.json()["detail"]["code"] == "cloud_consent_notice_outdated"
+
+
+def test_khmer_translation_endpoint_requires_auth_and_explicit_consent(monkeypatch):
+    from app import main
+
+    payload = {
+        "cloud_processing_consent": True,
+        "consent_notice_version": "2026-12-24",
+        "neutral_khmer": True,
+        "preserve_explicit_language": False,
+        "segments": [{
+            "id": "seg-1",
+            "start_ms": 0,
+            "end_ms": 1000,
+            "text": "Hello.",
+            "source_language": "en",
+            "speaker_id": "speaker_1",
+        }],
+    }
+    assert client.post("/v1/speech/translate-km", json=payload).status_code == 401
+    payload["cloud_processing_consent"] = False
+    response = client.post("/v1/speech/translate-km", headers=AUTH, json=payload)
+    assert response.status_code == 403
+    assert response.json()["detail"]["code"] == "cloud_processing_consent_required"
+
+
+def test_khmer_translation_endpoint_returns_timestamp_and_speaker_metadata(monkeypatch):
+    from app import main
+    from app.khmer_translation import KhmerTranslationResult
+
+    class FakeAdapter:
+        is_configured = True
+
+        async def translate(self, payload):
+            return (KhmerTranslationResult(
+                id="seg-1", start_ms=0, end_ms=1000,
+                translated_text="សួស្តី។", source_language="en",
+                speaker_id="speaker_1",
+            ),)
+
+    monkeypatch.setattr(main, "OpenAIKhmerTranslationAdapter", FakeAdapter)
+    response = client.post(
+        "/v1/speech/translate-km",
+        headers=AUTH,
+        json={
+            "cloud_processing_consent": True,
+            "consent_notice_version": "2026-12-24",
+            "neutral_khmer": True,
+            "preserve_explicit_language": False,
+            "segments": [{
+                "id": "seg-1", "start_ms": 0, "end_ms": 1000,
+                "text": "Hello.", "source_language": "en",
+                "speaker_id": "speaker_1",
+            }],
+        },
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["translation_executed"] is True
+    assert data["target_language"] == "km"
+    assert data["timestamp_granularity"] == "source_segment"
+    assert data["translations"][0]["start_ms"] == 0
+    assert data["translations"][0]["speaker_id"] == "speaker_1"
+
+
+def test_khmer_translation_endpoint_rejects_outdated_consent():
+    response = client.post(
+        "/v1/speech/translate-km",
+        headers=AUTH,
+        json={
+            "cloud_processing_consent": True,
+            "consent_notice_version": "old-version",
+            "segments": [{
+                "id": "seg-1", "start_ms": 0, "end_ms": 1000,
+                "text": "Hello.", "source_language": "en",
+            }],
+        },
+    )
+    assert response.status_code == 409
+    assert response.json()["detail"]["code"] == "cloud_consent_notice_outdated"
