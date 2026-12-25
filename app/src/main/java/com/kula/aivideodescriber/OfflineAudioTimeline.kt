@@ -109,7 +109,7 @@ object OfflineAudioTimeline {
             for (channel in 0 until chunk.channelCount) {
                 val offset = frame * bytesPerFrame + channel * 2
                 val raw = (chunk.data[offset].toInt() and 0xff) or
-                    (chunk.data[offset + 1].toInt() shl 8)
+                    ((chunk.data[offset + 1].toInt() and 0xff) shl 8)
                 val signed = if (raw and 0x8000 != 0) raw - 0x10000 else raw
                 val normalized = signed / 32768.0
                 channelSquared += normalized * normalized
