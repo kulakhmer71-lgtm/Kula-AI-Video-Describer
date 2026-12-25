@@ -52,6 +52,7 @@ object OfflineVisionVideoAnalyzer {
         context: Context,
         uri: Uri,
         outputLanguage: String,
+        describeAdultScenes: Boolean = false,
         isCancelled: () -> Boolean = { false },
         onProgress: (completed: Int, total: Int, timestampMs: Long) -> Unit = { _, _, _ -> }
     ): Result {
@@ -89,7 +90,7 @@ object OfflineVisionVideoAnalyzer {
             Engine(engineConfig).use { engine ->
                 engine.initialize()
 
-                val basePrompt = if (outputLanguage == "km") {
+                val basePrompt = (if (outputLanguage == "km") {
                     "ពិពណ៌នាតែអ្វីដែលអាចមើលឃើញច្បាស់ក្នុងរូបភាពនេះ។ " +
                         "ប្រើភាសាខ្មែរធម្មជាតិ ងាយយល់ និងពាក្យពេចន៍ព្យាក្រឹត។ " +
                         "ប្រាប់ពីមនុស្ស ទីតាំងរាងកាយ កាយវិការ ទឹកមុខ សម្លៀកបំពាក់ វត្ថុ " +
@@ -108,6 +109,29 @@ object OfflineVisionVideoAnalyzer {
                         "walking, or object position. Do not claim continuous motion when the " +
                         "sampled images cannot establish it. Do not guess names, relationships, " +
                         "motives, age, or unobservable emotions. State when something is unclear."
+                }) + if (describeAdultScenes) {
+                    if (outputLanguage == "km") {
+                        " ប្រសិនបើរូបភាពបង្ហាញឈុតស្និទ្ធស្នាលរបស់មនុស្សពេញវ័យដែលអាចបញ្ជាក់បាន " +
+                            "សូមពិពណ៌នាតែអ្វីដែលមើលឃើញ ដូចជាការអាក្រាតកាយ សម្លៀកបំពាក់ " +
+                            "ការថើប ការប៉ះពាល់ និងទីតាំងរាងកាយ ដោយភាសាអព្យាក្រឹត និងមិនក្រាហ្វិក។ " +
+                            "កុំរៀបរាប់មេកានិចផ្លូវភេទ ឬបន្ថែមភាពស្រើបស្រាល។ " +
+                            "បើអាយុមិនច្បាស់ ឬអាចជាអនីតិជន សូមកុំរៀបរាប់ខ្លឹមសារផ្លូវភេទ។"
+                    } else {
+                        " If a permitted adult intimate scene is clearly shown, describe only " +
+                            "observable nudity, clothing state, kissing, touching, and body position " +
+                            "in neutral, non-graphic language. Do not narrate sexual mechanics or " +
+                            "add erotic detail. If age is unclear or a participant may be under 18, " +
+                            "do not describe sexual content."
+                    }
+                } else {
+                    if (outputLanguage == "km") {
+                        " ប្រសិនបើមានឈុតស្និទ្ធស្នាល ឬខ្លឹមសារមនុស្សពេញវ័យ សូមប្រាប់តែថាមាន " +
+                            "ប្រភេទខ្លឹមសារនេះ ហើយព័ត៌មានលម្អិតត្រូវបានលាក់តាមការកំណត់របស់អ្នកប្រើ។ " +
+                            "កុំអះអាងថាមិនមានខ្លឹមសារនោះទេ។"
+                    } else {
+                        " If intimate or adult content is present, only indicate that this " +
+                            "category was omitted by the user's setting; do not claim it is absent."
+                    }
                 }
 
                 var previousFrameDescription: String? = null
