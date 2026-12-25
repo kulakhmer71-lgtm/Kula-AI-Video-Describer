@@ -267,21 +267,48 @@ class MainActivity : Activity() {
                 Thread {
                     val result = runCatching {
                         val retriever = MediaMetadataRetriever()
-                        val frame = try {
-                            retriever.setDataSource(this@MainActivity, uri)
-                            retriever.getFrameAtTime(0L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
-                                ?: error(getString(R.string.offline_ocr_frame_failed))
-                        } finally {
-                            retriever.release()
-                        }
                         try {
+                            retriever.setDataSource(this@MainActivity, uri)
+                            val durationMs = retriever.extractMetadata(
+                                MediaMetadataRetriever.METADATA_KEY_DURATION
+                            )?.toLongOrNull()?.coerceAtLeast(0L) ?: 0L
+                            val sampleCount = if (durationMs <= 0L) 1 else 8
+                            val timestampsMs = (0 until sampleCount).map { index ->
+                                if (sampleCount == 1) 0L
+                                else (durationMs * index / (sampleCount - 1)).coerceIn(0L, durationMs)
+                            }.distinct()
                             OfflineKhmerOcrEngine(this@MainActivity).use { engine ->
-                                engine.recognize(frame).joinToString("\n") {
-                                    "${it.text} (${(it.confidence * 100).toInt()}%)"
-                                }.ifBlank { getString(R.string.offline_ocr_no_text) }
+                                val seen = linkedSetOf<String>()
+                                val observations = mutableListOf<String>()
+                                timestampsMs.forEach { timestampMs ->
+                                    val frame = retriever.getFrameAtTime(
+                                        timestampMs * 1_000L,
+                                        MediaMetadataRetriever.OPTION_CLOSEST_SYNC
+                                    ) ?: return@forEach
+                                    try {
+                                        engine.recognize(frame, maxLines = 20).forEach { line ->
+                                            val normalized = line.text.trim().replace(Regex("\\s+"), " ")
+                                            if (normalized.isNotEmpty() && seen.add(normalized.lowercase(Locale.ROOT))) {
+                                                val seconds = timestampMs / 1_000L
+                                                observations += String.format(
+                                                    Locale.ROOT,
+                                                    "[%02d:%02d] %s (%d%%)",
+                                                    seconds / 60L,
+                                                    seconds % 60L,
+                                                    normalized,
+                                                    (line.confidence * 100).toInt()
+                                                )
+                                            }
+                                        }
+                                    } finally {
+                                        frame.recycle()
+                                    }
+                                }
+                                observations.ifEmpty { listOf(getString(R.string.offline_ocr_no_text)) }
+                                    .joinToString("\n")
                             }
                         } finally {
-                            frame.recycle()
+                            retriever.release()
                         }
                     }
                     runOnUiThread {
