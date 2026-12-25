@@ -38,6 +38,8 @@ class MainActivity : Activity() {
     private lateinit var offlineScanButton: Button
     private var offlineOcrButton: Button? = null
     private var offlineOcrReady = false
+    private var offlineOcrStatusView: TextView? = null
+    private var offlineOcrDiagnosticsButton: Button? = null
     private lateinit var asrModelStatus: TextView
     private lateinit var asrDownloadButton: Button
     private lateinit var asrRunButton: Button
@@ -194,6 +196,7 @@ class MainActivity : Activity() {
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             setPadding(0, 8, 0, 8)
         }
+        offlineOcrStatusView = ocrModelStatus
 
         val ocrLoadTestButton = Button(this).apply {
             text = getString(R.string.offline_ocr_test_button)
@@ -223,6 +226,8 @@ class MainActivity : Activity() {
                 }.start()
             }
         }
+
+        offlineOcrDiagnosticsButton = ocrLoadTestButton
 
         val ocrRunButton = Button(this).apply {
             text = getString(R.string.offline_ocr_run_button)
@@ -594,13 +599,21 @@ class MainActivity : Activity() {
         setContentView(ScrollView(this).apply { isFillViewport = true; addView(root) })
         initializeSystemTts()
         Thread {
-            val installed = OfflineAsrModelStore.isInstalled(this@MainActivity)
+            // Verify optional model bundles off the UI thread and restore readiness after restart.
+            val asrInstalled = OfflineAsrModelStore.isInstalled(this@MainActivity)
+            val ocrInstalled = OfflineOcrModelStore.isInstalled(this@MainActivity)
             runOnUiThread {
-                offlineAsrReady = installed
+                offlineAsrReady = asrInstalled
                 asrModelStatus.text = getString(
-                    if (installed) R.string.offline_asr_installed else R.string.offline_asr_not_downloaded
+                    if (asrInstalled) R.string.offline_asr_installed else R.string.offline_asr_not_downloaded
                 )
-                asrRunButton.isEnabled = installed && selectedVideoUri != null
+                asrRunButton.isEnabled = asrInstalled && selectedVideoUri != null
+                offlineOcrReady = ocrInstalled
+                offlineOcrStatusView?.text = getString(
+                    if (ocrInstalled) R.string.offline_ocr_download_complete else R.string.offline_ocr_not_downloaded
+                )
+                offlineOcrDiagnosticsButton?.isEnabled = ocrInstalled
+                offlineOcrButton?.isEnabled = ocrInstalled && selectedVideoUri != null
             }
         }.start()
 
