@@ -43,6 +43,16 @@
     <string name="backend_transcribe_button">ផ្ញើសំឡេងដើម្បីបម្លែងជាអត្ថបទ</string>
     <string name="backend_transcribe_accessibility">ផ្ញើសំឡេងរហូតដល់ ៦០ វិនាទីពីវីដេអូដែលបានជ្រើសរើស ដើម្បីបម្លែងទៅជាអត្ថបទ។</string>
     <string name="backend_transcript_empty">លទ្ធផលបម្លែងសំឡេងទៅជាអត្ថបទនឹងបង្ហាញនៅទីនេះ។</string>
+    <string name="tts_read_button">អានលទ្ធផលជាសំឡេង</string>
+    <string name="tts_read_accessibility">អានអត្ថបទលទ្ធផលដែលកំពុងបង្ហាញ ដូចជាអត្ថបទសន្ទនា ឬរបាយការណ៍វិភាគ Offline ដោយប្រើម៉ាស៊ីនអានអត្ថបទទៅជាសំឡេងរបស់ប្រព័ន្ធ Android ក្នុងទូរស័ព្ទ។ ត្រូវដំឡើងទិន្នន័យសំឡេងភាសាខ្មែរនៅលើឧបករណ៍ជាមុន។</string>
+    <string name="tts_stop_button">បញ្ឈប់ការអាន</string>
+    <string name="tts_stop_accessibility">បញ្ឈប់ការអានអត្ថបទជាសំឡេងដែលកំពុងដំណើរការដោយម៉ាស៊ីន TTS របស់ប្រព័ន្ធ។</string>
+    <string name="tts_ready">ម៉ាស៊ីនអានអត្ថបទជាសំឡេងរបស់ប្រព័ន្ធរួចរាល់សម្រាប់ភាសាខ្មែរ។</string>
+    <string name="tts_khmer_unavailable">ទូរស័ព្ទនេះមិនទាន់មាន ឬមិនគាំទ្រសំឡេងអានភាសាខ្មែរទេ។ សូមដំឡើងសំឡេងខ្មែរនៅក្នុងការកំណត់ Text-to-Speech របស់ Android។</string>
+    <string name="tts_initialization_failed">មិនអាចចាប់ផ្តើមម៉ាស៊ីនអានអត្ថបទជាសំឡេងរបស់ប្រព័ន្ធ Android បានទេ។</string>
+    <string name="tts_no_text">មិនទាន់មានអត្ថបទលទ្ធផលសម្រាប់អាននៅឡើយទេ។</string>
+    <string name="tts_speaking">កំពុងអានលទ្ធផលដែលបង្ហាញជាសំឡេង។</string>
+    <string name="tts_stopped">បានបញ្ឈប់ការអានជាសំឡេង។</string>
     <string name="backend_detected_languages">ភាសាដែលបានរកឃើញ៖ %1$s</string>
     <string name="backend_no_speech_detected">មិនបានរកឃើញសំឡេងនិយាយនៅក្នុងឯកសារដែលបានផ្ញើទេ។</string>
     <string name="backend_chunk_timing_note">ពេលវេលាមានសម្រាប់ផ្នែកសំឡេងទាំងមូលប៉ុណ្ណោះ មិនទាន់មានពេលវេលាសម្រាប់ពាក្យនីមួយៗទេ។</string>
