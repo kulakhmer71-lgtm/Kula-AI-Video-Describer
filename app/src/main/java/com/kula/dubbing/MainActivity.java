@@ -1,6 +1,7 @@
 package com.kula.dubbing;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.database.Cursor;
 import android.media.MediaMetadataRetriever;
@@ -11,117 +12,119 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import java.util.List;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
     private static final int REQUEST_VIDEO = 4101;
     private TextView status;
     private TextView selectedFile;
+    private Button sourceLanguageButton;
+    private LanguageCatalog.LanguageOption selectedLanguage;
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        selectedLanguage = LanguageCatalog.all().get(4);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        int pad = (int) (24 * getResources().getDisplayMetrics().density);
-        root.setPadding(pad, pad, pad, pad);
+        int pad = (int)(24 * getResources().getDisplayMetrics().density);
+        root.setPadding(pad,pad,pad,pad);
         root.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
-
         TextView title = new TextView(this);
-        title.setText(R.string.home_title);
-        title.setTextSize(26);
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
-        if (android.os.Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
+        title.setText(R.string.home_title); title.setTextSize(26);
+        title.setTypeface(null,android.graphics.Typeface.BOLD);
+        if(android.os.Build.VERSION.SDK_INT>=28) title.setAccessibilityHeading(true);
         root.addView(title);
-
         TextView intro = new TextView(this);
-        intro.setText(R.string.home_intro);
-        intro.setTextSize(18);
-        intro.setPadding(0, pad / 2, 0, pad);
-        root.addView(intro);
+        intro.setText(R.string.home_intro); intro.setTextSize(18);
+        intro.setPadding(0,pad/2,0,pad); root.addView(intro);
+
+        sourceLanguageButton = new Button(this);
+        updateLanguageButton();
+        sourceLanguageButton.setOnClickListener(v -> showLanguagePicker());
+        root.addView(sourceLanguageButton);
 
         Button chooseVideo = new Button(this);
         chooseVideo.setText(R.string.choose_video);
-        chooseVideo.setOnClickListener(v -> openVideoPicker());
-        root.addView(chooseVideo);
-
+        chooseVideo.setOnClickListener(v -> openVideoPicker()); root.addView(chooseVideo);
         selectedFile = new TextView(this);
-        selectedFile.setText(R.string.no_video_selected);
-        selectedFile.setTextSize(16);
-        selectedFile.setPadding(0, pad / 2, 0, pad / 2);
-        root.addView(selectedFile);
-
-        addUnavailableMode(root, R.string.web_dubbing, R.string.web_not_ready);
-        addUnavailableMode(root, R.string.live_dubbing, R.string.live_not_ready);
-
+        selectedFile.setText(R.string.no_video_selected); selectedFile.setTextSize(16);
+        selectedFile.setPadding(0,pad/2,0,pad/2); root.addView(selectedFile);
+        addUnavailableMode(root,R.string.web_dubbing,R.string.web_not_ready);
+        addUnavailableMode(root,R.string.live_dubbing,R.string.live_not_ready);
         status = new TextView(this);
-        status.setText(R.string.status_scaffold);
-        status.setTextSize(16);
-        status.setPadding(0, pad, 0, 0);
+        status.setText(R.string.status_scaffold); status.setTextSize(16);
+        status.setPadding(0,pad,0,0);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        root.addView(status);
-        setContentView(root);
+        root.addView(status); setContentView(root);
+    }
+
+    private void updateLanguageButton() {
+        String label=getString(R.string.source_language_selected,selectedLanguage.displayName());
+        sourceLanguageButton.setText(label); sourceLanguageButton.setContentDescription(label);
+    }
+
+    private void showLanguagePicker() {
+        List<LanguageCatalog.LanguageOption> languages=LanguageCatalog.all();
+        String[] labels=new String[languages.size()];
+        int selected=0;
+        for(int i=0;i<languages.size();i++){
+            labels[i]=languages.get(i).displayName();
+            if(languages.get(i).localeTag.equals(selectedLanguage.localeTag)) selected=i;
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.source_language_title)
+            .setSingleChoiceItems(labels,selected,(dialog,which)->{
+                selectedLanguage=languages.get(which); updateLanguageButton();
+                status.setText(getString(R.string.source_language_changed,selectedLanguage.displayName()));
+                dialog.dismiss();
+            }).setNegativeButton(android.R.string.cancel,null).show();
     }
 
     private void openVideoPicker() {
-        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-        intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.setType("video/*");
-        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-        try {
-            startActivityForResult(intent, REQUEST_VIDEO);
-        } catch (Exception e) {
-            status.setText(R.string.file_picker_unavailable);
-        }
+        Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE); intent.setType("video/*");
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        try{startActivityForResult(intent,REQUEST_VIDEO);}
+        catch(Exception e){status.setText(R.string.file_picker_unavailable);}
     }
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode != REQUEST_VIDEO || resultCode != RESULT_OK || data == null || data.getData() == null) return;
-        Uri uri = data.getData();
-        try {
-            getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        } catch (SecurityException ignored) {
-            // Some document providers grant temporary access only.
-        }
-        String name = getDisplayName(uri);
-        String duration = getVideoDuration(uri);
-        selectedFile.setText(getString(R.string.selected_video, name, duration));
+    @Override protected void onActivityResult(int requestCode,int resultCode,Intent data) {
+        super.onActivityResult(requestCode,resultCode,data);
+        if(requestCode!=REQUEST_VIDEO||resultCode!=RESULT_OK||data==null||data.getData()==null)return;
+        Uri uri=data.getData();
+        try{getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);}
+        catch(SecurityException ignored){}
+        String name=getDisplayName(uri),duration=getVideoDuration(uri);
+        selectedFile.setText(getString(R.string.selected_video,name,duration));
         status.setText(R.string.video_selected_not_processed);
-        status.announceForAccessibility(getString(R.string.video_selected_announcement, name));
+        status.announceForAccessibility(getString(R.string.video_selected_announcement,name));
     }
 
     private String getDisplayName(Uri uri) {
-        try (Cursor cursor = getContentResolver().query(uri, null, null, null, null)) {
-            if (cursor != null && cursor.moveToFirst()) {
-                int index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
-                if (index >= 0) return cursor.getString(index);
+        try(Cursor cursor=getContentResolver().query(uri,null,null,null,null)){
+            if(cursor!=null&&cursor.moveToFirst()){
+                int index=cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                if(index>=0)return cursor.getString(index);
             }
-        } catch (Exception ignored) { }
-        return uri.getLastPathSegment() == null ? getString(R.string.unknown_file) : uri.getLastPathSegment();
+        }catch(Exception ignored){}
+        return uri.getLastPathSegment()==null?getString(R.string.unknown_file):uri.getLastPathSegment();
     }
 
     private String getVideoDuration(Uri uri) {
-        MediaMetadataRetriever retriever = new MediaMetadataRetriever();
-        try {
-            retriever.setDataSource(this, uri);
-            String raw = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
-            if (raw == null) return getString(R.string.duration_unknown);
-            long seconds = Long.parseLong(raw) / 1000L;
-            return String.format(Locale.getDefault(), "%02d:%02d:%02d", seconds / 3600, (seconds % 3600) / 60, seconds % 60);
-        } catch (Exception e) {
-            return getString(R.string.duration_unavailable);
-        } finally {
-            try { retriever.release(); } catch (Exception ignored) { }
-        }
+        MediaMetadataRetriever retriever=new MediaMetadataRetriever();
+        try{
+            retriever.setDataSource(this,uri);
+            String raw=retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
+            if(raw==null)return getString(R.string.duration_unknown);
+            long seconds=Long.parseLong(raw)/1000L;
+            return String.format(Locale.getDefault(),"%02d:%02d:%02d",seconds/3600,(seconds%3600)/60,seconds%60);
+        }catch(Exception e){return getString(R.string.duration_unavailable);}
+        finally{try{retriever.release();}catch(Exception ignored){}}
     }
 
-    private void addUnavailableMode(LinearLayout root, int label, int message) {
-        Button button = new Button(this);
-        button.setText(label);
-        button.setContentDescription(getString(label) + ". " + getString(R.string.not_available_yet));
-        button.setOnClickListener(v -> status.setText(message));
-        root.addView(button);
+    private void addUnavailableMode(LinearLayout root,int label,int message) {
+        Button button=new Button(this); button.setText(label);
+        button.setContentDescription(getString(label)+". "+getString(R.string.not_available_yet));
+        button.setOnClickListener(v->status.setText(message)); root.addView(button);
     }
 }
