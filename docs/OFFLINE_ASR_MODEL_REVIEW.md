@@ -3,10 +3,14 @@
 ## Purpose
 Choose an offline speech-recognition runtime for Kula Dubbing without bundling large model weights inside the APK. Keep the 81-item source-language picker separate from verified provider/model coverage.
 
-## Runtime candidate: whisper.cpp
+## Runtime integrated: whisper.cpp
 - Upstream project: https://github.com/ggml-org/whisper.cpp
-- Project license: MIT (verify the exact pinned release and bundled notices before distribution).
-- Upstream explicitly supports Android and provides Android sample projects.
+- Pinned release: v1.9.6, commit `96ec4d9823e9d0211944172da35f9f29134af990`.
+- Project license: MIT; attribution and notice are in `THIRD_PARTY_NOTICES.md`.
+- Android NDK/CMake build is configured for arm64-v8a and armeabi-v7a.
+- GitHub Actions fetches the pinned source archive during the build; the full upstream source is not copied into this repository.
+- JNI bridge and Java adapter have been added. Physical-device inference and UI integration remain unverified.
+- Upstream Android sample and build approach: https://github.com/ggml-org/whisper.cpp/tree/v1.9.6/examples/whisper.android
 - It accepts 16 kHz, mono, 16-bit PCM WAV input in its CLI workflow; Android integration must convert/extract audio into the model's required PCM representation.
 - Upstream recommends tiny/base model sizes for Android.
 - Reference model sizes: multilingual tiny 75 MiB; multilingual base 142 MiB. Reported approximate memory use: tiny 273 MB; base 388 MB.
@@ -20,13 +24,14 @@ Choose an offline speech-recognition runtime for Kula Dubbing without bundling l
 - License shown by the model card: CC BY-SA 4.0. If redistributed, provide attribution, link the license, identify changes, and respect ShareAlike requirements for adapted material. CC BY-SA permits commercial use subject to its conditions.
 - The model is specialized for Khmer; it is not the universal 81-language recognizer.
 
-## Proposed architecture (not yet integrated)
-1. Use whisper.cpp as the offline Android inference runtime.
-2. Offer a multilingual Whisper model download on demand for supported non-Khmer source languages. Start by benchmarking tiny vs base on the actual target phones; do not claim all 81 languages work until the catalogue is cross-checked and each locale is tested.
-3. When the selected source language is Khmer, optionally use the Khmer-specialized 59.7 MB GGML model after the licensing notice is included in the app's third-party notices.
-4. Store models in app-private storage, verify downloads with pinned SHA-256 values, allow pause/resume or retry, and show model download/storage status to TalkBack.
-5. Keep the app install small; model files are downloaded separately and retained for offline use.
-6. Keep timestamps and speaker segmentation as separate capabilities. Whisper transcription alone does not prove reliable diarization or per-speaker gender/voice assignment.
+## Implemented model/runtime foundation
+1. whisper.cpp JNI bridge runs CPU inference from a model file and returns segment text with timestamps.
+2. Java adapter reads the normalized 16 kHz mono PCM16 WAV and passes floating-point samples to native inference.
+3. Model downloader supports the multilingual base Q5_1 model and Khmer-specialized base Q5_1 model. Downloads are stored in app-private storage and SHA-256 verified before installation.
+4. Model weights are not bundled in the APK; the APK stays small and models are downloaded separately.
+5. Current single-pass adapter limit is five minutes. Long-file chunking, resumable downloads, TalkBack progress UI, and model selection UI remain to be implemented.
+6. The 81-item picker is not equivalent to 81 validated ASR languages. Unsupported recognizer codes must be blocked and tested individually.
+7. Timestamps are returned by Whisper. Speaker diarization and per-speaker gender/voice assignment remain separate, unimplemented capabilities.
 
 ## Release gates
 - Pin an upstream whisper.cpp release/commit and record its license and notices.
@@ -37,4 +42,4 @@ Choose an offline speech-recognition runtime for Kula Dubbing without bundling l
 - Until those tests pass, status remains candidate/unknown, not supported.
 
 ## Current status
-This is a model evaluation note only. No ASR model weights or native whisper.cpp runtime have been added to the APK yet.
+The native runtime bridge, WAV-to-float adapter, and checksum-verified on-demand model downloader are in source. CI must pass the NDK build, then inference must be tested on a physical Android device. ASR is not yet connected to the visible Dub a File workflow, and no Khmer transcription result has been device-verified.
