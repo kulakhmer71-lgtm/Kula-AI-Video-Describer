@@ -342,3 +342,79 @@ def test_transcript_assembly_rejects_mismatched_audio_durations():
     response = client.post("/v1/transcripts/assemble", headers=AUTH, json=payload)
     assert response.status_code == 422
     assert response.json()["detail"]["code"] == "incompatible_transcript_chunks"
+
+
+def test_natural_khmer_narration_requires_auth_and_cloud_consent():
+    payload = {
+        "detail": "deep",
+        "cloud_processing_consent": True,
+        "consent_notice_version": "2026-12-24",
+        "events": [{
+            "id": "evt-1",
+            "start_ms": 0,
+            "end_ms": 1000,
+            "observation": "A person opens a wooden door and enters.",
+            "confidence": 0.95,
+        }],
+    }
+    assert client.post("/v1/narration/compose", json=payload).status_code == 401
+    payload["cloud_processing_consent"] = False
+    response = client.post("/v1/narration/compose", headers=AUTH, json=payload)
+    assert response.status_code == 403
+    assert response.json()["detail"]["code"] == "cloud_processing_consent_required"
+
+
+def test_natural_khmer_narration_endpoint_returns_khmer_only_result(monkeypatch):
+    from app import main
+
+    class FakeAdapter:
+        is_configured = True
+
+        async def compose(self, payload):
+            assert payload.detail == "deep"
+            assert len(payload.events) == 1
+            return "បុរសម្នាក់បើកទ្វារឈើ ហើយដើរចូលក្នុងបន្ទប់។"
+
+    monkeypatch.setattr(main, "OpenAIKhmerNarrationAdapter", FakeAdapter)
+    payload = {
+        "detail": "deep",
+        "cloud_processing_consent": True,
+        "consent_notice_version": "2026-12-24",
+        "events": [{
+            "id": "evt-1",
+            "start_ms": 0,
+            "end_ms": 1000,
+            "observation": "A man opens a wooden door and enters the room.",
+            "confidence": 0.95,
+        }],
+    }
+    response = client.post("/v1/narration/compose", headers=AUTH, json=payload)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["target_language"] == "km"
+    assert data["narration_km"].startswith("បុរសម្នាក់")
+    assert data["source_video_analyzed"] is False
+
+
+def test_natural_khmer_narration_rejects_outdated_consent(monkeypatch):
+    from app import main
+
+    class FakeAdapter:
+        is_configured = True
+
+    monkeypatch.setattr(main, "OpenAIKhmerNarrationAdapter", FakeAdapter)
+    payload = {
+        "detail": "balanced",
+        "cloud_processing_consent": True,
+        "consent_notice_version": "old",
+        "events": [{
+            "id": "evt-1",
+            "start_ms": 0,
+            "end_ms": 1000,
+            "observation": "A person waves.",
+            "confidence": 0.9,
+        }],
+    }
+    response = client.post("/v1/narration/compose", headers=AUTH, json=payload)
+    assert response.status_code == 409
+    assert response.json()["detail"]["code"] == "cloud_consent_notice_outdated"
