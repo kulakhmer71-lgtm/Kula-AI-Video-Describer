@@ -19,17 +19,6 @@ android {
         targetSdk = 35
         versionCode = 2
         versionName = "0.1.1"
-    }
-
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-        }
-    }
-
-    ndkVersion = "27.2.12479018"
-
-    defaultConfig {
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         }
@@ -39,6 +28,14 @@ android {
             }
         }
     }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+        }
+    }
+
+    ndkVersion = "27.2.12479018"
 
     externalNativeBuild {
         cmake {
