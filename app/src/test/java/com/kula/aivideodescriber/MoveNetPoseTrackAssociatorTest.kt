@@ -62,6 +62,17 @@ class MoveNetPoseTrackAssociatorTest {
         assertNotEquals(first.trackId, next.trackId)
     }
 
+    @Test
+    fun ambiguousTracksAreRetiredAndNewTrackRemainsStable() {
+        val tracker = MoveNetPoseTrackAssociator()
+        tracker.associate(0L, listOf(person(0, 0.30f), person(1, 0.30f)))
+        val afterAmbiguity = tracker.associate(500L, listOf(person(0, 0.30f))).single()
+        val nextFrame = tracker.associate(1_000L, listOf(person(0, 0.30f))).single()
+
+        assertEquals("person-3", afterAmbiguity.trackId)
+        assertEquals(afterAmbiguity.trackId, nextFrame.trackId)
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun rejectsNonIncreasingFrameTimestamps() {
         val tracker = MoveNetPoseTrackAssociator()
