@@ -20,6 +20,8 @@ public class MainActivity extends Activity {
     private TextView status;
     private TextView selectedFile;
     private Button sourceLanguageButton;
+    private Button extractAudioButton;
+    private Uri selectedVideoUri;
     private LanguageCatalog.LanguageOption selectedLanguage;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -92,12 +94,40 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode,resultCode,data);
         if(requestCode!=REQUEST_VIDEO||resultCode!=RESULT_OK||data==null||data.getData()==null)return;
         Uri uri=data.getData();
+        selectedVideoUri = uri;
+        extractAudioButton.setEnabled(true);
         try{getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);}
         catch(SecurityException ignored){}
         String name=getDisplayName(uri),duration=getVideoDuration(uri);
         selectedFile.setText(getString(R.string.selected_video,name,duration));
         status.setText(R.string.video_selected_not_processed);
         status.announceForAccessibility(getString(R.string.video_selected_announcement,name));
+    }
+
+    private void extractSelectedAudio() {
+        if (selectedVideoUri == null) return;
+        final Uri source = selectedVideoUri;
+        extractAudioButton.setEnabled(false);
+        status.setText(R.string.audio_extracting);
+        status.announceForAccessibility(getString(R.string.audio_extracting));
+        new Thread(() -> {
+            try {
+                String outputName = "audio_" + System.currentTimeMillis();
+                java.io.File audio = AudioTrackExtractor.extract(this, source, outputName);
+                runOnUiThread(() -> {
+                    status.setText(getString(R.string.audio_extracted) + " (" + audio.length() + " bytes)");
+                    status.announceForAccessibility(getString(R.string.audio_extracted));
+                    extractAudioButton.setEnabled(true);
+                });
+            } catch (java.io.IOException e) {
+                final boolean noTrack = e.getMessage() != null && e.getMessage().contains("NO_AUDIO_TRACK");
+                runOnUiThread(() -> {
+                    status.setText(noTrack ? R.string.audio_extract_no_track : R.string.audio_extract_failed);
+                    status.announceForAccessibility(status.getText());
+                    extractAudioButton.setEnabled(true);
+                });
+            }
+        }, "KulaAudioExtract").start();
     }
 
     private String getDisplayName(Uri uri) {
