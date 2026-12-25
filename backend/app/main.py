@@ -12,6 +12,11 @@ from app.providers import NoProviderAvailable, PlannedProviderAdapter, ProviderN
 from app.speech import TranscriptResult
 from app.openai_speech import MAX_AUDIO_BYTES, OpenAISpeechAdapter, SpeechProviderError
 from app.transcript_assembly import TranscriptAssemblyRequest, assemble_transcript_chunks
+from app.khmer_narration import (
+    KhmerNarrationRequest,
+    NarrationProviderError,
+    OpenAIKhmerNarrationAdapter,
+)
 
 app = FastAPI(
     title="Kula AI Video Describer Backend",
@@ -21,6 +26,7 @@ app = FastAPI(
 
 MAX_REQUEST_BYTES = int(os.getenv("BACKEND_MAX_REQUEST_BYTES", "16384"))
 MAX_AUDIO_REQUEST_BYTES = MAX_AUDIO_BYTES + 128 * 1024
+MAX_NARRATION_REQUEST_BYTES = 64 * 1024
 CLOUD_CONSENT_NOTICE_VERSION = os.getenv("CLOUD_CONSENT_NOTICE_VERSION", "2026-12-24")
 provider_router = ProviderRouter(adapters=[
     PlannedProviderAdapter(ProviderName.GEMINI),
@@ -87,7 +93,11 @@ async def enforce_request_size(request: Request, call_next):
             )
 
     content_length = request.headers.get("content-length")
-    request_limit = MAX_AUDIO_REQUEST_BYTES if request.url.path == "/v1/speech/transcribe" else MAX_REQUEST_BYTES
+    request_limit = (
+        MAX_AUDIO_REQUEST_BYTES if request.url.path == "/v1/speech/transcribe"
+        else MAX_NARRATION_REQUEST_BYTES if request.url.path == "/v1/narration/compose"
+        else MAX_REQUEST_BYTES
+    )
     if request.url.path == "/v1/speech/transcribe" and not content_length:
         from fastapi.responses import JSONResponse
         return JSONResponse(status_code=411, content={"detail": {"code": "content_length_required"}})
@@ -133,10 +143,12 @@ async def capabilities():
         for item in provider_router.statuses()
     }
     openai_speech_ready = OpenAISpeechAdapter().is_configured
+    openai_narration_ready = OpenAIKhmerNarrationAdapter().is_configured
     provider_status["openai"] = {
         "adapter_implemented": openai_speech_ready,
-        "supported_tasks": ["speech_transcription"] if openai_speech_ready else [],
-        "model": "gpt-transcribe" if openai_speech_ready else None,
+        "supported_tasks": (["speech_transcription"] if openai_speech_ready else []) + (["khmer_narration"] if openai_narration_ready else []),
+        "speech_model": "gpt-transcribe" if openai_speech_ready else None,
+        "narration_model": os.getenv("OPENAI_NARRATION_MODEL", "gpt-6.3-astra") if openai_narration_ready else None,
         "word_timestamps": False,
         "speaker_diarization": False,
     }
@@ -150,6 +162,7 @@ async def capabilities():
             "khmer_translation": False,
             "ocr": False,
             "khmer_dubbing": False,
+            "khmer_narration": openai_narration_ready,
         },
     }
 
@@ -203,6 +216,49 @@ async def transcribe_speech(
         "word_timestamps_available": False,
         "speaker_diarization_available": False,
         "transcript": transcript.model_dump(mode="json"),
+    }
+
+
+class NarrationComposeRequest(KhmerNarrationRequest):
+    cloud_processing_consent: bool
+    consent_notice_version: str = Field(min_length=1, max_length=32)
+
+
+@app.post("/v1/narration/compose", dependencies=[Depends(require_api_token)])
+async def compose_khmer_narration(payload: NarrationComposeRequest):
+    """Compose natural Khmer narration from validated, evidence-backed events."""
+    if not payload.cloud_processing_consent:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={"code": "cloud_processing_consent_required"},
+        )
+    if payload.consent_notice_version != CLOUD_CONSENT_NOTICE_VERSION:
+        raise HTTPException(
+            status_code=409,
+            detail={"code": "cloud_consent_notice_outdated"},
+        )
+    adapter = OpenAIKhmerNarrationAdapter()
+    if not adapter.is_configured:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "khmer_narration_not_configured"},
+        )
+    try:
+        narration = await adapter.compose(payload)
+    except NarrationProviderError as exc:
+        if str(exc) == "Narration input is too large.":
+            raise HTTPException(status_code=413, detail={"code": "narration_input_too_large"}) from exc
+        raise HTTPException(
+            status_code=502,
+            detail={"code": "khmer_narration_provider_failed"},
+        ) from exc
+    return {
+        "narration_executed": True,
+        "target_language": "km",
+        "detail": payload.detail,
+        "event_count": len(payload.events),
+        "narration_km": narration,
+        "source_video_analyzed": False,
     }
 
 
