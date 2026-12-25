@@ -51,8 +51,10 @@ class MoveNetMultiPoseDecoderTest {
 
     @Test
     fun dropsLowConfidencePersonDetections() {
+        val values = output()
+        values[MoveNetMultiPoseDecoder.BOX_OFFSET + 4] = 0.1f
         val people = MoveNetMultiPoseDecoder.decode(
-            output(), longArrayOf(1, 6, 56), minPersonConfidence = 0.35f
+            values, longArrayOf(1, 6, 56), minPersonConfidence = 0.35f
         )
         assertTrue(people.isEmpty())
     }
