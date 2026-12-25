@@ -86,6 +86,7 @@ def test_adult_scene_preference_is_separate_and_never_enables_graphic_narration(
     assert "Do not describe intimate or adult-scene details" in default_prompt
     assert "observable nudity, clothing state" in enabled_prompt
     assert "high-level and non-graphic" in enabled_prompt
+    assert "Do not infer desire, pleasure, consent, or arousal" in enabled_prompt
     assert "do not narrate explicit sexual mechanics" in enabled_prompt
     assert "If age is uncertain" in enabled_prompt
 
