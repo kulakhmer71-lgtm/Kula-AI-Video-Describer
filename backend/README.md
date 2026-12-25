@@ -38,6 +38,7 @@ The backend test suite runs both synchronous API validation and asynchronous pro
 - `GET /v1/capabilities`: authenticated capability status; OpenAI speech is reported ready only when its backend key is configured.
 - `POST /v1/routing/preview`: authenticated single-provider routing preview.
 - `POST /v1/speech/transcribe`: authenticated upload of one PCM16 WAV chunk, maximum 25,000,000 bytes, to OpenAI `gpt-transcribe`.
+- `POST /v1/narration/compose`: compose natural Khmer narration from timestamped, evidence-backed event observations using the OpenAI Responses API. It does not analyze raw video.
 - `POST /v1/transcripts/validate`: validates a supplied timestamped transcript contract; it does not perform ASR.
 - `POST /v1/transcripts/assemble`: combines up to 256 chunk-level transcript results that share one full-audio duration and absolute timeline.
 - `POST /v1/jobs`: returns HTTP 501 until the general job queue and processors are implemented.
@@ -61,3 +62,12 @@ The Android app has bounded audio extraction, PCM decoding/normalization, timest
 ## Not implemented
 
 No Gemini or Claude API calls; no offline model; no general job queue; no video upload/storage; no automatic chunk orchestration for complete long videos; no speaker diarization; no Khmer translation, OCR, scene analysis, or Khmer synthesis. Capability responses intentionally report unavailable tasks.
+
+
+## Natural Khmer narration
+
+Set `OPENAI_NARRATION_MODEL` on the backend to choose the text-generation model (default: `gpt-6.3-astra`). The API key remains server-side. The narration endpoint accepts up to 100 chronological event observations with timestamps and confidence, plus a requested detail level (`brief`, `balanced`, or `deep`). It requires bearer authentication and explicit cloud consent on every request. The Responses API request uses `store=false`.
+
+The narration writer is instructed to produce natural conversational Khmer only, preserve chronology and recurring references, avoid machine-like literal translation, and never invent details that are not present in the supplied event evidence. Deep mode is designed not to collapse multiple supplied actions into a vague summary. The endpoint is a language-rendering component only: it does not inspect frames, recognize actions, track characters, detect speech, translate a source transcript, or process a whole video. A real perception pipeline must supply validated observations before it can narrate what happened. The returned `source_video_analyzed=false` field makes this boundary explicit.
+
+The provider response is checked for a completed status and non-empty output text. Provider errors are sanitized. Natural Khmer quality, model availability, costs, and latency still require evaluation with native Khmer listeners before production claims are made.
