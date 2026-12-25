@@ -51,6 +51,14 @@ object OfflineFrameTimeline {
                     }
                 )
                 append("\n")
+                if (index > 0) {
+                    append(context.getString(
+                        if (entry.possibleSceneChange) R.string.offline_timeline_scene_change
+                        else R.string.offline_timeline_visual_change,
+                        entry.visualChangePercent
+                    ))
+                    append("\n")
+                }
             }
             append("\n")
             append(context.getString(R.string.offline_timeline_limitations))
