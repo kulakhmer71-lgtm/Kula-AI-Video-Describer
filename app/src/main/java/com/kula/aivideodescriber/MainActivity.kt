@@ -392,7 +392,8 @@ class MainActivity : Activity() {
                         visionCancelButton.isEnabled = false
                         result.onSuccess {
                             visionModelStatus.text = getString(R.string.offline_vision_download_complete)
-                            visionDeleteButton.isEnabled = true
+                            visionDeleteButton.isEnabled = OfflineVisionModelStore.supportsRuntimeAbi()
+                            visionAnalyzeButton.isEnabled = OfflineVisionModelStore.supportsRuntimeAbi() && selectedVideoUri != null
                             updateStatus(getString(R.string.offline_vision_download_complete))
                         }.onFailure { error ->
                             visionModelStatus.text = getString(
@@ -433,7 +434,8 @@ class MainActivity : Activity() {
                     runOnUiThread {
                         result.onSuccess {
                             visionModelStatus.text = getString(R.string.offline_vision_not_downloaded)
-                            visionDownloadButton.isEnabled = true
+                            visionDownloadButton.isEnabled = OfflineVisionModelStore.supportsRuntimeAbi()
+                            visionAnalyzeButton.isEnabled = false
                             updateStatus(getString(R.string.offline_vision_deleted))
                         }.onFailure { error ->
                             visionModelStatus.text = getString(
@@ -536,8 +538,10 @@ class MainActivity : Activity() {
                                 transcriptView.text = getString(R.string.offline_vision_analysis_cancelled)
                             }
                             updateStatus(
-                                if (cancelled) R.string.offline_vision_analysis_cancelled
-                                else R.string.offline_vision_analysis_failed
+                                getString(
+                                    if (cancelled) R.string.offline_vision_analysis_cancelled
+                                    else R.string.offline_vision_analysis_failed
+                                )
                             )
                         }
                         visionAnalyzeButton.isEnabled =
