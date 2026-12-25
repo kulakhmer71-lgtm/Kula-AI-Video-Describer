@@ -25,7 +25,8 @@ object OfflineFrameTimeline {
         val durationMs: Long,
         val sampleIntervalMs: Long,
         val entries: List<Entry>,
-        val ocrWasAvailable: Boolean
+        val ocrWasAvailable: Boolean,
+        val wasTruncated: Boolean
     ) {
         fun toLocalizedText(context: Context): String = buildString {
             append(context.getString(
@@ -36,6 +37,10 @@ object OfflineFrameTimeline {
             append("\n")
             if (!ocrWasAvailable) {
                 append(context.getString(R.string.offline_timeline_ocr_unavailable))
+                append("\n")
+            }
+            if (wasTruncated) {
+                append(context.getString(R.string.offline_timeline_truncated))
                 append("\n")
             }
             entries.forEachIndexed { index, entry ->
@@ -158,7 +163,9 @@ object OfflineFrameTimeline {
                 entries += Entry(timestamp, recognized, lineCount, changePercent, possibleSceneChange)
                 timestamp += sampleIntervalMs
             }
-            return Result(durationMs, sampleIntervalMs, entries, ocrAvailable)
+            val wasTruncated = entries.size >= maxFrames &&
+                (entries.lastOrNull()?.timestampMs?.plus(sampleIntervalMs) ?: 0L) < durationMs
+            return Result(durationMs, sampleIntervalMs, entries, ocrAvailable, wasTruncated)
         } finally {
             runCatching { ocr?.close() }
             runCatching { retriever.release() }
