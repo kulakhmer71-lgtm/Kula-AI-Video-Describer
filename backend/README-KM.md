@@ -1,64 +1,86 @@
-# Kula Dubbing Cloud Backend (Firebase)
+# Kula Dubbing Cloud Backend
 
-នេះជាស្រទាប់ Backend ថ្មីរបស់ Kula Dubbing ដែលអនុវត្តតាមគំនិតស្ថាបត្យកម្មដែលបានសង្កេតឃើញក្នុង DubMog។ វាជាកូដឯករាជ្យរបស់ Kula Dubbing ហើយមិនភ្ជាប់ទៅ Server ឯកជនរបស់ DubMog ទេ។
+នេះជាស្រទាប់ Cloud Backend របស់ Kula Dubbing ដែលសរសេរដោយឯករាជ្យ ដោយយកគំនិត Firebase Callable Functions របស់ DubMog ជាគំរូប៉ុណ្ណោះ។ វាមិនប្រើ Server ឯកជន ឬ API Key របស់ DubMog ទេ។
 
-## រចនាសម្ព័ន្ធ
+## ស្ថាបត្យកម្មដែលបានដាក់ក្នុង Source Code
 
-- Firebase Cloud Functions v2, region `us-central1`
-- `proxyTranslate`: ទទួលអត្ថបទ ហើយបញ្ជូនទៅសេវាបកប្រែដែលអាចបកប្រែទៅខ្មែរ។
-- `proxyTTS`: ទទួលអត្ថបទខ្មែរ ហើយបញ្ជូនទៅសេវា TTS ដែលអាចបង្កើតសំឡេងខ្មែរ។
-- API Key និង URL របស់ Provider រក្សាទុកជា Firebase Secret មិនដាក់ក្នុង APK។
+- **Firebase Cloud Functions v2** នៅ `us-central1` ជាស្រទាប់ Backend។
+- **`proxyTranslate`** ហៅ Google Cloud Translation Advanced v3 ហើយបកប្រែទៅ Khmer (`km`)។
+- **`proxyTTS`** ហៅ Vertex AI Gemini 3.8 Flash TTS ហើយត្រឡប់សំឡេង WAV (24 kHz, mono)។
+- Google Cloud credentials ទទួលតាម Application Default Credentials របស់ service account របស់ Cloud Function។ គ្មាន API Key ត្រូវដាក់ក្នុង APK ឬ GitHub។
 
-## ស្ថានភាពសំខាន់
+## ភាសាដែលបានកំណត់សម្រាប់ជំហានដំបូង
 
-Backend នេះជាស្រទាប់ភ្ជាប់ និងការពារសោ API ប៉ុណ្ណោះ។ វាមិនទាន់បង្កើតសំឡេង ឬបកប្រែដោយខ្លួនឯងទេ។ មុន Deploy ត្រូវជ្រើសរើស Provider ដែលបានសាកល្បងបញ្ជាក់ថាគាំទ្រភាសាខ្មែរ និងកំណត់ URL/Secret របស់វា។ មិនមាន API Key ឬ Server របស់ DubMog ត្រូវបានប្រើទេ។
+Thai (`th`), Chinese (`zh`, `zh-CN`, `zh-TW`), Korean (`ko`), Japanese (`ja`), English (`en`, `en-US`) និង Lao (`lo`) ទៅ Khmer (`km`)។ ប្រសិនបើមិនផ្ញើ `sourceLanguage` នោះ Cloud Translation អាចរកឃើញភាសាប្រភពដោយស្វ័យប្រវត្តិ។
 
-## កំណត់ Secret
+## តម្រូវការមុន Deploy
 
-ពីថត `backend/functions` បន្ទាប់ពីភ្ជាប់ Firebase Project រួច៖
+1. បង្កើត ឬជ្រើសរើស Google Cloud/Firebase Project។
+2. ភ្ជាប់ Billing (Firebase Cloud Functions production deployment ត្រូវការ Blaze) និងដាក់ Budget alerts។
+3. បើក APIs៖
+   - `cloudfunctions.googleapis.com`
+   - `cloudbuild.googleapis.com`
+   - `artifactregistry.googleapis.com`
+   - `translation.googleapis.com`
+   - `aiplatform.googleapis.com`
+4. ផ្តល់ IAM roles ដល់ Cloud Functions runtime service account៖
+   - `roles/cloudtranslate.user`
+   - `roles/aiplatform.user`
+5. Deploy ពី project ដែលភ្ជាប់រួច៖
 
 ```bash
-firebase functions:secrets:set KULA_TRANSLATE_ENDPOINT
-firebase functions:secrets:set KULA_TRANSLATE_API_KEY
-firebase functions:secrets:set KULA_TTS_ENDPOINT
-firebase functions:secrets:set KULA_TTS_API_KEY
-```
-
-ដាក់ URL endpoint របស់ Provider ដែលយើងបានជ្រើស។ បើ Provider មិនត្រូវការ API Key អាចកំណត់ Secret key ទទេបាន ប្រសិនបើ Firebase CLI អនុញ្ញាត។ កុំដាក់សោពិតក្នុង GitHub ឬ Source Code។
-
-## Build និង Deploy
-
-```bash
-cd backend/functions
-npm install
-npm run build
-cd ..
+firebase use YOUR_FIREBASE_PROJECT_ID
+cd backend
 firebase deploy --only functions
 ```
 
-ការដាក់ឱ្យដំណើរការត្រូវការ Firebase Project និង Billing Plan ដែលសមស្រប។ ត្រូវកំណត់ Budget alerts និងការកំណត់ quota មុនប្រើប្រាស់ជាសាធារណៈ។
+មិនត្រូវដាក់ Service Account JSON ឬ API Key ក្នុង Git repository ឡើយ។ ប្រើ service account ដែលភ្ជាប់ទៅ Cloud Functions និង IAM roles តាមគោលការណ៍ least privilege។
 
-## Callable API contract
+## Callable API
 
-Firebase Callable request body ប្រើ `{ "data": { ... } }`។
+Firebase callable request មាន envelope `{ "data": { ... } }`។
 
 ### proxyTranslate
-Request fields: `text`, `targetLanguage` (ត្រូវជា `km` ឬ `km-KH`), `engine` (optional)។
 
-Response: `{ "result": { "translation": "..." } }`។
+Request៖
 
-Provider endpoint ត្រូវទទួល JSON `{text,targetLanguage,engine}` និងឆ្លើយតប JSON ដែលមាន `translation` ជាអត្ថបទខ្មែរ។
+```json
+{
+  "data": {
+    "text": "Hello",
+    "targetLanguage": "km",
+    "sourceLanguage": "en"
+  }
+}
+```
+
+Response result មាន `translation` និង `detectedSourceLanguage`។
 
 ### proxyTTS
-Request fields: `text`, `languageCode` (ត្រូវចាប់ផ្ដើមដោយ `km`), `voiceName`, `speakingRate`។
 
-Response: `{ "result": { "audioContent": "...base64...", "audioEncoding": "MP3" } }`។
+Request៖
 
-Provider endpoint ត្រូវទទួល JSON `{text,languageCode,voiceName,speakingRate}` និងឆ្លើយតប JSON ដែលមាន `audioContent` ជា Base64។
+```json
+{
+  "data": {
+    "text": "សួស្តី",
+    "languageCode": "km-KH",
+    "voiceName": "Kore",
+    "style": "Speak clearly and naturally in Khmer."
+  }
+}
+```
+
+Response result មាន `audioContent` ជា Base64 WAV, `audioEncoding: "WAV"`, `sampleRateHertz: 24000` និង model ID។ Gemini 3.8 Flash TTS ត្រូវបានប្រើសម្រាប់ការបង្កើតសំឡេង; ស្ទីល/voice អាចកែតម្រូវនៅពេលសាកល្បងសំឡេងខ្មែរ។
+
+## សំខាន់អំពីសំឡេងច្រើនតួអង្គ
+
+Gemini 3.8 TTS គាំទ្រ multi-speaker dialogue ពីរតួអង្គក្នុង request មួយ។ API បច្ចុប្បន្ន `proxyTTS` គឺ single-speaker request មួយៗ ដើម្បីឱ្យ app អាចរក្សា voice ID ដាច់ដោយឡែកតាម speaker ហើយសំយោគជាបំណែកៗ។ Multi-speaker batch endpoint និងការតម្រឹម timeline នឹងជាជំហានបន្ទាប់។
 
 ## សុវត្ថិភាព និងដែនកំណត់
 
-- កុំដាក់ API Key ក្នុង Android APK។
-- ត្រូវបន្ថែម Firebase App Check និងការកំណត់ quota/rate limit មុនបើកប្រើជាសាធារណៈ។
-- កុំផ្ញើសំឡេង/អត្ថបទឯកជនទៅ Provider ដោយគ្មានការបង្ហាញដល់អ្នកប្រើ។
-- មុខងារ Live Voice ត្រូវការផ្លូវ streaming/WebSocket ដាច់ដោយឡែក; callable endpoints ទាំងនេះគឺសម្រាប់ request/response និងការបកប្រែ/ TTS ជាដំណាក់កាល។
+- កុំដាក់ API keys ឬ service-account credentials ក្នុង APK/GitHub។
+- កំណត់ Firebase App Check, authentication, quota និង rate limits មុនបើកប្រើជាសាធារណៈ។
+- កំណត់ budget alerts និង max instances; Cloud APIs អាចគិតថ្លៃតាមការប្រើប្រាស់។
+- Cloud Functions callable endpoints គឺ request/response; Live Voice ត្រូវការស្រទាប់ streaming/WebSocket ដាច់ដោយឡែក។
+- ការគាំទ្រភាសាខ្មែរតាមឯកសារម៉ូដែលមិនជំនួសការសាកល្បងសំឡេងជាក់ស្តែងទេ។ ត្រូវសាកល្បងការបញ្ចេញសំឡេងខ្មែរ និងគុណភាពមុនចេញ APK សម្រាប់អ្នកប្រើ។
