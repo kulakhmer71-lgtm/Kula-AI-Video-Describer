@@ -39,9 +39,10 @@ This is an active engineering foundation, not a finished end-user application.
 - This is speech-to-text only. It does not translate English, identify speakers, separate overlapping voices, or describe video scenes. The current UI reports approximate segment time ranges. It is an initial integration and still requires validation against real Khmer/English recordings and physical Android devices.
 - Karna is released under Apache-2.0. Its upstream model card notes that two corpora in the training mix have unsettled terms (one without a declared licence and one marked research-only); review the upstream attribution/terms before commercial distribution.
 
-### Optional offline visual model installer
+### Experimental offline visual understanding
 - Added an optional SmolVLM2-500M model installer (about 363 MB) using a pinned Hugging Face revision, exact file-size limit, SHA-256 verification, resumable HTTP Range downloads, cancellation, and deletion from app-private storage.
-- The installer and accessible status controls are integrated, but the model is not yet loaded by LiteRT-LM or connected to sampled video frames. Khmer generation quality is unvalidated; downloading the model does not enable AI scene descriptions. Do not claim this feature is ready until inference, language-quality, privacy, performance, and device tests pass.
+- Connected LiteRT-LM Android 0.19.0 to an experimental local frame-analysis path. On ARM64 devices with the verified model installed, the app samples up to 12 frames at 10-second intervals from the first two minutes, runs one image per fresh conversation on CPU, and reports each description with its timestamp. The selected video and sampled frames stay on-device; they are not uploaded.
+- The model is not a continuous video model in this integration. It can miss brief actions and events between samples. Khmer generation quality, speed, memory use, heat, and battery impact are not yet validated on target devices. ARM32 keeps the existing Offline features but does not run LiteRT-LM inference.
 
 ### Experimental offline video analysis
 - Chronological frame sampling, optional Anaksor Khmer/English OCR, image-change estimates, and a bounded first-60-second one-second audio-energy timeline are available as diagnostic foundations. They do not yet identify people, actions, speech, speakers, or sound sources.
