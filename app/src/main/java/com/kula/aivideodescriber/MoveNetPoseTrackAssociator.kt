@@ -74,10 +74,14 @@ class MoveNetPoseTrackAssociator(
         }
 
         val accepted = mutableMapOf<Int, String>()
+        val ambiguousTrackIds = mutableSetOf<String>()
         detectionChoices.forEach { (detectionIndex, choices) ->
             val best = choices.firstOrNull() ?: return@forEach
             val second = choices.getOrNull(1)
             if (second != null && best.score - second.score < ambiguityMargin) {
+                // The detection could belong to either track. Retire both so
+                // neither can later be incorrectly reattached after a crossing.
+                ambiguousTrackIds += choices.map { it.trackId }
                 return@forEach
             }
             val reverse = trackChoices[best.trackId].orEmpty()
@@ -86,8 +90,16 @@ class MoveNetPoseTrackAssociator(
             if (reverseBest.detectionIndex != detectionIndex) return@forEach
             if (reverseSecond != null &&
                 reverseBest.score - reverseSecond.score < ambiguityMargin
-            ) return@forEach
+            ) {
+                ambiguousTrackIds += best.trackId
+                return@forEach
+            }
             accepted[detectionIndex] = best.trackId
+        }
+
+        if (ambiguousTrackIds.isNotEmpty()) {
+            ambiguousTrackIds.forEach(tracks::remove)
+            accepted.entries.removeAll { it.value in ambiguousTrackIds }
         }
 
         detections.mapIndexed { index, detection ->
