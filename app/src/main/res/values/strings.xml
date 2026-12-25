@@ -133,7 +133,7 @@
     <string name="offline_audio_timeline_partial">Only the beginning of the audio was analyzed because of the test limit: %1$s</string>
 
     <string name="offline_asr_heading">Offline Khmer and English speech recognition</string>
-    <string name="offline_asr_help">Karna-base is an optional on-device speech recognition model. The first download is large (hundreds of MB) and requires internet and storage. After installation, audio is decoded and transcribed locally. This model recognizes Khmer and English speech; it does not translate, identify speakers, or describe video scenes. The offline test is limited to the first five minutes.</string>
+    <string name="offline_asr_help">Karna-base is an optional on-device speech recognition model. The first download is large (hundreds of MB) and requires internet and storage. After installation, audio is decoded and transcribed locally. This model recognizes Khmer and English speech; it does not translate, identify speakers, or describe video scenes. The offline test is limited to the first five minutes. After local recognition, you may separately choose to send transcript text only for cloud translation; video and audio are not sent for that translation.</string>
     <string name="offline_asr_not_downloaded">Karna ASR model is not installed.</string>
     <string name="offline_asr_installed">Karna ASR model is installed and its files passed SHA-256 checks.</string>
     <string name="offline_asr_download_button">Download offline speech model</string>
