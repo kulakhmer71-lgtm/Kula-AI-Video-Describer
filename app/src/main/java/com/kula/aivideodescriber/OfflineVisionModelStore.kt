@@ -1,6 +1,7 @@
 package com.kula.aivideodescriber
 
 import android.content.Context
+import android.os.Build
 import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
@@ -34,6 +35,9 @@ object OfflineVisionModelStore {
             get() = ((downloadedBytes * 100L) / totalBytes)
                 .coerceIn(0L, 100L).toInt()
     }
+
+    fun supportsRuntimeAbi(): Boolean =
+        Build.SUPPORTED_ABIS.any { it == "arm64-v8a" }
 
     fun modelDirectory(context: Context): File =
         File(context.filesDir, "offline-models/smolvlm2").apply { mkdirs() }
