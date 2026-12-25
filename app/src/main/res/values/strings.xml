@@ -22,7 +22,7 @@
 <string name="asr_transcription_complete">ការស្គាល់សំឡេងបានបញ្ចប់។ អត្ថបទត្រូវបានបង្ហាញខាងក្រោម។</string>
 <string name="asr_transcription_failed">ការស្គាល់សំឡេងបរាជ័យ៖ %1$s</string>
 <string name="audio_extracting">កំពុងដកស្រង់សំឡេងពីវីដេអូ។</string>
-<string name="audio_pcm_ready">បានបម្លែងសំឡេងរួចរាល់ជា PCM 16 kHz Mono សម្រាប់ជំហានស្គាល់ពាក្យ។ ទំហំឯកសារ %1$d បៃ។ ម៉ាស៊ីន ASR មិនទាន់ភ្ជាប់ទេ។</string>
+<string name="audio_pcm_ready">បានបម្លែងសំឡេងរួចរាល់ជា PCM 16 kHz Mono សម្រាប់ជំហានស្គាល់ពាក្យ។ ទំហំឯកសារ %1$d បៃ។ ឯកសារនេះអាចបញ្ជូនទៅម៉ាស៊ីនស្គាល់សំឡេង Offline បាន។</string>
 <string name="audio_extracted">បានដកស្រង់សំឡេងរួចរាល់។ ឯកសារសំឡេងត្រូវបានរក្សាទុកក្នុងឃ្លាំងបណ្ដោះអាសន្នរបស់កម្មវិធី។ ជំហានស្គាល់ពាក្យមិនទាន់ភ្ជាប់ទេ។</string>
 <string name="audio_extract_no_track">វីដេអូនេះមិនមានបទសំឡេងទេ។</string>
 <string name="audio_extract_failed">មិនអាចដកស្រង់សំឡេងបានទេ។ សូមសាកល្បងឯកសារផ្សេង។</string>
