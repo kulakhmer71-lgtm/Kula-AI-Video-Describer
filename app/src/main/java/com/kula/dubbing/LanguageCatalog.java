@@ -61,7 +61,7 @@ public final class LanguageCatalog {
     items.add(new LanguageOption("Javanese","🇮🇩","jv-ID","jv",null));
     items.add(new LanguageOption("Kannada","🇮🇳","kn-IN","kn","kn"));
     items.add(new LanguageOption("Kazakh","🇰🇿","kk-KZ","kk",null));
-    items.add(new LanguageOption("Khmer","🇰🇭","km-KH","km",null));
+    items.add(new LanguageOption("Khmer","🇰🇭","km-KH","km","km"));
     items.add(new LanguageOption("Kinyarwanda","🇷🇼","rw-RW","rw",null));
     items.add(new LanguageOption("Lao","🇱🇦","lo-LA","lo",null));
     items.add(new LanguageOption("Latvian","🇱🇻","lv-LV","lv","lv"));
