@@ -44,6 +44,12 @@ class MainActivity : Activity() {
     private lateinit var asrDownloadButton: Button
     private lateinit var asrRunButton: Button
     private var offlineAsrReady = false
+    private lateinit var translationModelStatus: TextView
+    private lateinit var translationDownloadButton: Button
+    private lateinit var offlineTranslateButton: Button
+    private var offlineTranslationReady = false
+    private var lastOfflineAsrSegments: List<OfflineKarnaAsrEngine.Segment> = emptyList()
+    @Volatile private var offlineTranslationCancelled = false
     private lateinit var visionModelStatus: TextView
     private lateinit var visionDownloadButton: Button
     private lateinit var visionCancelButton: Button
@@ -649,6 +655,81 @@ class MainActivity : Activity() {
             setOnClickListener { runOfflineKarnaAsr() }
         }
 
+        val translationHeading = TextView(this).apply {
+            text = getString(R.string.offline_translation_heading)
+            textSize = 20f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) isAccessibilityHeading = true
+            setPadding(0, 24, 0, 8)
+        }
+
+        val translationHelp = TextView(this).apply {
+            text = getString(R.string.offline_translation_help)
+            textSize = 14f
+        }
+
+        translationModelStatus = TextView(this).apply {
+            text = getString(R.string.offline_translation_checking)
+            textSize = 16f
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            setPadding(0, 8, 0, 8)
+        }
+
+        translationDownloadButton = Button(this).apply {
+            text = getString(R.string.offline_translation_download_button)
+            contentDescription = getString(R.string.offline_translation_download_accessibility)
+            isEnabled = true
+            setOnClickListener {
+                isEnabled = false
+                translationModelStatus.text = getString(R.string.offline_translation_downloading)
+                updateStatus(getString(R.string.offline_translation_downloading))
+                Thread {
+                    val result = runCatching {
+                        var lastPercent = -5
+                        OfflineNetraTranslationModelStore.download(this@MainActivity) { progress ->
+                            val percent = if (progress.totalBytes > 0L) {
+                                ((progress.downloadedBytes * 100L) / progress.totalBytes)
+                                    .toInt().coerceIn(0, 100)
+                            } else -1
+                            if (percent < 0 || percent == 100 || percent >= lastPercent + 5) {
+                                lastPercent = percent
+                                runOnUiThread {
+                                    translationModelStatus.text = if (percent >= 0) {
+                                        getString(R.string.offline_translation_progress, progress.fileName, percent)
+                                    } else {
+                                        getString(R.string.offline_translation_progress_unknown, progress.fileName)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    runOnUiThread {
+                        result.onSuccess {
+                            offlineTranslationReady = true
+                            translationModelStatus.text = getString(R.string.offline_translation_download_complete)
+                            offlineTranslateButton.isEnabled = lastOfflineAsrSegments.isNotEmpty()
+                            updateStatus(getString(R.string.offline_translation_download_complete))
+                        }.onFailure { error ->
+                            offlineTranslationReady = false
+                            translationModelStatus.text = getString(
+                                R.string.offline_translation_download_failed_detail,
+                                error.message ?: error.javaClass.simpleName
+                            )
+                            updateStatus(getString(R.string.offline_translation_download_failed))
+                        }
+                        isEnabled = !OfflineNetraTranslationModelStore.isInstalled(this@MainActivity)
+                    }
+                }.start()
+            }
+        }
+
+        offlineTranslateButton = Button(this).apply {
+            text = getString(R.string.offline_translation_run_button)
+            contentDescription = getString(R.string.offline_translation_run_accessibility)
+            isEnabled = false
+            setOnClickListener { runOfflineNetraTranslation() }
+        }
+
         val cloudProcessingSetting = Switch(this).apply {
             text = getString(R.string.setting_cloud_processing)
             contentDescription = getString(R.string.setting_cloud_processing_accessibility)
@@ -830,6 +911,11 @@ class MainActivity : Activity() {
         root.addView(asrModelStatus)
         root.addView(asrDownloadButton)
         root.addView(asrRunButton)
+        root.addView(translationHeading)
+        root.addView(translationHelp)
+        root.addView(translationModelStatus)
+        root.addView(translationDownloadButton)
+        root.addView(offlineTranslateButton)
         root.addView(transcriptView)
         root.addView(speakTranscriptButton)
         root.addView(stopSpeechButton)
@@ -839,6 +925,7 @@ class MainActivity : Activity() {
         Thread {
             // Verify optional model bundles off the UI thread and restore readiness after restart.
             val asrInstalled = OfflineAsrModelStore.isInstalled(this@MainActivity)
+            val translationInstalled = OfflineNetraTranslationModelStore.isInstalled(this@MainActivity)
             val ocrInstalled = OfflineOcrModelStore.isInstalled(this@MainActivity)
             val visionInstalled = OfflineVisionModelStore.isInstalled(this@MainActivity)
             runOnUiThread {
@@ -847,6 +934,13 @@ class MainActivity : Activity() {
                     if (asrInstalled) R.string.offline_asr_installed else R.string.offline_asr_not_downloaded
                 )
                 asrRunButton.isEnabled = asrInstalled && selectedVideoUri != null
+                offlineTranslationReady = translationInstalled
+                translationModelStatus.text = getString(
+                    if (translationInstalled) R.string.offline_translation_installed
+                    else R.string.offline_translation_not_downloaded
+                )
+                translationDownloadButton.isEnabled = !translationInstalled
+                offlineTranslateButton.isEnabled = translationInstalled && lastOfflineAsrSegments.isNotEmpty()
                 offlineOcrReady = ocrInstalled
                 offlineOcrStatusView?.text = getString(
                     if (ocrInstalled) R.string.offline_ocr_download_complete else R.string.offline_ocr_not_downloaded
@@ -891,6 +985,7 @@ class MainActivity : Activity() {
         }
         visionAnalysisCancelled = true
         visionDownloadCancelled = true
+        offlineTranslationCancelled = true
         systemTts?.stop()
         systemTts?.shutdown()
         systemTts = null
@@ -1027,6 +1122,8 @@ class MainActivity : Activity() {
 
     private fun prepareVideoPreview(uri: Uri) {
         lastTranscriptResponse = null
+        lastOfflineAsrSegments = emptyList()
+        if (::offlineTranslateButton.isInitialized) offlineTranslateButton.isEnabled = false
         if (::translateTranscriptButton.isInitialized) translateTranscriptButton.isEnabled = false
         if (videoPreview.isPlaying) videoPreview.stopPlayback()
         videoPreview.visibility = View.VISIBLE
@@ -1134,6 +1231,11 @@ class MainActivity : Activity() {
                                 .put("language", "und")
                         )
                     }
+                    lastOfflineAsrSegments = transcript.segments
+                    if (::offlineTranslateButton.isInitialized) {
+                        offlineTranslateButton.isEnabled =
+                            offlineTranslationReady && transcript.segments.isNotEmpty()
+                    }
                     lastTranscriptResponse = if (transcript.segments.isNotEmpty()) {
                         JSONObject().put(
                             "transcript",
@@ -1168,6 +1270,82 @@ class MainActivity : Activity() {
                     updateStatus(getString(R.string.offline_asr_run_failed))
                 }
                 asrRunButton.isEnabled = offlineAsrReady && selectedVideoUri != null
+            }
+        }.start()
+    }
+
+    private fun runOfflineNetraTranslation() {
+        val sourceSegments = lastOfflineAsrSegments
+        if (sourceSegments.isEmpty()) {
+            updateStatus(getString(R.string.offline_translation_no_transcript))
+            return
+        }
+        if (!offlineTranslationReady || !OfflineNetraTranslationModelStore.isInstalled(this)) {
+            updateStatus(getString(R.string.offline_translation_not_downloaded))
+            return
+        }
+
+        offlineTranslationCancelled = false
+        offlineTranslateButton.isEnabled = false
+        translationDownloadButton.isEnabled = false
+        translationModelStatus.text = getString(R.string.offline_translation_running)
+        transcriptView.text = getString(R.string.offline_translation_running)
+        updateStatus(getString(R.string.offline_translation_running))
+
+        Thread {
+            val result = runCatching {
+                val input = sourceSegments.map {
+                    OfflineNetraTranslationEngine.SourceSegment(
+                        startMs = it.startMs,
+                        endMs = it.endMs,
+                        text = it.text
+                    )
+                }
+                OfflineNetraTranslationEngine(this).use { engine ->
+                    engine.translateSegments(input) { offlineTranslationCancelled }
+                }
+            }
+            runOnUiThread {
+                result.onSuccess { translated ->
+                    transcriptView.text = buildString {
+                        append(getString(R.string.offline_translation_result_title))
+                        translated.forEach { segment ->
+                            append("\n\n")
+                            append(String.format(Locale.US, "[%.1f–%.1f]", segment.startMs / 1000.0, segment.endMs / 1000.0))
+                            append("\n")
+                            append(getString(R.string.offline_translation_source_label))
+                            append(segment.sourceText)
+                            append("\n")
+                            append(getString(R.string.offline_translation_target_label))
+                            append(segment.translatedText.ifBlank {
+                                getString(R.string.offline_translation_empty_segment)
+                            })
+                        }
+                        append("\n\n")
+                        append(getString(R.string.offline_translation_privacy_note))
+                    }
+                    translationModelStatus.text = getString(R.string.offline_translation_complete)
+                    updateStatus(getString(R.string.offline_translation_complete))
+                    speakTranscriptButton.isEnabled = systemTtsReady
+                }.onFailure { error ->
+                    val cancelled = error is java.util.concurrent.CancellationException
+                    translationModelStatus.text = getString(
+                        if (cancelled) R.string.offline_translation_cancelled
+                        else R.string.offline_translation_failed_detail,
+                        error.message ?: error.javaClass.simpleName
+                    )
+                    if (cancelled) transcriptView.text = getString(R.string.offline_translation_cancelled)
+                    updateStatus(
+                        getString(
+                            if (cancelled) R.string.offline_translation_cancelled
+                            else R.string.offline_translation_failed
+                        )
+                    )
+                }
+                offlineTranslateButton.isEnabled =
+                    offlineTranslationReady && lastOfflineAsrSegments.isNotEmpty()
+                translationDownloadButton.isEnabled =
+                    !OfflineNetraTranslationModelStore.isInstalled(this@MainActivity)
             }
         }.start()
     }
