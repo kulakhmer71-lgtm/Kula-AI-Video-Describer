@@ -19,7 +19,7 @@ This is an active engineering foundation, not a finished end-user application.
 
 ### Android
 - Accessible launch screen, Khmer/English UI resources with system-Khmer default and persistent manual language switch, video document picker, and video share-intent entry points.
-- Persistent user toggle for adult-scene descriptions; safety restrictions remain non-disableable.
+- Persistent, TalkBack-accessible main-screen settings for direct descriptions, explicit source wording, and permitted adult-scene descriptions; adult-scene preference is passed as a separate backend narration contract flag (the Android-to-narration workflow is not connected yet), and safety restrictions remain non-disableable.
 - Persistent, TalkBack-labeled direct-description preference (on by default), separate from the adult-scene preference. Its value is now supported by the narration API/client contract: enabled mode requests plain, factual, evidence-grounded descriptions without vague euphemisms, while intimate/adult scenes remain clinical and non-graphic.
 - Persistent, TalkBack-labeled explicit-language preference (off by default), separate from direct factual descriptions and adult-scene descriptions. Its value is now supported by the narration API/client contract: enabled mode preserves source-grounded audible profanity/explicit terms in translation; disabled mode requests softened wording. The current Android screen has not yet connected its saved preferences to an active video-analysis/narration workflow.
 - Bounded first-audio-track extraction, PCM decoding/normalization, timestamped audio-window assembly, and heuristic energy-based voice activity detection.
