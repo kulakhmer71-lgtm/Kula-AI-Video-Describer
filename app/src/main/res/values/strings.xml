@@ -18,6 +18,9 @@
     <string name="setting_direct_descriptions">Use direct, factual descriptions</string>
     <string name="setting_direct_descriptions_accessibility">Use direct, factual descriptions. On by default. Turn on for clear, specific wording; turn off for more general wording.</string>
     <string name="setting_direct_descriptions_help">When on, describe observable actions and events plainly, without euphemisms or unnecessary vagueness. When off, use more general wording. This preference is separate from the adult-scene setting. Descriptions must remain factual, non-graphic, and limited to what the video actually shows. This preference is saved now; narration generation is not connected yet.</string>
+    <string name="setting_explicit_wording">Allow explicit and profanity wording</string>
+    <string name="setting_explicit_wording_accessibility">Allow explicit words, profanity, and direct adult-language terms in displayed text and spoken narration. Off by default. Turn on only if you want this wording.</string>
+    <string name="setting_explicit_wording_help">When on, the app may show and speak explicit or profane words when they are actually present and relevant in the source. When off, those words are softened or omitted. This is separate from direct factual descriptions and adult-scene descriptions. It does not permit invented dialogue, graphic sexual narration, or content involving sexual exploitation.</string>
     <string name="setting_adult_scenes">Describe permitted adult scenes</string>
     <string name="setting_adult_scenes_accessibility">Describe permitted adult scenes. Turn on or off. This setting affects only adult-scene descriptions.</string>
     <string name="setting_adult_scenes_help">When on, permitted adult-scene descriptions may be included. When off, those details are omitted. Other video description features remain independent. Safety restrictions always apply. Full video scene analysis is not connected yet.</string>
