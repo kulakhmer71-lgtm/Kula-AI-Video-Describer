@@ -20,6 +20,8 @@ import android.widget.TextView
 import android.widget.VideoView
 import android.widget.Switch
 import android.speech.tts.TextToSpeech
+import com.kula.aivideodescriber.model.VideoFrameSamplingPlan
+import com.kula.khmervoicer8.model.VideoTimeline
 import com.kula.aivideodescriber.audio.AndroidPcmAudioDecoder
 import com.kula.aivideodescriber.audio.AudioDecodeLimits
 import com.kula.aivideodescriber.audio.PcmAudioNormalizer
@@ -58,6 +60,14 @@ class MainActivity : Activity() {
     private lateinit var visionAnalysisCancelButton: Button
     @Volatile private var visionDownloadCancelled = false
     @Volatile private var visionAnalysisCancelled = false
+    private lateinit var poseModelStatus: TextView
+    private lateinit var poseDownloadButton: Button
+    private lateinit var poseDownloadCancelButton: Button
+    private lateinit var poseDeleteButton: Button
+    private lateinit var poseAnalyzeButton: Button
+    private lateinit var poseAnalysisCancelButton: Button
+    @Volatile private var poseDownloadCancelled = false
+    @Volatile private var poseAnalysisCancelled = false
     private var selectedVideoUri: Uri? = null
     private lateinit var backendUrlInput: EditText
     private lateinit var backendTokenInput: EditText
@@ -581,6 +591,130 @@ class MainActivity : Activity() {
             }
         }
 
+
+        val poseHeading = TextView(this).apply {
+            text = getString(R.string.offline_pose_heading)
+            textSize = 20f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) isAccessibilityHeading = true
+            setPadding(0, 24, 0, 8)
+        }
+        val poseHelp = TextView(this).apply {
+            text = getString(R.string.offline_pose_help)
+            textSize = 14f
+        }
+        poseModelStatus = TextView(this).apply {
+            text = getString(R.string.offline_pose_checking)
+            textSize = 16f
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            setPadding(0, 8, 0, 8)
+        }
+        poseDownloadButton = Button(this).apply {
+            text = getString(R.string.offline_pose_download_button)
+            contentDescription = getString(R.string.offline_pose_download_accessibility)
+            isEnabled = false
+            setOnClickListener {
+                poseDownloadCancelled = false
+                isEnabled = false
+                poseDownloadCancelButton.isEnabled = true
+                poseModelStatus.text = getString(R.string.offline_pose_downloading)
+                Thread {
+                    val result = runCatching {
+                        var lastPercent = -5
+                        OfflineMoveNetModelStore.download(
+                            this@MainActivity,
+                            isCancelled = { poseDownloadCancelled }
+                        ) { progress ->
+                            val percent = ((progress.downloadedBytes * 100L) /
+                                progress.totalBytes.coerceAtLeast(1L)).toInt().coerceIn(0, 100)
+                            if (percent == 100 || percent >= lastPercent + 5) {
+                                lastPercent = percent
+                                runOnUiThread {
+                                    poseModelStatus.text = getString(R.string.offline_pose_progress, percent)
+                                }
+                            }
+                        }
+                        check(OfflineMoveNetModelStore.isInstalled(this@MainActivity)) {
+                            getString(R.string.offline_pose_verification_failed)
+                        }
+                    }
+                    runOnUiThread {
+                        poseDownloadCancelButton.isEnabled = false
+                        result.onSuccess {
+                            poseModelStatus.text = getString(R.string.offline_pose_download_complete)
+                            poseDeleteButton.isEnabled = true
+                            poseAnalyzeButton.isEnabled = selectedVideoUri != null
+                            updateStatus(getString(R.string.offline_pose_download_complete))
+                        }.onFailure { error ->
+                            val cancelled = error is java.util.concurrent.CancellationException
+                            poseModelStatus.text = getString(
+                                if (cancelled) R.string.offline_pose_download_cancelled
+                                else R.string.offline_pose_download_failed_detail,
+                                error.message ?: error.javaClass.simpleName
+                            )
+                            updateStatus(getString(
+                                if (cancelled) R.string.offline_pose_download_cancelled
+                                else R.string.offline_pose_download_failed
+                            ))
+                        }
+                        poseDownloadButton.isEnabled = !OfflineMoveNetModelStore.isInstalled(this@MainActivity)
+                    }
+                }.start()
+            }
+        }
+        poseDownloadCancelButton = Button(this).apply {
+            text = getString(R.string.offline_pose_cancel_download_button)
+            contentDescription = getString(R.string.offline_pose_cancel_download_accessibility)
+            isEnabled = false
+            setOnClickListener {
+                poseDownloadCancelled = true
+                isEnabled = false
+                poseModelStatus.text = getString(R.string.offline_pose_cancelling_download)
+            }
+        }
+        poseDeleteButton = Button(this).apply {
+            text = getString(R.string.offline_pose_delete_button)
+            contentDescription = getString(R.string.offline_pose_delete_accessibility)
+            isEnabled = false
+            setOnClickListener {
+                isEnabled = false
+                poseAnalyzeButton.isEnabled = false
+                Thread {
+                    val result = runCatching { OfflineMoveNetModelStore.delete(this@MainActivity) }
+                    runOnUiThread {
+                        result.onSuccess {
+                            poseModelStatus.text = getString(R.string.offline_pose_not_downloaded)
+                            poseDownloadButton.isEnabled = true
+                            updateStatus(getString(R.string.offline_pose_deleted))
+                        }.onFailure { error ->
+                            poseModelStatus.text = getString(
+                                R.string.offline_pose_delete_failed,
+                                error.message ?: error.javaClass.simpleName
+                            )
+                            isEnabled = true
+                        }
+                    }
+                }.start()
+            }
+        }
+        poseAnalyzeButton = Button(this).apply {
+            text = getString(R.string.offline_pose_analyze_button)
+            contentDescription = getString(R.string.offline_pose_analyze_accessibility)
+            isEnabled = false
+            setOnClickListener { runOfflinePoseAnalysis() }
+        }
+        poseAnalysisCancelButton = Button(this).apply {
+            text = getString(R.string.offline_pose_cancel_analysis_button)
+            contentDescription = getString(R.string.offline_pose_cancel_analysis_accessibility)
+            isEnabled = false
+            setOnClickListener {
+                poseAnalysisCancelled = true
+                isEnabled = false
+                poseModelStatus.text = getString(R.string.offline_pose_cancelling_analysis)
+                updateStatus(getString(R.string.offline_pose_cancelling_analysis))
+            }
+        }
+
         val asrHeading = TextView(this).apply {
             text = getString(R.string.offline_asr_heading)
             textSize = 20f
@@ -906,6 +1040,14 @@ class MainActivity : Activity() {
         root.addView(visionDeleteButton)
         root.addView(visionAnalyzeButton)
         root.addView(visionAnalysisCancelButton)
+        root.addView(poseHeading)
+        root.addView(poseHelp)
+        root.addView(poseModelStatus)
+        root.addView(poseDownloadButton)
+        root.addView(poseDownloadCancelButton)
+        root.addView(poseDeleteButton)
+        root.addView(poseAnalyzeButton)
+        root.addView(poseAnalysisCancelButton)
         root.addView(asrHeading)
         root.addView(asrHelp)
         root.addView(asrModelStatus)
@@ -928,6 +1070,7 @@ class MainActivity : Activity() {
             val translationInstalled = OfflineNetraTranslationModelStore.isInstalled(this@MainActivity)
             val ocrInstalled = OfflineOcrModelStore.isInstalled(this@MainActivity)
             val visionInstalled = OfflineVisionModelStore.isInstalled(this@MainActivity)
+            val poseInstalled = OfflineMoveNetModelStore.isInstalled(this@MainActivity)
             runOnUiThread {
                 offlineAsrReady = asrInstalled
                 asrModelStatus.text = getString(
@@ -959,6 +1102,12 @@ class MainActivity : Activity() {
                 visionDeleteButton.isEnabled = visionAbiSupported && visionInstalled
                 visionAnalyzeButton.isEnabled =
                     visionAbiSupported && visionInstalled && selectedVideoUri != null
+                poseModelStatus.text = getString(
+                    if (poseInstalled) R.string.offline_pose_installed else R.string.offline_pose_not_downloaded
+                )
+                poseDownloadButton.isEnabled = !poseInstalled
+                poseDeleteButton.isEnabled = poseInstalled
+                poseAnalyzeButton.isEnabled = poseInstalled && selectedVideoUri != null
             }
         }.start()
 
@@ -1137,8 +1286,125 @@ class MainActivity : Activity() {
             visionAnalyzeButton.isEnabled = OfflineVisionModelStore.supportsRuntimeAbi() &&
                 OfflineVisionModelStore.isInstalled(this) && selectedVideoUri != null
         }
+        if (::poseAnalyzeButton.isInitialized) {
+            poseAnalyzeButton.isEnabled = OfflineMoveNetModelStore.isInstalled(this) && selectedVideoUri != null
+        }
         transcribeButton.isEnabled = true
         videoPreview.setVideoURI(uri)
+    }
+
+
+    private fun runOfflinePoseAnalysis() {
+        val uri = selectedVideoUri ?: run {
+            updateStatus(getString(R.string.backend_no_video))
+            return
+        }
+        if (!OfflineMoveNetModelStore.isInstalled(this)) {
+            poseModelStatus.text = getString(R.string.offline_pose_not_downloaded)
+            return
+        }
+        poseAnalysisCancelled = false
+        poseAnalyzeButton.isEnabled = false
+        poseDownloadButton.isEnabled = false
+        poseDeleteButton.isEnabled = false
+        poseAnalysisCancelButton.isEnabled = true
+        poseModelStatus.text = getString(R.string.offline_pose_analyzing)
+        transcriptView.text = getString(R.string.offline_pose_analyzing)
+        updateStatus(getString(R.string.offline_pose_analyzing))
+
+        Thread {
+            val result = runCatching {
+                val retriever = MediaMetadataRetriever()
+                val durationMs = try {
+                    retriever.setDataSource(this@MainActivity, uri)
+                    retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
+                        ?.toLongOrNull()?.coerceAtLeast(0L)
+                        ?: throw IllegalStateException("Could not read video duration.")
+                } finally {
+                    runCatching { retriever.release() }
+                }
+                require(durationMs > 0L) { "The selected video has no readable duration." }
+                val maxSamples = OfflinePoseVideoAnalyzer.DEFAULT_MAX_FRAMES
+                val intervalMs = maxOf(1_000L, (durationMs + maxSamples - 2L) / (maxSamples - 1L))
+                val timeline = VideoTimeline.create(durationMs, emptyList())
+                val plan = VideoFrameSamplingPlan.create(timeline, intervalMs, 0L, maxSamples, 5)
+                OfflinePoseVideoAnalyzer().analyze(
+                    context = this@MainActivity,
+                    videoUri = uri,
+                    plan = plan,
+                    isCancelled = { poseAnalysisCancelled }
+                ) { progress ->
+                    runOnUiThread {
+                        poseModelStatus.text = getString(
+                            R.string.offline_pose_analysis_progress,
+                            progress.completedFrames,
+                            progress.requestedFrames,
+                            progress.timestampMs / 1000.0
+                        )
+                    }
+                }
+            }
+            runOnUiThread {
+                poseAnalysisCancelButton.isEnabled = false
+                result.onSuccess { analysis ->
+                    transcriptView.text = buildString {
+                        append(getString(R.string.offline_pose_result_title))
+                        append("\n")
+                        append(getString(
+                            R.string.offline_pose_result_counts,
+                            analysis.analyzedFrames,
+                            analysis.distinctPersonTracks,
+                            analysis.movementEvents.size
+                        ))
+                        if (analysis.movementEvents.isEmpty()) {
+                            append("\n\n")
+                            append(getString(R.string.offline_pose_no_clear_arm_events))
+                        } else {
+                            analysis.movementEvents.forEach { event ->
+                                val label = when (event.type) {
+                                    OfflinePoseMovementAnalyzer.EventType.LEFT_ARM_RAISED ->
+                                        getString(R.string.offline_pose_left_arm_raised)
+                                    OfflinePoseMovementAnalyzer.EventType.LEFT_ARM_LOWERED ->
+                                        getString(R.string.offline_pose_left_arm_lowered)
+                                    OfflinePoseMovementAnalyzer.EventType.RIGHT_ARM_RAISED ->
+                                        getString(R.string.offline_pose_right_arm_raised)
+                                    OfflinePoseMovementAnalyzer.EventType.RIGHT_ARM_LOWERED ->
+                                        getString(R.string.offline_pose_right_arm_lowered)
+                                }
+                                append("\n\n")
+                                append(String.format(
+                                    Locale.US, "[%.1f–%.1f] %s",
+                                    event.startedAtMs / 1000.0,
+                                    event.confirmedAtMs / 1000.0,
+                                    label
+                                ))
+                            }
+                        }
+                        append("\n\n")
+                        append(getString(R.string.offline_pose_result_limitations))
+                    }
+                    poseModelStatus.text = getString(R.string.offline_pose_analysis_complete)
+                    updateStatus(getString(R.string.offline_pose_analysis_complete))
+                    speakTranscriptButton.isEnabled = systemTtsReady
+                }.onFailure { error ->
+                    val cancelled = error is java.util.concurrent.CancellationException
+                    poseModelStatus.text = getString(
+                        if (cancelled) R.string.offline_pose_analysis_cancelled
+                        else R.string.offline_pose_analysis_failed_detail,
+                        error.message ?: error.javaClass.simpleName
+                    )
+                    if (cancelled) transcriptView.text = getString(R.string.offline_pose_analysis_cancelled)
+                    updateStatus(getString(
+                        if (cancelled) R.string.offline_pose_analysis_cancelled
+                        else R.string.offline_pose_analysis_failed
+                    ))
+                }
+                val installed = OfflineMoveNetModelStore.isInstalled(this@MainActivity)
+                poseDownloadButton.isEnabled = !installed
+                poseDeleteButton.isEnabled = installed
+                poseAnalyzeButton.isEnabled = installed && selectedVideoUri != null
+            }
+        }.start()
     }
 
     private fun runOfflineMediaScan() {
