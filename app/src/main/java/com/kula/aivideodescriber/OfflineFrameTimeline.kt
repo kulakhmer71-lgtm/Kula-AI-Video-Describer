@@ -5,6 +5,7 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.graphics.Bitmap
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * Extracts a bounded chronological set of video frames and optionally runs the
@@ -15,7 +16,9 @@ object OfflineFrameTimeline {
     data class Entry(
         val timestampMs: Long,
         val recognizedText: String,
-        val textLineCount: Int
+        val textLineCount: Int,
+        val visualChangePercent: Int,
+        val possibleSceneChange: Boolean
     )
 
     data class Result(
@@ -54,6 +57,42 @@ object OfflineFrameTimeline {
         }
     }
 
+    private fun visualSignature(bitmap: Bitmap): FloatArray {
+        val sample = Bitmap.createScaledBitmap(bitmap, 32, 32, true)
+        try {
+            val pixels = IntArray(32 * 32)
+            sample.getPixels(pixels, 0, 32, 0, 0, 32, 32)
+            val signature = FloatArray(pixels.size * 3)
+            pixels.forEachIndexed { index, color ->
+                signature[index * 3] = ((color shr 16) and 0xff) / 255f
+                signature[index * 3 + 1] = ((color shr 8) and 0xff) / 255f
+                signature[index * 3 + 2] = (color and 0xff) / 255f
+            }
+            return signature
+        } finally {
+            if (sample !== bitmap) sample.recycle()
+        }
+    }
+
+    /** Returns changed-pixel fraction and average normalized RGB difference. */
+    private fun compareSignatures(previous: FloatArray, current: FloatArray): Pair<Float, Float> {
+        require(previous.size == current.size)
+        var changed = 0
+        var totalDifference = 0f
+        val pixelCount = previous.size / 3
+        for (pixel in 0 until pixelCount) {
+            val offset = pixel * 3
+            val difference = (
+                kotlin.math.abs(previous[offset] - current[offset]) +
+                kotlin.math.abs(previous[offset + 1] - current[offset + 1]) +
+                kotlin.math.abs(previous[offset + 2] - current[offset + 2])
+            ) / 3f
+            totalDifference += difference
+            if (difference >= 0.18f) changed++
+        }
+        return (changed.toFloat() / pixelCount) to (totalDifference / pixelCount)
+    }
+
     fun analyze(
         context: Context,
         uri: Uri,
@@ -66,6 +105,7 @@ object OfflineFrameTimeline {
         val retriever = MediaMetadataRetriever()
         var ocr: OfflineKhmerOcrEngine? = null
         val entries = ArrayList<Entry>()
+        var previousSignature: FloatArray? = null
         try {
             retriever.setDataSource(context, uri)
             val durationMs = retriever.extractMetadata(
@@ -83,8 +123,17 @@ object OfflineFrameTimeline {
                 )
                 var recognized = ""
                 var lineCount = 0
+                var changePercent = 0
+                var possibleSceneChange = false
                 if (frame != null) {
                     try {
+                        val signature = visualSignature(frame)
+                        previousSignature?.let { previous ->
+                            val metrics = compareSignatures(previous, signature)
+                            changePercent = (metrics.first * 100f).roundToInt().coerceIn(0, 100)
+                            possibleSceneChange = metrics.first >= 0.42f && metrics.second >= 0.20f
+                        }
+                        previousSignature = signature
                         if (ocr != null) {
                             val lines = ocr.recognize(
                                 frame,
@@ -98,7 +147,7 @@ object OfflineFrameTimeline {
                         frame.recycle()
                     }
                 }
-                entries += Entry(timestamp, recognized, lineCount)
+                entries += Entry(timestamp, recognized, lineCount, changePercent, possibleSceneChange)
                 timestamp += sampleIntervalMs
             }
             return Result(durationMs, sampleIntervalMs, entries, ocrAvailable)
