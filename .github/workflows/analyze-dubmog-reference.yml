@@ -1,0 +1,115 @@
+name: Analyze DubMog Reference Archive
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'com.dubmog.app_2.3.13.zip'
+      - '.github/workflows/analyze-dubmog-reference.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify reference archive
+        run: |
+          test -f com.dubmog.app_2.3.13.zip
+          sha256sum com.dubmog.app_2.3.13.zip
+          unzip -t com.dubmog.app_2.3.13.zip
+
+      - name: Install static inspection tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apktool unzip
+
+      - name: Inspect archive without executing its contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p inspection/input inspection/extracted inspection/report
+          cp com.dubmog.app_2.3.13.zip inspection/input/
+          python3 - <<'PY'
+          import hashlib, pathlib, zipfile
+          src = pathlib.Path("inspection/input/com.dubmog.app_2.3.13.zip")
+          out = pathlib.Path("inspection/extracted")
+          report = pathlib.Path("inspection/report/archive-inventory.txt")
+          lines = [f"Archive: {src.name}", f"Size: {src.stat().st_size} bytes",
+                   f"SHA-256: {hashlib.sha256(src.read_bytes()).hexdigest()}", ""]
+          with zipfile.ZipFile(src) as z:
+              for item in z.infolist():
+                  lines.append(f"{item.file_size:>12} bytes  {item.filename}")
+                  # Extract only APKs, nested ZIPs and text/XML metadata; reject path traversal.
+                  p = pathlib.PurePosixPath(item.filename)
+                  if p.is_absolute() or ".." in p.parts:
+                      continue
+                  if item.is_dir():
+                      continue
+                  if item.filename.lower().endswith((".apk", ".zip", ".txt", ".xml", ".json")):
+                      dest = out.joinpath(*p.parts)
+                      dest.parent.mkdir(parents=True, exist_ok=True)
+                      dest.write_bytes(z.read(item))
+          report.write_text("\\n".join(lines), encoding="utf-8")
+          PY
+
+          find inspection/extracted -type f -name '*.apk' -print0 > inspection/report/apk-files.list
+          if [ -s inspection/report/apk-files.list ]; then
+            while IFS= read -r -d '' apk; do
+              base="$(basename "$apk" .apk)"
+              out="inspection/report/$base"
+              mkdir -p "$out"
+              echo "## APK: $apk" >> inspection/report/summary.md
+              sha256sum "$apk" >> inspection/report/summary.md
+              apktool d -f -s "$apk" -o "$out/decoded" >> inspection/report/apktool.log 2>&1 || true
+              if [ -f "$out/decoded/AndroidManifest.xml" ]; then
+                cp "$out/decoded/AndroidManifest.xml" "$out/AndroidManifest.xml"
+              fi
+              find "$apk" -maxdepth 0 -type f >/dev/null
+              unzip -Z1 "$apk" > "$out/apk-entry-list.txt" || true
+              mkdir -p "$out/strings"
+              while IFS= read -r entry; do
+                case "$entry" in
+                  classes*.dex|lib/*/*.so|assets/*)
+                    mkdir -p "$out/strings/$(dirname "$entry")"
+                    unzip -p "$apk" "$entry" 2>/dev/null | strings -a -n 5 >> "$out/strings/candidates.txt" || true
+                    ;;
+                esac
+              done < "$out/apk-entry-list.txt"
+              grep -Eai 'speechrecognizer|texttospeech|translate|translation|khmer|km-KH|gemini|proxyTTS|proxyTranslate|mlkit|speaker|diariz|voice|tts|api\.' "$out/strings/candidates.txt" > "$out/strings/relevant-hits.txt" || true
+            done < inspection/report/apk-files.list
+          else
+            echo "No nested APK was found. Review archive-inventory.txt to identify the archive format." > inspection/report/summary.md
+          fi
+
+          {
+            echo "# DubMog reference static-inspection report"
+            echo
+            echo "- Inspection type: static only; no APK or bundled executable was run."
+            echo "- Input archive: com.dubmog.app_2.3.13.zip"
+            echo "- Archive SHA-256:"
+            sha256sum com.dubmog.app_2.3.13.zip
+            echo
+            echo "## Archive inventory"
+            cat inspection/report/archive-inventory.txt
+            echo
+            echo "## APK inspection summary"
+            cat inspection/report/summary.md 2>/dev/null || true
+            echo
+            echo "## Relevant string matches"
+            find inspection/report -name relevant-hits.txt -print
+          } > inspection/report/REPORT.md
+
+      - name: Upload inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: DubMog-Static-Inspection-Report
+          path: inspection/report/
+          if-no-files-found: error
+          retention-days: 30
