@@ -57,8 +57,8 @@ object OfflineOcrModelStore {
     }
 
     /**
-     * Call from a worker thread. Existing valid files are reused. Downloads are
-     * written to .part files and atomically renamed only after checksum validation.
+     * Call from a worker thread. Existing valid files are reused. Partial downloads
+     * are resumed with HTTP Range when supported, and never used until SHA-256 passes.
      */
     fun download(context: Context, onProgress: (String, Long, Long) -> Unit = { _, _, _ -> }) {
         val directory = modelDirectory(context)
@@ -70,7 +70,8 @@ object OfflineOcrModelStore {
 
             destination.delete()
             val temporary = File(directory, model.fileName + ".part")
-            temporary.delete()
+            if (temporary.length() !in 0..model.maxBytes) temporary.delete()
+
             val connection = (URL(BASE_URL + model.fileName + "?download=true")
                 .openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
@@ -81,28 +82,61 @@ object OfflineOcrModelStore {
             }
 
             try {
+                val requestedOffset = temporary.length()
+                if (requestedOffset > 0L) {
+                    connection.setRequestProperty("Range", "bytes=$requestedOffset-")
+                }
                 connection.connect()
                 val status = connection.responseCode
-                check(status in 200..299) { "Model download failed (HTTP $status)." }
-                val declaredLength = connection.contentLengthLong
-                check(declaredLength <= model.maxBytes) { "Model file is larger than the allowed limit." }
+                check(status == 200 || (status == 206 && requestedOffset > 0L)) {
+                    "Model download failed (HTTP $status)."
+                }
 
-                var total = 0L
+                // Some hosting/CDN layers ignore Range. In that case restart safely.
+                val append = status == 206
+                val offset = if (append) requestedOffset else 0L
+                if (append) {
+                    val range = connection.getHeaderField("Content-Range")
+                        ?: error("Resumed model response has no Content-Range header.")
+                    val rangeStart = Regex("^bytes (\\d+)-\\d+/(?:\\d+|\\*)$")
+                        .matchEntire(range)?.groupValues?.get(1)?.toLongOrNull()
+                    check(rangeStart == requestedOffset) {
+                        "Resumed model response starts at the wrong byte."
+                    }
+                }
+
+                val declaredLength = connection.contentLengthLong
+                check(declaredLength < 0L || offset + declaredLength <= model.maxBytes) {
+                    "Model file is larger than the allowed limit."
+                }
+                if (!append) temporary.delete()
+
+                var downloadedThisRequest = 0L
                 connection.inputStream.use { input ->
-                    FileOutputStream(temporary).use { output ->
+                    FileOutputStream(temporary, append).use { output ->
                         val buffer = ByteArray(64 * 1024)
                         while (true) {
                             val count = input.read(buffer)
                             if (count < 0) break
-                            total += count
-                            check(total <= model.maxBytes) { "Model download exceeded its size limit." }
+                            downloadedThisRequest += count
+                            val totalDownloaded = offset + downloadedThisRequest
+                            check(totalDownloaded <= model.maxBytes) {
+                                "Model download exceeded its size limit."
+                            }
                             output.write(buffer, 0, count)
-                            onProgress(model.fileName, total, declaredLength)
+                            onProgress(
+                                model.fileName,
+                                totalDownloaded,
+                                if (declaredLength >= 0L) offset + declaredLength else -1L
+                            )
                         }
                         output.fd.sync()
                     }
                 }
-                check(total > 0L) { "The downloaded model file is empty." }
+                check(temporary.length() > 0L) { "The downloaded model file is empty." }
+                check(temporary.length() <= model.maxBytes) {
+                    "Model download exceeded its size limit."
+                }
                 check(sha256(temporary) == model.sha256) {
                     "SHA-256 verification failed for ${model.fileName}."
                 }
@@ -111,7 +145,9 @@ object OfflineOcrModelStore {
                 }
             } finally {
                 connection.disconnect()
-                temporary.delete()
+                // Keep a bounded .part file after network/interruption errors so the
+                // next attempt can resume it. A verified file is renamed above.
+                if (temporary.length() > model.maxBytes) temporary.delete()
             }
         }
     }
