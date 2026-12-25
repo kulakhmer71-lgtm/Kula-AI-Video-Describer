@@ -773,6 +773,8 @@ class MainActivity : Activity() {
     }
 
     private fun runOfflineMediaScan() {
+        lastTranscriptResponse = null
+        if (::translateTranscriptButton.isInitialized) translateTranscriptButton.isEnabled = false
         val uri = selectedVideoUri ?: run {
             updateStatus(getString(R.string.backend_no_video))
             return
@@ -805,6 +807,8 @@ class MainActivity : Activity() {
     }
 
     private fun runOfflineKarnaAsr() {
+        lastTranscriptResponse = null
+        if (::translateTranscriptButton.isInitialized) translateTranscriptButton.isEnabled = false
         val uri = selectedVideoUri ?: run {
             updateStatus(getString(R.string.backend_no_video))
             return
