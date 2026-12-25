@@ -43,6 +43,16 @@
     <string name="backend_transcribe_button">Send audio for transcription</string>
     <string name="backend_transcribe_accessibility">Send up to 60 seconds of selected video audio for speech transcription.</string>
     <string name="backend_transcript_empty">Transcription result will appear here.</string>
+    <string name="tts_read_button">Read result aloud</string>
+    <string name="tts_read_accessibility">Read the currently displayed transcription or offline analysis result aloud using the phone's Android system text-to-speech engine. Khmer speech data must be installed on the device.</string>
+    <string name="tts_stop_button">Stop reading</string>
+    <string name="tts_stop_accessibility">Stop the current system text-to-speech playback.</string>
+    <string name="tts_ready">System text-to-speech is ready for Khmer.</string>
+    <string name="tts_khmer_unavailable">Khmer system speech is not installed or supported on this device. Install a Khmer voice in your Android text-to-speech settings.</string>
+    <string name="tts_initialization_failed">Could not initialize the Android system text-to-speech engine.</string>
+    <string name="tts_no_text">There is no result text to read yet.</string>
+    <string name="tts_speaking">Reading the displayed result aloud.</string>
+    <string name="tts_stopped">Speech playback stopped.</string>
     <string name="backend_detected_languages">Detected languages: %1$s</string>
     <string name="backend_no_speech_detected">No speech was detected in the submitted audio.</string>
     <string name="backend_chunk_timing_note">Timing is available for the audio segment only, not for individual words.</string>
