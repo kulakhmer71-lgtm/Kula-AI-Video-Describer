@@ -67,3 +67,15 @@ References:
 A smaller compatibility candidate is the pinned tasks-vision:0.10.35 / tasks-core:0.10.35 pair. Its tasks-core AAR is about 20.35 MB and includes both arm64-v8a and armeabi-v7a JNI binaries; its published dependency list does not include LiteRT-LM. This avoids the known 0.18.0 versus 0.19.0 runtime conflict, but the AAR is still large and API 26–27 remain outside the current official guide's documented support floor. Compare the final APK size and run a native smoke test before choosing between 0.10.35 and 1.1.1.
 - Published tasks-core 0.10.35 AAR inventory and dependencies: https://www.mavenpackages.com/packages/com.google.mediapipe/tasks-core/0.10.35/analyze
 - Published tasks-vision 0.10.35 dependency metadata: https://www.mavenpackages.com/packages/com.google.mediapipe/tasks-vision/0.10.35
+## Lightweight ONNX alternative to benchmark
+
+Because the MediaPipe Tasks native runtime adds roughly 20–28 MB before the pose model, benchmark a MoveNet ONNX path using the app's existing ONNX Runtime Android dependency before selecting the final detector:
+- Xenova MoveNet SinglePose Lightning quantized ONNX candidate: 2.79 MB, Apache-2.0, 17 COCO body keypoints. It is single-person only; it cannot independently support multi-person interaction descriptions.
+- Xenova MoveNet MultiPose Lightning quantized ONNX candidate: 5.26 MB, Apache-2.0. Its output tensor contract, person-box/keypoint decoding, maximum people, and tracking association must be verified before adoption.
+- Pin the full upstream revision and exact SHA-256 for whichever file is selected. Verify ONNX input/output names and shapes, RGB preprocessing, coordinate order, and confidence interpretation on Android before connecting the model to the temporal reducer.
+- Map the 17-keypoint output into the reducer's canonical shoulder/wrist/hip landmarks only after the output contract is verified. Do not infer missing elbows, fingers, feet, or facial cues.
+- The ONNX candidates are promising size/runtime alternatives, not yet validated app dependencies or proof of multi-person tracking.
+
+References:
+- MoveNet SinglePose Lightning quantized ONNX (2.79 MB, Apache-2.0): https://huggingface.co/Xenova/movenet-singlepose-lightning/blob/main/onnx/model_quantized.onnx
+- MoveNet MultiPose Lightning quantized ONNX (5.26 MB, Apache-2.0): https://huggingface.co/Xenova/movenet-multipose-lightning/blob/main/onnx/model_quantized.onnx
