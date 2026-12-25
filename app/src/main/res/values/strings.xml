@@ -191,4 +191,24 @@
     <string name="offline_vision_deleted">The optional visual model was deleted from private app storage.</string>
     <string name="offline_vision_delete_failed">Could not delete the visual model: %1$s</string>
 
+
+    <string name="offline_vision_unsupported_abi">Offline visual AI is currently supported only on 64-bit ARM devices. Other offline features remain available.</string>
+    <string name="offline_vision_analyze_button">Analyze selected video offline (experimental)</string>
+    <string name="offline_vision_analyze_accessibility">Analyze the selected video locally with the installed SmolVLM2 model. The app samples up to 12 frames, one every 10 seconds, from the first two minutes. Each frame is analyzed independently. The video is not uploaded. Requires a 64-bit ARM device and the verified 363 megabyte model. Khmer output quality is experimental and not validated.</string>
+    <string name="offline_vision_analyzing">Analyzing video frames locally. This may take time. The current frame analysis will finish before cancellation takes effect.</string>
+    <string name="offline_vision_analysis_progress">Offline visual analysis: frame %1$d of up to %2$d, at %3$.1f seconds.</string>
+    <string name="offline_vision_analysis_cancel_button">Cancel visual analysis</string>
+    <string name="offline_vision_analysis_cancel_accessibility">Cancel the current offline visual video analysis after the active frame inference finishes. No video or frame is uploaded.</string>
+    <string name="offline_vision_analysis_cancelling">Cancellation requested. Waiting for the current frame to finish.</string>
+    <string name="offline_vision_analysis_cancelled">Offline visual analysis was cancelled.</string>
+    <string name="offline_vision_analysis_complete">Offline visual frame analysis completed. Review the result; details may be incomplete or incorrect.</string>
+    <string name="offline_vision_analysis_failed">Offline visual analysis failed.</string>
+    <string name="offline_vision_analysis_failed_detail">Could not analyze the video offline: %1$s</string>
+    <string name="offline_vision_result_title">Experimental offline visual descriptions</string>
+    <string name="offline_vision_frame_label">Frame %1$d at %2$.1f seconds</string>
+    <string name="offline_vision_frame_unavailable">This frame could not be decoded.</string>
+    <string name="offline_vision_no_description">The model did not return a description for this frame.</string>
+    <string name="offline_vision_truncated_note">Only the first two minutes were sampled. Later video sections were not analyzed.</string>
+    <string name="offline_vision_result_limitations">Important limitations: this model analyzes each sampled image separately, not continuous motion between frames. It samples at 10-second intervals and at most 12 frames. It may miss short actions and events between samples. Khmer language quality has not been validated; verify the descriptions against the video. The analysis runs locally and does not upload the selected video.</string>
+
 </resources>
