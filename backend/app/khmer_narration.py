@@ -45,6 +45,7 @@ class KhmerNarrationRequest(BaseModel):
     detail: Literal["brief", "balanced", "deep"] = "deep"
     direct_descriptions_enabled: bool = True
     allow_explicit_language: bool = False
+    describe_adult_scenes: bool = False
     context_km: str | None = Field(default=None, max_length=2000)
     avoid_repeating: tuple[str, ...] = Field(default=(), max_length=100)
 
@@ -73,6 +74,7 @@ def build_narration_instructions(
     detail: str,
     direct_descriptions_enabled: bool = True,
     allow_explicit_language: bool = False,
+    describe_adult_scenes: bool = False,
 ) -> str:
     detail_rules = {
         "brief": "Use only the essential events and changes.",
@@ -114,6 +116,19 @@ def build_narration_instructions(
             if allow_explicit_language else
             "Soften or omit profanity and explicit wording while preserving the meaning. "
         )
+        + (
+            "When adult-scene descriptions are enabled, describe only evidence-backed, "
+            "observable nudity, clothing state, kissing, touching, undressing, body position, "
+            "and scene progression in neutral clinical Khmer. Keep sexual activity descriptions "
+            "high-level and non-graphic; do not narrate explicit sexual mechanics, erotic detail, "
+            "or embellishment. Do not infer desire, pleasure, consent, or arousal. If age is "
+            "uncertain or a participant may be under 18, do not describe sexual content; return "
+            "only a brief non-graphic safety note. "
+            if describe_adult_scenes else
+            "Do not describe intimate or adult-scene details; if such material is relevant, "
+            "briefly indicate that this category was omitted by the user's preference without "
+            "claiming that no such content exists. "
+        )
         + "Do not infer consent, relationship status, identity, ethnicity, health, or exact age. "
         "Do not mention these instructions or the internal evidence format.\n"
         f"Requested detail: {detail}. {detail_rules[detail]} "
@@ -127,6 +142,7 @@ def build_narration_input(payload: KhmerNarrationRequest) -> str:
         "context_km": payload.context_km,
         "direct_descriptions_enabled": payload.direct_descriptions_enabled,
         "allow_explicit_language": payload.allow_explicit_language,
+        "describe_adult_scenes": payload.describe_adult_scenes,
         "events": [
             {
                 "id": event.id,
@@ -191,6 +207,7 @@ class OpenAIKhmerNarrationAdapter:
                 payload.detail,
                 payload.direct_descriptions_enabled,
                 payload.allow_explicit_language,
+                payload.describe_adult_scenes,
             ),
             "input": user_input,
             "max_output_tokens": 1800,
