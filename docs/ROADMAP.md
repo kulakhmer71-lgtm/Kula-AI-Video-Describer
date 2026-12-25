@@ -66,6 +66,7 @@ See [OFFLINE_MULTILINGUAL_ASR_PLAN.md](OFFLINE_MULTILINGUAL_ASR_PLAN.md) for the
 - [x] Add a TalkBack-labeled cancellation control for offline OCR; cancellation is checked between sampled frames and reports a distinct cancelled state.
 - [x] Add cautious previous-frame text context to the experimental SmolVLM2 frame analyzer so each sampled image can report evidence-supported changes in visible posture, gestures, and object/person position; this is sparse 10-second sampling, not continuous motion tracking, and Khmer quality/device performance still require validation.
 - [ ] Benchmark candidate on-device models for memory, speed, thermal load, and accuracy on target Android devices.
+- [x] Add a TalkBack-labeled cancel control for offline Netra Khmer translation, checked between bounded translation segments with a localized cancellation state.
 - [ ] Add local OCR, speech recognition, and TTS where supported.
 - [ ] Add explicit capability indicators and network fallback.
 
