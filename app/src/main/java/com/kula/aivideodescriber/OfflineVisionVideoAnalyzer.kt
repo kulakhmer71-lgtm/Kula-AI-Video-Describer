@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
 import android.net.Uri
-import android.os.Build
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Content
 import com.google.ai.edge.litertlm.Contents
@@ -40,8 +39,7 @@ object OfflineVisionVideoAnalyzer {
         val wasTruncated: Boolean
     )
 
-    fun isRuntimeSupported(): Boolean =
-        Build.SUPPORTED_ABIS.any { it == "arm64-v8a" }
+    fun isRuntimeSupported(): Boolean = OfflineVisionModelStore.supportsRuntimeAbi()
 
     /**
      * Run only on a worker thread. Cancellation is checked between model calls;
