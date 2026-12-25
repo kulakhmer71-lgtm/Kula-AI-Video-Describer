@@ -131,4 +131,28 @@
     <string name="offline_audio_timeline_loud">សំឡេងខ្លាំង</string>
     <string name="offline_audio_timeline_limit">លទ្ធផលនេះវាស់តែកម្រិតសំឡេង មិនអាចបញ្ជាក់ថាជាសំឡេងនិយាយ តន្ត្រី សំឡេងមនុស្ស ឬប្រភពសំឡេងអ្វីបានទេ។ ការវិភាគធ្វើក្នុងទូរស័ព្ទ។</string>
     <string name="offline_audio_timeline_partial">បានវិភាគតែផ្នែកដំបូងនៃសំឡេង ដោយសារដែនកំណត់ការសាកល្បង៖ %1$s</string>
+
+    <string name="offline_asr_heading">ការស្គាល់សំឡេងនិយាយខ្មែរ និងអង់គ្លេស Offline</string>
+    <string name="offline_asr_help">Karna-base ជាម៉ូឌែលស្គាល់សំឡេងដែលដំណើរការនៅក្នុងទូរស័ព្ទ។ ការទាញយកលើកដំបូងមានទំហំធំ (រាប់រយ MB) ហើយត្រូវការអ៊ីនធឺណិត និងទំហំផ្ទុក។ បន្ទាប់ពីដំឡើងរួច ការបំប្លែង និងស្គាល់សំឡេងធ្វើក្នុងទូរស័ព្ទ។ ម៉ូឌែលនេះស្គាល់សំឡេងនិយាយខ្មែរ និងអង់គ្លេស ប៉ុន្តែមិនបកប្រែ មិនសម្គាល់អ្នកនិយាយ និងមិនពិពណ៌នាឈុតឆាកវីដេអូទេ។ ការសាកល្បង Offline នេះកំណត់ត្រឹមពីរនាទីដំបូង។</string>
+    <string name="offline_asr_not_downloaded">មិនទាន់បានដំឡើងម៉ូឌែល Karna ASR ទេ។</string>
+    <string name="offline_asr_installed">បានដំឡើងម៉ូឌែល Karna ASR ហើយ ហើយឯកសារបានឆ្លងកាត់ការផ្ទៀងផ្ទាត់ SHA-256។</string>
+    <string name="offline_asr_download_button">ទាញយកម៉ូឌែលស្គាល់សំឡេង Offline</string>
+    <string name="offline_asr_download_accessibility">ទាញយកម៉ូឌែល Karna-base សម្រាប់ស្គាល់សំឡេងខ្មែរ និងអង់គ្លេស ទៅក្នុងទំហំផ្ទុកឯកជនរបស់កម្មវិធី។ ម៉ូឌែលមានទំហំរាប់រយ MB។ ការទាញយកអាចបន្តឡើងវិញក្រោយពេលផ្អាក។ សំឡេងនៅក្នុងទូរស័ព្ទនេះពេលស្គាល់សំឡេង។</string>
+    <string name="offline_asr_downloading">កំពុងទាញយកម៉ូឌែលស្គាល់សំឡេង Karna។ សូមរង់ចាំ។ ប្រសិនបើការទាញយកត្រូវផ្អាក អាចបន្តឡើងវិញបាន។</string>
+    <string name="offline_asr_progress">កំពុងទាញយក %1$s៖ %2$d ភាគរយ។</string>
+    <string name="offline_asr_progress_unknown">កំពុងទាញយក %1$s។ មិនទាន់អាចបង្ហាញភាគរយសរុបបានទេ។</string>
+    <string name="offline_asr_download_complete">បានទាញយក និងផ្ទៀងផ្ទាត់ម៉ូឌែលស្គាល់សំឡេង Karna Offline រួចរាល់។</string>
+    <string name="offline_asr_download_failed">ការទាញយកម៉ូឌែលស្គាល់សំឡេង Offline បរាជ័យ។</string>
+    <string name="offline_asr_download_failed_detail">មិនអាចដំឡើងម៉ូឌែលស្គាល់សំឡេង Offline បានទេ៖ %1$s</string>
+    <string name="offline_asr_run_button">ស្គាល់សំឡេងនិយាយក្នុងវីដេអូដែលបានជ្រើស Offline</string>
+    <string name="offline_asr_run_accessibility">បំប្លែងសំឡេងរហូតដល់ពីរនាទីដំបូងនៃវីដេអូនៅក្នុងទូរស័ព្ទ បន្ទាប់មកប្រើម៉ូឌែល ONNX Karna-base ដែលបានដំឡើង ដើម្បីស្គាល់សំឡេងនិយាយខ្មែរ និងអង់គ្លេស។ មិនផ្ញើសំឡេងទៅក្រៅទេ។ លទ្ធផលមានពេលវេលាប៉ាន់ស្មាន។</string>
+    <string name="offline_asr_running">កំពុងស្គាល់សំឡេងនិយាយក្នុងទូរស័ព្ទ។ ដំណើរការនេះអាចចំណាយពេលបន្តិច។</string>
+    <string name="offline_asr_transcript_title">លទ្ធផលស្គាល់សំឡេង Offline (Karna-base)៖</string>
+    <string name="offline_asr_no_speech">មិនបានស្គាល់អត្ថបទសំឡេងនិយាយក្នុងផ្នែកសំឡេងដែលបានដំណើរការទេ។</string>
+    <string name="offline_asr_complete_note">រយៈពេលសំឡេងដែលបានដំណើរការ៖ %1$d វិនាទី។ ស្ថានភាពម៉ាស៊ីនបំប្លែង៖ %2$s។</string>
+    <string name="offline_asr_partial_note">រយៈពេលសំឡេងដែលបានដំណើរការ៖ %1$d វិនាទី។ ដំណើរការបានឈប់តាមដែនកំណត់៖ %2$s។</string>
+    <string name="offline_asr_privacy_note">សំឡេងត្រូវបានដំណើរការនៅក្នុងទូរស័ព្ទនេះ ហើយមិនត្រូវបានផ្ញើទៅក្រៅទេ។ មុខងារនេះមិនមែនជាការសម្គាល់អ្នកនិយាយ ឬការបកប្រែទេ។</string>
+    <string name="offline_asr_recognition_complete">បានបញ្ចប់ការស្គាល់សំឡេងនិយាយខ្មែរ និងអង់គ្លេស Offline។</string>
+    <string name="offline_asr_run_failed">ការស្គាល់សំឡេងនិយាយ Offline បរាជ័យ។</string>
+    <string name="offline_asr_run_failed_detail">កំហុសពេលស្គាល់សំឡេងនិយាយ Offline៖ %1$s</string>
 </resources>
