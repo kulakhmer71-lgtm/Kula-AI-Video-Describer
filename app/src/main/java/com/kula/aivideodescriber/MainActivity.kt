@@ -48,6 +48,7 @@ class MainActivity : Activity() {
         private const val STATE_SELECTED_VIDEO_URI = "selected_video_uri"
         private const val PREFS_NAME = "video_describer_settings"
         private const val PREF_ADULT_SCENE_DESCRIPTIONS = "describe_adult_scenes"
+        private const val PREF_DIRECT_DESCRIPTIONS = "direct_descriptions_enabled"
         private const val PREF_CLOUD_PROCESSING_ALLOWED = "cloud_processing_allowed"
         private const val PREF_APP_LANGUAGE = "app_language"
         private const val CLOUD_CONSENT_NOTICE_VERSION = "2026-12-24"
@@ -329,6 +330,24 @@ class MainActivity : Activity() {
             setPadding(0, 8, 0, 20)
         }
 
+        val directDescriptionSetting = Switch(this).apply {
+            text = getString(R.string.setting_direct_descriptions)
+            contentDescription = getString(R.string.setting_direct_descriptions_accessibility)
+            isChecked = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                .getBoolean(PREF_DIRECT_DESCRIPTIONS, true)
+            setOnCheckedChangeListener { _, isChecked ->
+                getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit()
+                    .putBoolean(PREF_DIRECT_DESCRIPTIONS, isChecked)
+                    .apply()
+            }
+        }
+
+        val directDescriptionHelp = TextView(this).apply {
+            text = getString(R.string.setting_direct_descriptions_help)
+            textSize = 14f
+            setPadding(0, 8, 0, 20)
+        }
+
         val adultSceneSetting = Switch(this).apply {
             text = getString(R.string.setting_adult_scenes)
             contentDescription = getString(R.string.setting_adult_scenes_accessibility)
@@ -411,6 +430,8 @@ class MainActivity : Activity() {
         root.addView(ocrRunButton)
         root.addView(cloudProcessingSetting)
         root.addView(cloudProcessingHelp)
+        root.addView(directDescriptionSetting)
+        root.addView(directDescriptionHelp)
         root.addView(adultSceneSetting)
         root.addView(adultSceneHelp)
         root.addView(backendHeading)
