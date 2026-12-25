@@ -57,17 +57,24 @@ object MoveNetMultiPoseDecoder {
                 return@mapNotNull null
             }
 
+            val rawTop = values[base + BOX_OFFSET]
+            val rawLeft = values[base + BOX_OFFSET + 1]
+            val rawBottom = values[base + BOX_OFFSET + 2]
+            val rawRight = values[base + BOX_OFFSET + 3]
+            if (!rawTop.isFinite() || !rawLeft.isFinite() ||
+                !rawBottom.isFinite() || !rawRight.isFinite() ||
+                rawBottom <= rawTop || rawRight <= rawLeft
+            ) {
+                return@mapNotNull null
+            }
             val box = BoundingBox(
-                top = values[base + BOX_OFFSET].coerceIn(0f, 1f),
-                left = values[base + BOX_OFFSET + 1].coerceIn(0f, 1f),
-                bottom = values[base + BOX_OFFSET + 2].coerceIn(0f, 1f),
-                right = values[base + BOX_OFFSET + 3].coerceIn(0f, 1f),
+                top = rawTop.coerceIn(0f, 1f),
+                left = rawLeft.coerceIn(0f, 1f),
+                bottom = rawBottom.coerceIn(0f, 1f),
+                right = rawRight.coerceIn(0f, 1f),
                 confidence = boxConfidence.coerceIn(0f, 1f)
             )
-            if (!box.top.isFinite() || !box.left.isFinite() ||
-                !box.bottom.isFinite() || !box.right.isFinite() ||
-                box.bottom <= box.top || box.right <= box.left
-            ) {
+            if (box.bottom <= box.top || box.right <= box.left) {
                 return@mapNotNull null
             }
 
