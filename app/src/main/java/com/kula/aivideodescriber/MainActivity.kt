@@ -759,6 +759,8 @@ class MainActivity : Activity() {
     }
 
     private fun prepareVideoPreview(uri: Uri) {
+        lastTranscriptResponse = null
+        if (::translateTranscriptButton.isInitialized) translateTranscriptButton.isEnabled = false
         if (videoPreview.isPlaying) videoPreview.stopPlayback()
         videoPreview.visibility = View.VISIBLE
         playVideoButton.isEnabled = true
@@ -923,6 +925,8 @@ class MainActivity : Activity() {
         backendTokenInput.text.clear()
         if (baseUrl.isBlank() || token.isBlank()) { updateStatus(getString(R.string.backend_credentials_required)); return }
         transcribeButton.isEnabled = false
+        lastTranscriptResponse = null
+        translateTranscriptButton.isEnabled = false
         cloudJobConsent.isChecked = false
         transcriptView.text = getString(R.string.backend_processing)
         updateStatus(getString(R.string.backend_extracting_audio))
