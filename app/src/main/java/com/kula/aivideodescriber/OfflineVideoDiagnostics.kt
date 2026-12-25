@@ -106,7 +106,7 @@ object OfflineVideoDiagnostics {
                 limits = AudioDecodeLimits(
                     maxDurationMs = 60_000L,
                     maxCompressedBytes = 64L * 1024 * 1024,
-                    maxPcmBytes = 4L * 1024 * 1024
+                    maxPcmBytes = 16L * 1024 * 1024
                 )
             ) { chunk ->
                 audioBytes += chunk.data.size
