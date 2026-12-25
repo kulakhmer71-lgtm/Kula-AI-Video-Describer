@@ -120,10 +120,11 @@ public class MainActivity extends Activity {
         new Thread(() -> {
             try {
                 String outputName = "audio_" + System.currentTimeMillis();
-                java.io.File audio = AudioTrackExtractor.extract(this, source, outputName);
+                java.io.File audio = PcmAudioConverter.convertTo16kMonoWav(this, source, outputName);
                 runOnUiThread(() -> {
-                    status.setText(getString(R.string.audio_extracted) + " (" + audio.length() + " bytes)");
-                    status.announceForAccessibility(getString(R.string.audio_extracted));
+                    String message = getString(R.string.audio_pcm_ready, audio.length());
+                    status.setText(message);
+                    status.announceForAccessibility(message);
                     extractAudioButton.setEnabled(true);
                 });
             } catch (java.io.IOException e) {
