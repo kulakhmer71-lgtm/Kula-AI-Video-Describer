@@ -95,3 +95,18 @@ References:
 - Pinned model file and checksum: https://huggingface.co/Xenova/movenet-multipose-lightning/blob/733c0edc75baf80c4a301dfb42cf07753a85b6b4/onnx/model_quantized.onnx
 - Model output tensor contract and six-person limit: https://storage.googleapis.com/movenet/MoveNet.MultiPose%20Model%20Card.pdf
 - Official TensorFlow.js MoveNet output parser: https://github.com/tensorflow/tfjs-models/blob/master/pose-detection/src/movenet/detector.ts
+## On-device adapter implementation progress
+
+Source code now includes:
+- `OfflineMoveNetModelStore`: on-demand download into app-private storage, bounded resumable transfer, exact expected file-size check, and SHA-256 verification for the pinned ONNX model.
+- `OfflineMoveNetPoseEngine`: ONNX Runtime CPU session, runtime inspection of input/output names, tensor element types and shapes, bounded aspect-preserving letterbox preprocessing, RGB tensor construction for UINT8 or INT32 NHWC inputs, output validation, and decoder handoff.
+- Decoder coordinate restoration from centered letterbox padding back into original-frame normalized coordinates.
+- `detectAndTrack` helper that passes timestamped detections through the conservative tracker.
+
+Important: the model has not yet been loaded by an Android runtime in this environment, and no real video frame has been passed through this engine. Runtime graph inspection is intentionally strict: an unexpected tensor name/type/layout/shape fails clearly rather than guessing. The exact ONNX graph input contract and image preprocessing must still be confirmed by an actual model load and inference smoke test. The new code is not yet wired into the existing video frame extraction job or Khmer narration pipeline.
+
+Next validation gates:
+1. CI unit tests and APK build for the new pure Kotlin and engine/store code.
+2. Load the pinned model on an ARM64 Android device; confirm its actual input signature is accepted and that one still frame yields plausible keypoints and boxes.
+3. Verify ARM32 runtime availability and memory/latency; if it cannot run within limits, preserve existing ARM32 functions and expose pose analysis as unsupported there.
+4. Connect bounded timestamped frame extraction to the engine, tracker, and temporal movement reducer; only then evaluate action-event precision/recall on annotated clips.
