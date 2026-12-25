@@ -90,6 +90,9 @@
     <string name="offline_translation_empty_segment">The model did not return translated text for this segment.</string>
     <string name="offline_translation_privacy_note">Translation was performed locally. No video, audio, or transcript was uploaded. Time ranges are inherited from ASR and are not word-level synchronization.</string>
     <string name="offline_translation_complete">Offline English-to-Khmer translation finished.</string>
+    <string name="offline_translation_cancel_button">Cancel offline Khmer translation</string>
+    <string name="offline_translation_cancel_accessibility">Cancel the current on-device Khmer translation job. It stops at the next safe segment boundary. The original video and audio are not uploaded.</string>
+    <string name="offline_translation_cancelling">Cancelling offline Khmer translation. Please wait.</string>
     <string name="offline_translation_cancelled">Offline translation was cancelled.</string>
     <string name="offline_translation_failed">Offline translation failed.</string>
     <string name="offline_translation_failed_detail">Offline translation error: %1$s</string>
