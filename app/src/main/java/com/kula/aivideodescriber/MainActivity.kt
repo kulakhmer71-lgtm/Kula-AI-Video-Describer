@@ -1363,13 +1363,13 @@ class MainActivity : Activity() {
                             analysis.movementEvents.forEach { event ->
                                 val label = when (event.type) {
                                     OfflinePoseMovementAnalyzer.EventType.LEFT_ARM_RAISED ->
-                                        getString(R.string.offline_pose_left_arm_raised)
+                                        getString(R.string.offline_pose_left_arm_raised, event.trackId)
                                     OfflinePoseMovementAnalyzer.EventType.LEFT_ARM_LOWERED ->
-                                        getString(R.string.offline_pose_left_arm_lowered)
+                                        getString(R.string.offline_pose_left_arm_lowered, event.trackId)
                                     OfflinePoseMovementAnalyzer.EventType.RIGHT_ARM_RAISED ->
-                                        getString(R.string.offline_pose_right_arm_raised)
+                                        getString(R.string.offline_pose_right_arm_raised, event.trackId)
                                     OfflinePoseMovementAnalyzer.EventType.RIGHT_ARM_LOWERED ->
-                                        getString(R.string.offline_pose_right_arm_lowered)
+                                        getString(R.string.offline_pose_right_arm_lowered, event.trackId)
                                 }
                                 append("\n\n")
                                 append(String.format(
