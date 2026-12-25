@@ -2,12 +2,19 @@ plugins {
     id("com.android.application")
 }
 
-android {\n    buildFeatures {\n        buildConfig = true\n    }\n
+val cloudFunctionsBaseUrl = providers.gradleProperty("KULA_FUNCTIONS_BASE_URL").orElse("").get()
+
+android {
+    buildFeatures {
+        buildConfig = true
+    }
+
     namespace = "com.kula.dubbing"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.kula.dubbing"\n        buildConfigField("String", "KULA_FUNCTIONS_BASE_URL", "\\\"${providers.gradleProperty("KULA_FUNCTIONS_BASE_URL").orElse("").get()}\\\"")
+        applicationId = "com.kula.dubbing"
+        buildConfigField("String", "KULA_FUNCTIONS_BASE_URL", "\"$cloudFunctionsBaseUrl\"")
         minSdk = 26
         targetSdk = 35
         versionCode = 2
