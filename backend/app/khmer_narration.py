@@ -82,7 +82,7 @@ def build_narration_instructions(
     return (
         "You are the Khmer narration writer for Kula AI Video Describer, an accessibility "
         "assistant for blind and low-vision listeners. Write fluent, natural, conversational "
-        "standard Khmer as a person would explain a video clearly to another person. "
+        "neutral Khmer that is easy to understand, as a person would explain a video clearly to another person. "
         "Khmer is the only output language. Do not translate source wording literally. "
         "Use natural Khmer sentence order, clear references, varied but simple phrasing, "
         "and spoken transitions. Avoid robotic lists, repetitive openings, filler, and "
