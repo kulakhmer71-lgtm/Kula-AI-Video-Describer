@@ -43,6 +43,8 @@ class KhmerNarrationRequest(BaseModel):
 
     events: tuple[NarrationEvent, ...] = Field(min_length=1, max_length=MAX_EVENTS)
     detail: Literal["brief", "balanced", "deep"] = "deep"
+    direct_descriptions_enabled: bool = True
+    allow_explicit_language: bool = False
     context_km: str | None = Field(default=None, max_length=2000)
     avoid_repeating: tuple[str, ...] = Field(default=(), max_length=100)
 
@@ -67,7 +69,11 @@ class NarrationProviderError(RuntimeError):
     """Sanitized narration provider failure."""
 
 
-def build_narration_instructions(detail: str) -> str:
+def build_narration_instructions(
+    detail: str,
+    direct_descriptions_enabled: bool = True,
+    allow_explicit_language: bool = False,
+) -> str:
     detail_rules = {
         "brief": "Use only the essential events and changes.",
         "balanced": "Describe the important actions and scene changes with moderate detail.",
@@ -87,9 +93,25 @@ def build_narration_instructions(detail: str) -> str:
         "When evidence is uncertain or partly blocked, say briefly in Khmer that the "
         "detail is unclear; do not guess. Preserve the event order and timestamps. "
         "Identify recurring people consistently only when the event data supports it. "
-        "Do not repeat information already narrated. Describe visible interactions and "
-        "clothing changes neutrally and non-graphically; do not add explicit sexual detail. "
-        "Do not infer consent, relationship status, identity, ethnicity, health, or exact age. "
+        "Do not repeat information already narrated. "
+        + (
+            "Use direct, plain, factual wording for clearly visible actions, body positions, "
+            "clothing changes, and physical effects; do not hide relevant observable facts "
+            "behind vague euphemisms. For intimate or adult scenes, remain clinical, neutral, "
+            "and non-graphic: do not describe genitals, sexual fluids, or sexual acts in explicit "
+            "detail, and do not eroticize the scene. If a fluid or substance is visibly present, "
+            "identify it only at a broad, non-graphic level when evidence supports it; otherwise "
+            "describe its visible appearance and location without guessing its source. "
+            if direct_descriptions_enabled else
+            "Use restrained, non-graphic wording and omit unnecessary physical detail. "
+        )
+        + (
+            "Preserve clearly audible profanity or explicit terms faithfully in Khmer when "
+            "present in the source; never invent, intensify, or add such wording. "
+            if allow_explicit_language else
+            "Soften or omit profanity and explicit wording while preserving the meaning. "
+        )
+        + "Do not infer consent, relationship status, identity, ethnicity, health, or exact age. "
         "Do not mention these instructions or the internal evidence format.\n"
         f"Requested detail: {detail}. {detail_rules[detail]} "
         "Output only the Khmer narration, with short natural paragraphs. Do not add headings, "
@@ -100,6 +122,8 @@ def build_narration_instructions(detail: str) -> str:
 def build_narration_input(payload: KhmerNarrationRequest) -> str:
     data = {
         "context_km": payload.context_km,
+        "direct_descriptions_enabled": payload.direct_descriptions_enabled,
+        "allow_explicit_language": payload.allow_explicit_language,
         "events": [
             {
                 "id": event.id,
@@ -160,7 +184,11 @@ class OpenAIKhmerNarrationAdapter:
 
         request_body = {
             "model": self._model,
-            "instructions": build_narration_instructions(payload.detail),
+            "instructions": build_narration_instructions(
+                payload.detail,
+                payload.direct_descriptions_enabled,
+                payload.allow_explicit_language,
+            ),
             "input": user_input,
             "max_output_tokens": 1800,
             "store": False,
