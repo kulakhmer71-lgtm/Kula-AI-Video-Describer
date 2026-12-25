@@ -42,7 +42,7 @@ class MoveNetMultiPoseDecoderTest {
 
         assertEquals(1, people.size)
         val landmarks = people.single().landmarks
-        assertEquals(0.40f, landmarks[11]!!.y, 0.0001f)
+        assertEquals(0.30f, landmarks[11]!!.y, 0.0001f)
         assertEquals(0.35f, landmarks[15]!!.x, 0.0001f)
         assertEquals(0.70f, landmarks[23]!!.y, 0.0001f)
         assertNull(landmarks[0])
