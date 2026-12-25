@@ -46,7 +46,10 @@ class MainActivity : Activity() {
     private lateinit var backendTokenInput: EditText
     private lateinit var cloudJobConsent: CheckBox
     private lateinit var transcribeButton: Button
+    private lateinit var translateTranscriptButton: Button
+    private lateinit var translationConsent: CheckBox
     private lateinit var transcriptView: TextView
+    private var lastTranscriptResponse: String? = null
     private lateinit var speakTranscriptButton: Button
     private lateinit var stopSpeechButton: Button
     private var systemTts: TextToSpeech? = null
@@ -503,6 +506,17 @@ class MainActivity : Activity() {
             isEnabled = false
             setOnClickListener { transcribeSelectedVideoAudio() }
         }
+        translationConsent = CheckBox(this).apply {
+            text = getString(R.string.backend_translation_consent)
+            contentDescription = getString(R.string.backend_translation_consent_accessibility)
+            isChecked = false
+        }
+        translateTranscriptButton = Button(this).apply {
+            text = getString(R.string.backend_translate_button)
+            contentDescription = getString(R.string.backend_translate_accessibility)
+            isEnabled = false
+            setOnClickListener { translateTranscriptToKhmer() }
+        }
         transcriptView = TextView(this).apply {
             text = getString(R.string.backend_transcript_empty)
             textSize = 16f
@@ -570,6 +584,8 @@ class MainActivity : Activity() {
         root.addView(backendTokenInput)
         root.addView(cloudJobConsent)
         root.addView(transcribeButton)
+        root.addView(translationConsent)
+        root.addView(translateTranscriptButton)
         root.addView(transcriptView)
         root.addView(speakTranscriptButton)
         root.addView(stopSpeechButton)
@@ -927,6 +943,8 @@ class MainActivity : Activity() {
                 val durationMs = pcm.size.toLong() * 1000L / (CLOUD_SAMPLE_RATE_HZ * 2L)
                 val response = BackendSpeechClient.transcribe(baseUrl, token, wav, durationMs, CLOUD_CONSENT_NOTICE_VERSION)
                 runOnUiThread {
+                    lastTranscriptResponse = response
+                    translateTranscriptButton.isEnabled = true
                     transcriptView.text = formatTranscriptResponse(response)
                     updateStatus(if (decodeResult.complete) getString(R.string.backend_complete) else getString(R.string.backend_partial_audio, decodeResult.stopReason.name))
                 }
@@ -937,6 +955,83 @@ class MainActivity : Activity() {
                 }
             } finally { runOnUiThread { transcribeButton.isEnabled = selectedVideoUri != null } }
         }.start()
+    }
+
+    private fun translateTranscriptToKhmer() {
+        val rawTranscript = lastTranscriptResponse
+            ?: run { updateStatus(getString(R.string.backend_translation_no_transcript)); return }
+        val cloudAllowed = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+            .getBoolean(PREF_CLOUD_PROCESSING_ALLOWED, false)
+        if (!cloudAllowed) {
+            updateStatus(getString(R.string.backend_cloud_setting_required))
+            return
+        }
+        if (!translationConsent.isChecked) {
+            updateStatus(getString(R.string.backend_translation_consent_required))
+            return
+        }
+        val baseUrl = backendUrlInput.text.toString().trim()
+        val token = backendTokenInput.text.toString()
+        backendTokenInput.text.clear()
+        if (baseUrl.isBlank() || token.isBlank()) {
+            updateStatus(getString(R.string.backend_credentials_required))
+            return
+        }
+        translateTranscriptButton.isEnabled = false
+        translationConsent.isChecked = false
+        transcriptView.text = getString(R.string.backend_translation_processing)
+        updateStatus(getString(R.string.backend_translation_processing))
+        Thread {
+            val result = runCatching {
+                val transcript = JSONObject(rawTranscript).optJSONObject("transcript")
+                    ?: throw IllegalArgumentException("No transcript data is available.")
+                val explicitAllowed = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                    .getBoolean(PREF_EXPLICIT_WORDING, false)
+                BackendTranslationClient.translate(
+                    baseUrl = baseUrl,
+                    bearerToken = token,
+                    transcript = transcript,
+                    consentNoticeVersion = CLOUD_CONSENT_NOTICE_VERSION,
+                    neutralKhmer = true,
+                    preserveExplicitLanguage = explicitAllowed
+                )
+            }
+            runOnUiThread {
+                result.onSuccess { response ->
+                    transcriptView.text = formatKhmerTranslationResponse(response)
+                    updateStatus(getString(R.string.backend_translation_complete))
+                }.onFailure { error ->
+                    transcriptView.text = getString(
+                        R.string.backend_translation_failed_detail,
+                        error.message ?: error.javaClass.simpleName
+                    )
+                    updateStatus(getString(R.string.backend_translation_failed))
+                }
+                translateTranscriptButton.isEnabled = lastTranscriptResponse != null
+            }
+        }.start()
+    }
+
+    private fun formatKhmerTranslationResponse(response: String): String {
+        val root = JSONObject(response)
+        check(root.optBoolean("translation_executed")) {
+            "Backend did not confirm translation."
+        }
+        val segments = root.optJSONArray("translations")
+            ?: throw IllegalStateException("No translated segments were returned.")
+        val lines = mutableListOf<String>()
+        for (index in 0 until segments.length()) {
+            val segment = segments.optJSONObject(index) ?: continue
+            val translated = segment.optString("translated_text").trim()
+            if (translated.isNotEmpty()) {
+                val seconds = segment.optLong("start_ms", 0L).coerceAtLeast(0L) / 1000L
+                val minutes = seconds / 60L
+                val remainingSeconds = seconds % 60L
+                lines += String.format(Locale.ROOT, "[%02d:%02d] %s", minutes, remainingSeconds, translated)
+            }
+        }
+        return lines.ifEmpty { listOf(getString(R.string.backend_no_speech_detected)) }
+            .joinToString("\n")
     }
 
     private fun formatTranscriptResponse(response: String): String {
