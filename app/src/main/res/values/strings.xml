@@ -187,7 +187,7 @@
     <string name="offline_vision_download_failed_detail">Could not download or verify the offline visual model: %1$s</string>
     <string name="offline_vision_verification_failed">The offline visual model did not pass installation verification.</string>
     <string name="offline_vision_delete_button">Delete visual model and free storage</string>
-    <string name="offline_vision_delete_accessibility">Delete the installed optional visual model and its verification marker from this app's private storage to free about 363 megabytes. This does not delete videos or other offline models.</string>
+    <string name="offline_vision_delete_accessibility">Delete the installed optional visual model and its verification marker from this app\\'s private storage to free about 363 megabytes. This does not delete videos or other offline models.</string>
     <string name="offline_vision_deleted">The optional visual model was deleted from private app storage.</string>
     <string name="offline_vision_delete_failed">Could not delete the visual model: %1$s</string>
 
