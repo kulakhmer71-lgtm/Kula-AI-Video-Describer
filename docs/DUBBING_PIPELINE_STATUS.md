@@ -1,0 +1,57 @@
+# Kula Dubbing implementation status
+
+Updated: 2026-12-26
+
+## Reference-aligned file dubbing workflow
+
+The reference APK analysis confirms a file path with speech recognition, translation through a callable named `proxyTranslate`, speech generation through `proxyTTS`, then local audio processing. Kula Dubbing implements an independent pipeline with the same broad stages; it does not reuse decompiled proprietary source.
+
+1. Select a source video with Android's document picker.
+2. Decode its first audio track to 16 kHz, mono, PCM16 WAV.
+3. Run the pinned whisper.cpp native runtime with a downloaded model.
+4. Keep Whisper segment start/end timestamps in the transcript.
+5. Send each segment to Kula's `proxyTranslate` callable with a selected source-language code, target Khmer, and the explicit `cloud-translation-v3` adapter.
+6. Send each translated segment to `proxyTTS` with Khmer locale, selected voice, style, and speaking rate.
+7. Verify the returned WAV data and place each Khmer clip at its Whisper start timestamp.
+8. Mix Khmer narration above a reduced-gain copy of the original audio.
+9. Play the result in-app or export it as a WAV file.
+
+## Current implementation status
+
+| Capability | Source status | Validation status |
+|---|---|---|
+| 81-item source-language picker | Implemented | Exact list still requires line-by-line comparison against the reference picker |
+| Video selection and metadata | Implemented | Android device test pending |
+| Audio decode and 16 kHz PCM WAV | Implemented | Device/codec matrix pending |
+| Offline Whisper JNI runtime | Integrated, pinned source | CI build succeeded on run 51867323261; physical-device inference pending |
+| On-demand multilingual and Khmer model download | Implemented with SHA-256 checks | Download and inference test pending |
+| Timestamped segment transcription | Implemented in native adapter | Real audio accuracy test pending |
+| Cloud segment translation | Client and callable adapter implemented | Firebase deployment and live API test pending |
+| Khmer TTS WAV generation | Client and callable adapter implemented | Firebase deployment and actual Khmer audio test pending |
+| Timeline placement and original-audio mixing | Implemented in source | Audio listening/synchronization test pending |
+| Playback and WAV export | Implemented in source | Device test pending |
+| Live Voice | Not implemented yet | Requires a separate live session/streaming pipeline |
+| Speaker diarization and automatic per-speaker voice assignment | Not implemented | Requires a dedicated diarization/validation stage |
+| Multi-minute file chunking | Not implemented; current ASR pass limit is five minutes | Pending |
+
+## Cloud deployment configuration
+
+The app never contains a Google provider API key. The backend obtains credentials from its Firebase Cloud Functions runtime service account.
+
+Before online translation/TTS can run:
+- Deploy `backend/functions` to a Firebase project in `us-central1`.
+- Enable Cloud Translation and Vertex AI APIs.
+- Grant the Functions runtime service account `roles/cloudtranslate.user` and `roles/aiplatform.user`.
+- Set GitHub Actions repository secret `KULA_FUNCTIONS_BASE_URL` to the deployed Functions base URL, for example `https://us-central1-PROJECT_ID.cloudfunctions.net`.
+- Pass it to Gradle as project property `KULA_FUNCTIONS_BASE_URL` when building.
+
+The backend is currently source-only and has not been deployed because no Firebase project or authorized deployment credentials have been configured in this workspace. Do not expect cloud translation or TTS to work until that setup is completed.
+
+## Accuracy and safety gates
+
+- A visible 81-language choice is not proof that offline ASR supports all 81 languages. Entries without a recognizer code remain unavailable to the offline ASR path.
+- The multilingual Whisper model and Khmer-specialized model have different intended roles; both require real-device accuracy and performance checks.
+- Segment timing is preserved at the ASR start timestamp. Current mixing does not time-stretch long translated speech to force it inside the original segment duration; later speech can overlap. A duration-aware alignment pass is still required.
+- The current mixer uses one generic Khmer voice for all segments. It does not yet identify individual speakers or maintain different voices per person.
+- The current output is a dubbed WAV track with original audio mixed underneath. It is not yet muxed back into the original video container.
+- No feature should be described as device-verified until tested on physical Android hardware with TalkBack.
