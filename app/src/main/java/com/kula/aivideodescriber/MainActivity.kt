@@ -447,6 +447,120 @@ class MainActivity : Activity() {
             }
         }
 
+        visionAnalyzeButton = Button(this).apply {
+            text = getString(R.string.offline_vision_analyze_button)
+            contentDescription = getString(R.string.offline_vision_analyze_accessibility)
+            isEnabled = false
+            setOnClickListener {
+                val uri = selectedVideoUri ?: run {
+                    updateStatus(getString(R.string.backend_no_video))
+                    return@setOnClickListener
+                }
+                if (!OfflineVisionModelStore.supportsRuntimeAbi()) {
+                    visionModelStatus.text = getString(R.string.offline_vision_unsupported_abi)
+                    updateStatus(getString(R.string.offline_vision_unsupported_abi))
+                    return@setOnClickListener
+                }
+                if (!OfflineVisionModelStore.isInstalled(this@MainActivity)) {
+                    visionModelStatus.text = getString(R.string.offline_vision_not_downloaded)
+                    return@setOnClickListener
+                }
+
+                visionAnalysisCancelled = false
+                visionAnalyzeButton.isEnabled = false
+                visionAnalysisCancelButton.isEnabled = true
+                visionModelStatus.text = getString(R.string.offline_vision_analyzing)
+                transcriptView.text = getString(R.string.offline_vision_analyzing)
+                updateStatus(getString(R.string.offline_vision_analyzing))
+
+                Thread {
+                    val result = runCatching {
+                        OfflineVisionVideoAnalyzer.analyze(
+                            context = this@MainActivity,
+                            uri = uri,
+                            outputLanguage = preferredLanguage(this@MainActivity),
+                            isCancelled = { visionAnalysisCancelled }
+                        ) { completed, total, timestampMs ->
+                            runOnUiThread {
+                                visionModelStatus.text = getString(
+                                    R.string.offline_vision_analysis_progress,
+                                    completed,
+                                    total,
+                                    timestampMs / 1000.0
+                                )
+                            }
+                        }
+                    }
+
+                    runOnUiThread {
+                        visionAnalysisCancelButton.isEnabled = false
+                        result.onSuccess { analysis ->
+                            transcriptView.text = buildString {
+                                append(getString(R.string.offline_vision_result_title))
+                                analysis.frames.forEachIndexed { index, frame ->
+                                    append("\n\n")
+                                    append(getString(
+                                        R.string.offline_vision_frame_label,
+                                        index + 1,
+                                        frame.timestampMs / 1000.0
+                                    ))
+                                    append("\n")
+                                    append(
+                                        if (!frame.frameDecoded) {
+                                            getString(R.string.offline_vision_frame_unavailable)
+                                        } else {
+                                            frame.description.ifBlank {
+                                                getString(R.string.offline_vision_no_description)
+                                            }
+                                        }
+                                    )
+                                }
+                                if (analysis.wasTruncated) {
+                                    append("\n\n")
+                                    append(getString(R.string.offline_vision_truncated_note))
+                                }
+                                append("\n\n")
+                                append(getString(R.string.offline_vision_result_limitations))
+                            }
+                            visionModelStatus.text = getString(R.string.offline_vision_analysis_complete)
+                            updateStatus(getString(R.string.offline_vision_analysis_complete))
+                            speakTranscriptButton.isEnabled = systemTtsReady
+                        }.onFailure { error ->
+                            val cancelled = error is java.util.concurrent.CancellationException
+                            visionModelStatus.text = getString(
+                                if (cancelled) R.string.offline_vision_analysis_cancelled
+                                else R.string.offline_vision_analysis_failed_detail,
+                                error.message ?: error.javaClass.simpleName
+                            )
+                            if (cancelled) {
+                                transcriptView.text = getString(R.string.offline_vision_analysis_cancelled)
+                            }
+                            updateStatus(
+                                if (cancelled) R.string.offline_vision_analysis_cancelled
+                                else R.string.offline_vision_analysis_failed
+                            )
+                        }
+                        visionAnalyzeButton.isEnabled =
+                            OfflineVisionModelStore.supportsRuntimeAbi() &&
+                            OfflineVisionModelStore.isInstalled(this@MainActivity) &&
+                            selectedVideoUri != null
+                    }
+                }.start()
+            }
+        }
+
+        visionAnalysisCancelButton = Button(this).apply {
+            text = getString(R.string.offline_vision_analysis_cancel_button)
+            contentDescription = getString(R.string.offline_vision_analysis_cancel_accessibility)
+            isEnabled = false
+            setOnClickListener {
+                visionAnalysisCancelled = true
+                isEnabled = false
+                visionModelStatus.text = getString(R.string.offline_vision_analysis_cancelling)
+                updateStatus(getString(R.string.offline_vision_analysis_cancelling))
+            }
+        }
+
         val asrHeading = TextView(this).apply {
             text = getString(R.string.offline_asr_heading)
             textSize = 20f
