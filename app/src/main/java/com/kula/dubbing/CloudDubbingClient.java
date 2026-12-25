@@ -24,6 +24,7 @@ public final class CloudDubbingClient {
         JSONObject data = new JSONObject();
         data.put("text", text);
         data.put("targetLanguage", "km");
+        data.put("engine", "cloud-translation-v3");
         if (sourceLanguage != null && !sourceLanguage.trim().isEmpty()) {
             data.put("sourceLanguage", sourceLanguage.trim());
         }
@@ -38,6 +39,7 @@ public final class CloudDubbingClient {
         data.put("text", text);
         data.put("languageCode", "km-KH");
         data.put("voiceName", voiceName == null ? "Kore" : voiceName);
+        data.put("speakingRate", 1.05);
         data.put("style", style == null ? "Speak clearly and naturally in Khmer." : style);
         JSONObject result = call("proxyTTS", data);
         String mime = result.optString("mimeType", "");
