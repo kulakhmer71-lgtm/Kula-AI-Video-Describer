@@ -1,119 +1,96 @@
 package com.kula.dubbing;
 
-import android.os.Handler;
-import android.os.Looper;
-
+import android.util.Base64;
 import org.json.JSONObject;
-
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
-/**
- * Minimal Firebase Callable Functions client.
- * Configure KULA_FUNCTIONS_BASE_URL at build time; never put provider API keys in the app.
- */
+/** Synchronous callable client. Always invoke from the file-dubbing worker thread. */
 public final class CloudDubbingClient {
-    public interface Callback {
-        void onSuccess(JSONObject result);
-        void onError(String message);
-    }
-
-    private static final ExecutorService IO = Executors.newFixedThreadPool(2);
-    private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private final String baseUrl;
 
-    public CloudDubbingClient(String baseUrl) {
-        this.baseUrl = baseUrl == null ? "" : baseUrl.trim().replaceAll("/+$", "");
+    public CloudDubbingClient() {
+        String configured = BuildConfig.KULA_FUNCTIONS_BASE_URL;
+        baseUrl = configured == null ? "" : configured.trim().replaceAll("/+$", "");
     }
 
-    public void translateToKhmer(String text, String sourceLanguage, Callback callback) {
+    public boolean isConfigured() { return !baseUrl.isEmpty(); }
+
+    public String translate(String text, String sourceLanguage) throws Exception {
         JSONObject data = new JSONObject();
-        try {
-            data.put("text", text);
-            data.put("targetLanguage", "km-KH");
-            if (sourceLanguage != null && !sourceLanguage.trim().isEmpty()) data.put("sourceLanguage", sourceLanguage.trim());
-            call("proxyTranslate", data, callback);
-        } catch (Exception e) {
-            deliverError(callback, "មិនអាចរៀបចំសំណើបកប្រែបានទេ។");
+        data.put("text", text);
+        data.put("targetLanguage", "km");
+        if (sourceLanguage != null && !sourceLanguage.trim().isEmpty()) {
+            data.put("sourceLanguage", sourceLanguage.trim());
         }
+        JSONObject result = call("proxyTranslate", data);
+        String translated = result.optString("translation", "");
+        if (translated.trim().isEmpty()) throw new Exception("TRANSLATION_EMPTY");
+        return translated.trim();
     }
 
-    public void synthesizeKhmer(String text, String voiceName, String style, Callback callback) {
+    public byte[] synthesizeKhmer(String text, String voiceName, String style) throws Exception {
         JSONObject data = new JSONObject();
-        try {
-            data.put("text", text);
-            data.put("languageCode", "km-KH");
-            data.put("voiceName", voiceName == null ? "default" : voiceName);
-            data.put("style", style == null ? "Speak clearly and naturally in Khmer." : style);
-            call("proxyTTS", data, callback);
-        } catch (Exception e) {
-            deliverError(callback, "មិនអាចរៀបចំសំណើសំឡេងបានទេ។");
+        data.put("text", text);
+        data.put("languageCode", "km-KH");
+        data.put("voiceName", voiceName == null ? "Kore" : voiceName);
+        data.put("style", style == null ? "Speak clearly and naturally in Khmer." : style);
+        JSONObject result = call("proxyTTS", data);
+        String mime = result.optString("mimeType", "");
+        if (!mime.toLowerCase(java.util.Locale.ROOT).contains("wav")) {
+            throw new Exception("TTS_AUDIO_NOT_WAV: " + mime);
         }
+        String encoded = result.optString("audioContent", "");
+        if (encoded.isEmpty()) throw new Exception("TTS_AUDIO_EMPTY");
+        byte[] wav = Base64.decode(encoded, Base64.DEFAULT);
+        if (wav.length < 44 || wav[0] != 'R' || wav[1] != 'I' || wav[2] != 'F' || wav[3] != 'F') {
+            throw new Exception("TTS_INVALID_WAV");
+        }
+        return wav;
     }
 
-    private void call(String functionName, JSONObject data, Callback callback) {
-        if (baseUrl.isEmpty()) {
-            deliverError(callback, "មិនទាន់កំណត់ Firebase Cloud URL ទេ។");
-            return;
-        }
-        IO.execute(() -> {
-            HttpURLConnection connection = null;
-            try {
-                URL url = new URL(baseUrl + "/" + functionName);
-                connection = (HttpURLConnection) url.openConnection();
-                connection.setRequestMethod("POST");
-                connection.setConnectTimeout(15000);
-                connection.setReadTimeout(130000);
-                connection.setDoOutput(true);
-                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-                JSONObject envelope = new JSONObject();
-                envelope.put("data", data);
-                byte[] body = envelope.toString().getBytes(StandardCharsets.UTF_8);
-                try (OutputStream output = connection.getOutputStream()) {
-                    output.write(body);
-                }
-                int status = connection.getResponseCode();
-                InputStream stream = status >= 200 && status < 300
-                        ? connection.getInputStream() : connection.getErrorStream();
-                String response = readAll(stream);
-                JSONObject json = new JSONObject(response);
-                if (status < 200 || status >= 300) {
-                    String message = json.optJSONObject("error") == null
-                            ? "សេវា Cloud មានបញ្ហា (" + status + ")។"
-                            : json.optJSONObject("error").optString("message", "សេវា Cloud មានបញ្ហា។");
-                    deliverError(callback, message);
-                    return;
-                }
-                JSONObject result = json.optJSONObject("result");
-                if (result == null) result = json.optJSONObject("data");
-                if (result == null) throw new IllegalStateException("Missing callable result");
-                JSONObject finalResult = result;
-                MAIN.post(() -> callback.onSuccess(finalResult));
-            } catch (Exception e) {
-                deliverError(callback, "មិនអាចភ្ជាប់ Cloud បានទេ។ សូមពិនិត្យអ៊ីនធឺណិត និងការកំណត់ Server។");
-            } finally {
-                if (connection != null) connection.disconnect();
+    private JSONObject call(String function, JSONObject data) throws Exception {
+        if (!isConfigured()) throw new Exception("CLOUD_BACKEND_NOT_CONFIGURED");
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL(baseUrl + "/" + function).openConnection();
+            connection.setRequestMethod("POST");
+            connection.setConnectTimeout(20000);
+            connection.setReadTimeout(function.equals("proxyTTS") ? 130000 : 70000);
+            connection.setDoOutput(true);
+            connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            JSONObject envelope = new JSONObject();
+            envelope.put("data", data);
+            byte[] body = envelope.toString().getBytes(StandardCharsets.UTF_8);
+            connection.setFixedLengthStreamingMode(body.length);
+            try (OutputStream output = connection.getOutputStream()) { output.write(body); }
+            int status = connection.getResponseCode();
+            InputStream stream = status >= 200 && status < 300
+                    ? connection.getInputStream() : connection.getErrorStream();
+            if (stream == null) throw new Exception("CLOUD_HTTP_" + status);
+            String responseText;
+            try (InputStream input = stream; ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                byte[] buffer = new byte[8192];
+                int count;
+                while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                responseText = output.toString(StandardCharsets.UTF_8.name());
             }
-        });
-    }
-
-    private static String readAll(InputStream stream) throws Exception {
-        if (stream == null) return "{}";
-        try (InputStream input = stream; ByteArrayOutputStream output = new ByteArrayOutputStream()) {
-            byte[] buffer = new byte[4096];
-            int count;
-            while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
-            return output.toString(StandardCharsets.UTF_8.name());
+            JSONObject response = new JSONObject(responseText);
+            if (status < 200 || status >= 300) {
+                JSONObject error = response.optJSONObject("error");
+                throw new Exception("CLOUD_HTTP_" + status + ": "
+                        + (error == null ? response.toString() : error.optString("message", "Request failed")));
+            }
+            JSONObject result = response.optJSONObject("result");
+            if (result == null) result = response.optJSONObject("data");
+            if (result == null) throw new Exception("CLOUD_RESPONSE_INVALID");
+            return result;
+        } finally {
+            if (connection != null) connection.disconnect();
         }
-    }
-
-    private static void deliverError(Callback callback, String message) {
-        MAIN.post(() -> callback.onError(message));
     }
 }
