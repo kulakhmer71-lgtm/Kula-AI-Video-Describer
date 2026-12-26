@@ -45,6 +45,10 @@ public final class WorkflowHomeActivity extends Activity {
                 "ជ្រើសរើសឯកសារ ស្គាល់សំឡេង បកប្រែ និងបង្កើតសំឡេងខ្មែរ។", () ->
                 startActivity(new Intent(this, MainActivity.class)));
 
+        addWorkflow(content, "តេស្ត Firebase និងសំឡេងខ្មែរ",
+                "សាកល្បងការបកប្រែ Gemini និងការបង្កើតសំឡេងខ្មែរដោយមិនចាំបាច់ជ្រើសរើសឯកសារ។", () ->
+                startActivity(new Intent(this, FirebaseDiagnosticsActivity.class)));
+
         addWorkflow(content, "បកប្រែសំឡេងផ្ទាល់ (Live Voice)",
                 "មិនទាន់ភ្ជាប់សេវា Live និងមិនទាន់អាចដំណើរការបកប្រែផ្ទាល់បានទេ។", () ->
                 showStatus("Live Voice", "មុខងារនេះកំពុងអភិវឌ្ឍ។ វាត្រូវការសេវា Live ខាងម៉ាស៊ីនមេ និងការសាកល្បងសំឡេងផ្ទាល់ មុនពេលបើកប្រើ។"));
