@@ -28,6 +28,31 @@ public class LanguageCatalogTest {
     }
 
     @Test
+    public void preservesTheExactReferencePickerOrder() {
+        String[] expected = new String[]{
+                "zh-CN", "zh-TW", "en-AU", "en-GB", "en-US", "fr-CA",
+                "fr-FR", "de-DE", "hi-IN", "it-IT", "ja-JP", "ko-KR",
+                "pt-BR", "es-ES", "es-US", "af-ZA", "ak-GH", "sq-AL",
+                "am-ET", "ar-SA", "hy-AM", "az-AZ", "eu-ES", "be-BY",
+                "bn-BD", "bg-BG", "my-MM", "ca-ES", "hr-HR", "cs-CZ",
+                "da-DK", "nl-NL", "et-EE", "fil-PH", "fi-FI", "gl-ES",
+                "ka-GE", "el-GR", "gu-IN", "ha-NG", "he-IL", "hu-HU",
+                "is-IS", "id-ID", "jv-ID", "kn-IN", "kk-KZ", "km-KH",
+                "rw-RW", "lo-LA", "lv-LV", "lt-LT", "mk-MK", "ms-MY",
+                "ml-IN", "mr-IN", "mn-MN", "ne-NP", "nb-NO", "fa-IR",
+                "pl-PL", "pa-IN", "ro-RO", "ru-RU", "sr-RS", "sd-PK",
+                "si-LK", "sk-SK", "sl-SI", "su-ID", "sw-KE", "sv-SE",
+                "ta-IN", "te-IN", "th-TH", "tr-TR", "uk-UA", "ur-PK",
+                "uz-UZ", "vi-VN", "zu-ZA"
+        };
+        assertEquals(expected.length, LanguageCatalog.all().size());
+        for (int i = 0; i < expected.length; i++) {
+            assertEquals("Locale at picker position " + i, expected[i],
+                    LanguageCatalog.all().get(i).localeTag);
+        }
+    }
+
+    @Test
     public void keepsRegionalLanguageVariantsAsSeparatePickerEntries() {
         assertContainsLocale("zh-CN");
         assertContainsLocale("zh-TW");
