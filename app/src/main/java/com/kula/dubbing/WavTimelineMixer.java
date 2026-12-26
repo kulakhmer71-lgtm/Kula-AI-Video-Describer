@@ -19,7 +19,7 @@ public final class WavTimelineMixer {
         int totalFrames = sourceFrames24k;
         for (Clip clip : clips) {
             int start = Math.max(0, clip.startMs * 24);
-            totalFrames = Math.max(totalFrames, start + clip.samples.length);
+            totalFrames = Math.max(totalFrames, start + clip.durationFrames);
         }
         if (totalFrames <= 0 || totalFrames > 24_000 * 60 * 10) {
             throw new IOException("DUB_OUTPUT_DURATION_INVALID");
@@ -37,7 +37,8 @@ public final class WavTimelineMixer {
         }
         for (Clip clip : clips) {
             int start = Math.max(0, clip.startMs * 24);
-            for (int i = 0; i < clip.samples.length && start + i < mix.length; i++) {
+            int count = Math.min(clip.samples.length, Math.min(clip.durationFrames, mix.length - start));
+            for (int i = 0; i < count; i++) {
                 mix[start + i] += clip.samples[i] / 32768.0f * Math.max(0f, Math.min(1f, voiceGain));
             }
         }
@@ -47,8 +48,40 @@ public final class WavTimelineMixer {
 
     public static final class Clip {
         public final int startMs;
+        public final int durationFrames;
         public final short[] samples;
-        public Clip(int start, short[] pcm) { startMs = start; samples = pcm; }
+
+        public Clip(int start, int durationMs, short[] pcm) {
+            startMs = Math.max(0, start);
+            durationFrames = Math.max(1, durationMs * 24);
+            samples = pcm;
+        }
+    }
+
+    /**
+     * Fits synthesized PCM to its transcript window. Linear time scaling is deliberately
+     * bounded to avoid extreme distortion; callers should surface the mismatch as an error.
+     * The operation preserves the full utterance duration but can slightly change pitch.
+     */
+    public static short[] fitToDuration(short[] input, int targetFrames) throws IOException {
+        if (input == null || input.length == 0 || targetFrames <= 0) {
+            throw new IOException("DUB_SEGMENT_AUDIO_INVALID");
+        }
+        double scale = targetFrames / (double) input.length;
+        if (scale < 0.60 || scale > 1.67) {
+            throw new IOException("DUB_SEGMENT_DURATION_MISMATCH");
+        }
+        if (input.length == targetFrames) return input;
+        short[] output = new short[targetFrames];
+        double step = input.length / (double) targetFrames;
+        for (int i = 0; i < targetFrames; i++) {
+            double position = i * step;
+            int left = Math.min(input.length - 1, (int) position);
+            int right = Math.min(input.length - 1, left + 1);
+            double fraction = position - left;
+            output[i] = (short) Math.round(input[left] * (1.0 - fraction) + input[right] * fraction);
+        }
+        return output;
     }
 
     public static short[] readPcm16Mono(File file, int expectedRate) throws IOException {
