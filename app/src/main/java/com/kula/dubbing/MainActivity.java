@@ -20,9 +20,11 @@ import java.util.List;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
+    public static final String EXTRA_OPEN_DUB_THEATER = "com.kula.dubbing.OPEN_DUB_THEATER";
     private static final int REQUEST_VIDEO = 4101;
     private static final int REQUEST_SAVE_AUDIO = 4102;
     private static final int REQUEST_SAVE_VIDEO = 4103;
+    private boolean openTimelineWhenReady;
     private TextView status;
     private TextView selectedFile;
     private Button sourceLanguageButton;
@@ -53,6 +55,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        openTimelineWhenReady = getIntent().getBooleanExtra(EXTRA_OPEN_DUB_THEATER, false);
         selectedLanguage = LanguageCatalog.all().get(4);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -124,13 +127,7 @@ public class MainActivity extends Activity {
         editTimelineButton = new Button(this);
         editTimelineButton.setText(R.string.edit_timeline);
         editTimelineButton.setEnabled(false);
-        editTimelineButton.setOnClickListener(v -> DubTimelineEditor.show(this, transcriptText, edited -> {
-            transcriptText = edited;
-            transcriptResult.setText(edited);
-            createDubbingButton.setEnabled(!edited.isEmpty());
-            status.setText(R.string.timeline_saved);
-            status.announceForAccessibility(getString(R.string.timeline_saved));
-        }));
+        editTimelineButton.setOnClickListener(v -> openDubTimelineEditor());
         root.addView(editTimelineButton);
 
         addStepHeading(root, R.string.dub_step_5);
@@ -447,6 +444,10 @@ public class MainActivity extends Activity {
                     createDubbingButton.setEnabled(!transcriptText.isEmpty());
                     status.announceForAccessibility(getString(R.string.asr_transcription_complete));
                     refreshAsrControls();
+                    if (openTimelineWhenReady && !transcriptText.isEmpty()) {
+                        openTimelineWhenReady = false;
+                        runOnUiThread(this::openDubTimelineEditor);
+                    }
                 });
             } catch (java.io.IOException | UnsatisfiedLinkError e) {
                 runOnUiThread(() -> {
@@ -458,6 +459,21 @@ public class MainActivity extends Activity {
         }, "KulaOfflineASR").start();
     }
 
+
+    private void openDubTimelineEditor() {
+        if (transcriptText == null || transcriptText.trim().isEmpty()) {
+            status.setText(R.string.transcript_empty);
+            status.announceForAccessibility(getString(R.string.transcript_empty));
+            return;
+        }
+        DubTimelineEditor.show(this, transcriptText, edited -> {
+            transcriptText = edited;
+            transcriptResult.setText(edited);
+            createDubbingButton.setEnabled(!edited.isEmpty());
+            status.setText(R.string.timeline_saved);
+            status.announceForAccessibility(getString(R.string.timeline_saved));
+        });
+    }
 
     private void createKhmerDub() {
         if (normalizedAudioFile == null || transcriptText.isEmpty()) {
