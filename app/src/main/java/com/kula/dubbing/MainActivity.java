@@ -33,6 +33,7 @@ public class MainActivity extends Activity {
     private Button transcribeButton;
     private TextView transcriptResult;
     private Button editTimelineButton;
+    private Button autoSpeakerButton;
     private Button createDubbingButton;
     private Button playDubbingButton;
     private Button saveDubbingButton;
@@ -140,6 +141,11 @@ public class MainActivity extends Activity {
         editTimelineButton.setEnabled(false);
         editTimelineButton.setOnClickListener(v -> openDubTimelineEditor());
         root.addView(editTimelineButton);
+        autoSpeakerButton = new Button(this);
+        autoSpeakerButton.setText("ស្គាល់អ្នកនិយាយដោយស្វ័យប្រវត្តិ");
+        autoSpeakerButton.setEnabled(false);
+        autoSpeakerButton.setOnClickListener(v -> detectSpeakersAutomatically());
+        root.addView(autoSpeakerButton);
 
         addStepHeading(root, R.string.dub_step_5);
         TextView translatedHeading = new TextView(this);
@@ -492,6 +498,7 @@ public class MainActivity extends Activity {
                             || !language.equals(selectedLanguage.recognizerCode)) return;
                     transcriptText = transcript.trim();
                     editTimelineButton.setEnabled(!transcriptText.isEmpty());
+                    autoSpeakerButton.setEnabled(!transcriptText.isEmpty() && normalizedAudioFile != null);
                     translatedResult.setText(R.string.translated_text_empty);
                     transcriptResult.setText(transcriptText.isEmpty()
                             ? getString(R.string.transcript_no_speech) : transcriptText);
@@ -514,6 +521,59 @@ public class MainActivity extends Activity {
                 });
             }
         }, "KulaOfflineASR").start();
+    }
+
+
+    private void detectSpeakersAutomatically() {
+        if (normalizedAudioFile == null || transcriptText == null || transcriptText.trim().isEmpty()) {
+            status.setText("សូមជ្រើសឯកសារ និងបម្លែងសំឡេងទៅជាអត្ថបទជាមុនសិន។");
+            status.announceForAccessibility(status.getText());
+            return;
+        }
+        autoSpeakerButton.setEnabled(false);
+        status.setText("កំពុងរៀបចំប្រព័ន្ធស្គាល់អ្នកនិយាយ...");
+        status.announceForAccessibility(status.getText());
+        final long generation = workflowGeneration;
+        final java.io.File wav = normalizedAudioFile;
+        final String originalTranscript = transcriptText;
+        new Thread(() -> {
+            try {
+                java.io.File[] models = OfflineSpeakerDiarizationEngine.ensureModels(
+                        getApplicationContext(), (stage, percent) -> {
+                            if (percent == 0 || percent == 100 || percent % 10 == 0) {
+                                runOnUiThread(() -> {
+                                    if (generation == workflowGeneration && wav == normalizedAudioFile) {
+                                        String label = "DOWNLOADING_SEGMENTATION".equals(stage)
+                                                ? "ម៉ូដែលបែងចែកសំឡេងអ្នកនិយាយ"
+                                                : "ម៉ូដែលស្គាល់លក្ខណៈសំឡេងអ្នកនិយាយ";
+                                        status.setText("កំពុងទាញយក " + label + "៖ " + percent + "%");
+                                    }
+                                });
+                            }
+                        });
+                List<OfflineSpeakerDiarizationEngine.SpeakerTurn> turns =
+                        OfflineSpeakerDiarizationEngine.diarizeWav(wav, models[0], models[1]);
+                String adjusted = OfflineSpeakerDiarizationEngine.applyToTranscript(originalTranscript, turns);
+                runOnUiThread(() -> {
+                    if (generation != workflowGeneration || wav != normalizedAudioFile) return;
+                    transcriptText = adjusted;
+                    transcriptResult.setText(adjusted);
+                    createDubbingButton.setEnabled(!adjusted.trim().isEmpty() && systemKhmerTtsReady);
+                    status.setText(turns.isEmpty()
+                            ? "មិនអាចកំណត់អ្នកនិយាយបានច្បាស់ទេ។ អ្នកអាចកែ Speaker ដោយដៃក្នុង Timeline។"
+                            : "ការស្គាល់អ្នកនិយាយបានបញ្ចប់។ សូមពិនិត្យ Speaker A/B/C មុនបង្កើតសំឡេងខ្មែរ។");
+                    status.announceForAccessibility(status.getText());
+                    autoSpeakerButton.setEnabled(true);
+                });
+            } catch (Exception | UnsatisfiedLinkError error) {
+                runOnUiThread(() -> {
+                    if (generation != workflowGeneration || wav != normalizedAudioFile) return;
+                    status.setText("មិនអាចស្គាល់អ្នកនិយាយបានទេ៖ " + error.getMessage());
+                    status.announceForAccessibility(status.getText());
+                    autoSpeakerButton.setEnabled(true);
+                });
+            }
+        }, "KulaSpeakerDiarization").start();
     }
 
 
