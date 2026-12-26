@@ -65,4 +65,10 @@
 <string name="dub_playback_failed">មិនអាចចាក់សំឡេងបកប្រែបានទេ។</string>
 <string name="dub_saved">បានរក្សាទុកឯកសារសំឡេងខ្មែររួចរាល់។</string>
 <string name="dub_save_failed">មិនអាចរក្សាទុកឯកសារសំឡេងបានទេ។</string>
+    <string name="save_dubbed_video">រក្សាទុកវីដេអូដែលបានបកប្រែជា MP4</string>
+    <string name="dub_video_exporting">កំពុងបង្កើតវីដេអូ MP4 ដោយបញ្ចូលសំឡេងខ្មែរ។ សូមរង់ចាំ។</string>
+    <string name="dub_video_saved">បានរក្សាទុកវីដេអូ MP4 ដែលមានសំឡេងខ្មែររួចរាល់។</string>
+    <string name="dub_video_save_failed">មិនអាចបើកទីតាំងរក្សាទុកវីដេអូបានទេ។</string>
+    <string name="dub_video_export_missing">សូមបង្កើតសំឡេងបកប្រែខ្មែរជាមុនសិន។</string>
+    <string name="dub_video_export_failed">ការបង្កើតវីដេអូ MP4 បរាជ័យ៖ %1$s</string>
 </resources>
