@@ -58,3 +58,8 @@ The backend is currently source-only and has not been deployed because no Fireba
 - The current mixer uses the user's selected single Khmer voice for all segments. It does not yet identify individual speakers or maintain different voices per person. The UI exposes the file-dubbing workflow and a clearly marked Live Voice placeholder; the redundant web-dubbing placeholder was removed.
 - The app can export the mixed WAV as a separate audio file or create an MP4 by encoding the mixed audio to AAC and copying the original supported video track without re-encoding. MP4 compatibility, rotation metadata, duration alignment, and playback still require physical-device tests. Unsupported video codecs are rejected rather than silently re-encoded.
 - No feature should be described as device-verified until tested on physical Android hardware with TalkBack.
+
+
+## Per-job request cost protection
+
+The file dubbing pipeline now memoizes identical source-text translation requests and identical Khmer speech requests within a single dubbing job. A repeated translation line is sent to Gemini only once per source-language/text pair; repeated identical Khmer text is synthesized only once per text/voice/style/rate combination. The cache is memory-only, is discarded when the job ends, limits translations to 512 entries, and limits cached WAV audio to 8 MiB total (2 MiB per clip). Larger audio responses are used normally but are not cached. This reduces duplicate billable requests without changing the selected Gemini models, voice, speaking-rate, or TTS workflow. It is not a price estimate or a global quota; Firebase billing alerts and backend-wide quotas are still required.
