@@ -411,12 +411,14 @@ public class MainActivity extends Activity {
                     extractAudioButton.setEnabled(true);
                     refreshAsrControls();
                 });
-            } catch (java.io.IOException e) {
+            } catch (Exception e) {
                 final boolean noTrack = e.getMessage() != null && e.getMessage().contains("NO_AUDIO_TRACK");
                 runOnUiThread(() -> {
                     if (generation != workflowGeneration || !source.equals(selectedVideoUri)) return;
                     status.setText(noTrack ? R.string.audio_extract_no_track : R.string.audio_extract_failed);
                     status.announceForAccessibility(status.getText());
+                    // Never leave the extraction action disabled after a codec,
+                    // provider, permission, or unexpected runtime failure.
                     extractAudioButton.setEnabled(true);
                 });
             }
