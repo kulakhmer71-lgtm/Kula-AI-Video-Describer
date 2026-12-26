@@ -11,7 +11,6 @@ public final class DubFilePipeline {
         void update(int current, int total, String stage);
         default void onTranslated(String source, String khmer) {}
     }
-    private static final Pattern SEGMENT = Pattern.compile("^\\s*\\[(\\d+)\\s*-\\s*(\\d+)\\]\\s*(?:\\[speaker=([ABC])\\]\\s*)?(.+?)\\s*$");
 
     private DubFilePipeline() {}
 
