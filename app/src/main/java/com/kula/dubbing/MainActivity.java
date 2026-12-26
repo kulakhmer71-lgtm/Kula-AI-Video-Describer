@@ -16,6 +16,8 @@ import android.widget.Spinner;
 import android.widget.ArrayAdapter;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import android.widget.VideoView;
+import android.widget.MediaController;
 import java.util.List;
 import java.util.Locale;
 
@@ -27,6 +29,9 @@ public class MainActivity extends Activity {
     private boolean openTimelineWhenReady;
     private TextView status;
     private TextView selectedFile;
+    private VideoView sourceVideoPlayer;
+    private Button playSourceVideoButton;
+    private MediaController sourceVideoController;
     private Button sourceLanguageButton;
     private Button extractAudioButton;
     private Button downloadAsrButton;
@@ -92,6 +97,51 @@ public class MainActivity extends Activity {
         Button chooseVideo = new Button(this);
         chooseVideo.setText(R.string.choose_media);
         chooseVideo.setOnClickListener(v -> openVideoPicker()); root.addView(chooseVideo);
+
+        TextView videoPreviewHeading = new TextView(this);
+        videoPreviewHeading.setText(R.string.video_preview_heading);
+        videoPreviewHeading.setTextSize(20);
+        videoPreviewHeading.setTypeface(null, android.graphics.Typeface.BOLD);
+        videoPreviewHeading.setVisibility(View.GONE);
+        root.addView(videoPreviewHeading);
+        sourceVideoPlayer = new VideoView(this);
+        sourceVideoPlayer.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(220)));
+        sourceVideoPlayer.setBackgroundColor(android.graphics.Color.BLACK);
+        sourceVideoPlayer.setContentDescription(getString(R.string.video_preview_description));
+        sourceVideoPlayer.setVisibility(View.GONE);
+        sourceVideoController = new MediaController(this);
+        sourceVideoController.setAnchorView(sourceVideoPlayer);
+        sourceVideoPlayer.setMediaController(sourceVideoController);
+        sourceVideoPlayer.setOnPreparedListener(mp -> {
+            playSourceVideoButton.setEnabled(true);
+            sourceVideoPlayer.seekTo(1);
+        });
+        sourceVideoPlayer.setOnCompletionListener(mp -> {
+            playSourceVideoButton.setText(R.string.play_source_video);
+            sourceVideoPlayer.seekTo(1);
+        });
+        sourceVideoPlayer.setOnErrorListener((mp, what, extra) -> {
+            playSourceVideoButton.setEnabled(false);
+            status.setText(R.string.video_playback_failed);
+            status.announceForAccessibility(getString(R.string.video_playback_failed));
+            return true;
+        });
+        root.addView(sourceVideoPlayer);
+        playSourceVideoButton = new Button(this);
+        playSourceVideoButton.setText(R.string.play_source_video);
+        playSourceVideoButton.setEnabled(false);
+        playSourceVideoButton.setVisibility(View.GONE);
+        playSourceVideoButton.setOnClickListener(v -> {
+            if (sourceVideoPlayer.isPlaying()) {
+                sourceVideoPlayer.pause();
+                playSourceVideoButton.setText(R.string.play_source_video);
+            } else {
+                sourceVideoPlayer.start();
+                playSourceVideoButton.setText(R.string.pause_source_video);
+            }
+        });
+        root.addView(playSourceVideoButton);
 
         addStepHeading(root, R.string.dub_step_2);
         extractAudioButton = new Button(this);
@@ -372,6 +422,18 @@ public class MainActivity extends Activity {
         selectedVideoUri = uri;
         String selectedMime = getContentResolver().getType(uri);
         selectedMediaIsVideo = selectedMime != null && selectedMime.toLowerCase(Locale.ROOT).startsWith("video/");
+        if (selectedMediaIsVideo) {
+            sourceVideoPlayer.setVisibility(View.VISIBLE);
+            playSourceVideoButton.setVisibility(View.VISIBLE);
+            playSourceVideoButton.setEnabled(false);
+            playSourceVideoButton.setText(R.string.play_source_video);
+            sourceVideoPlayer.setVideoURI(uri);
+        } else {
+            sourceVideoPlayer.stopPlayback();
+            sourceVideoPlayer.setVisibility(View.GONE);
+            playSourceVideoButton.setVisibility(View.GONE);
+            playSourceVideoButton.setEnabled(false);
+        }
         normalizedAudioFile = null;
         transcriptText = "";
         editTimelineButton.setEnabled(false);
@@ -708,6 +770,14 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             status.setText(R.string.dub_playback_failed);
         }
+    }
+
+    @Override protected void onPause() {
+        if (sourceVideoPlayer != null && sourceVideoPlayer.isPlaying()) {
+            sourceVideoPlayer.pause();
+            if (playSourceVideoButton != null) playSourceVideoButton.setText(R.string.play_source_video);
+        }
+        super.onPause();
     }
 
     private void saveKhmerDub() {
