@@ -21,4 +21,11 @@ An ad-free, TalkBack-first Android dubbing app. This branch is the clean impleme
 Initial source-language target: Thai, Chinese, Korean, Japanese, English (including US English as a variant), and Lao.
 
 ## Engineering status
-This is a clean starting scaffold, not a completed dubbing engine. Speech recognition, Khmer translation, speaker diarization, Khmer TTS synthesis, synchronization, and audio mixing must each be connected and validated before the corresponding feature is enabled.
+- File/video dubbing pipeline: implemented in stages; still requires real-device validation.
+- Offline ASR: Whisper-based transcription with the initial source-language set.
+- Offline speaker diarization: sherpa-onnx with a quantized Pyannote segmentation model and 3D-Speaker embedding model. Model weights download on demand; the segmentation model is about 1.5 MB and the embedding model about 40 MB. Audio is loaded into one normalized float buffer, with a heap guard before inference.
+- Khmer translation and Gemini 3.8 Flash TTS: backend adapters are staged but are not live until Firebase/Vertex AI is configured and deployed.
+- Timeline editing, speaker A/B/C assignment, dubbed audio/video export, and original-audio mixing: implemented but require device-level verification.
+- Web dubbing and live system dubbing: not implemented yet.
+
+A successful CI build verifies compilation and JVM tests only; it does not prove native inference, model download, diarization quality, cloud availability, or device compatibility.
