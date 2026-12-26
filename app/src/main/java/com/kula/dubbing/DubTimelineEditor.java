@@ -28,7 +28,16 @@ public final class DubTimelineEditor {
     private DubTimelineEditor() {}
 
     public static void show(Context context, String transcript, File sourceAudio, Callback callback) {
-        List<Row> rows = parse(transcript);
+        List<Row> rows;
+        try {
+            rows = parse(transcript);
+        } catch (IllegalArgumentException error) {
+            new AlertDialog.Builder(context)
+                    .setTitle("អត្ថបទប្រយោគមានបញ្ហា")
+                    .setMessage("មានប្រយោគមួយចំនួនខូចទ្រង់ទ្រាយ ឬពេលវេលាមិនត្រឹមត្រូវ។ សូមត្រឡប់ទៅពិនិត្យអត្ថបទប្រតិចារឹកមុនពេលកែ Timeline។")
+                    .setPositiveButton(android.R.string.ok, null).show();
+            return;
+        }
         if (rows.isEmpty()) {
             new AlertDialog.Builder(context).setMessage("មិនមានប្រយោគដែលមានពេលវេលាត្រឹមត្រូវសម្រាប់កែទេ។")
                     .setPositiveButton(android.R.string.ok, null).show();
@@ -281,18 +290,8 @@ public final class DubTimelineEditor {
 
     private static List<Row> parse(String transcript) {
         List<Row> rows = new ArrayList<>();
-        if (transcript == null) return rows;
-        java.util.regex.Pattern pattern = java.util.regex.Pattern.compile(
-                "^\\s*\\[(\\d+)\\s*-\\s*(\\d+)\\]\\s*(?:\\[speaker=([ABC])\\]\\s*)?(.+?)\\s*$");
-        for (String line : transcript.split("\\r?\\n")) {
-            java.util.regex.Matcher matcher = pattern.matcher(line);
-            if (!matcher.matches()) continue;
-            try {
-                int start = Integer.parseInt(matcher.group(1));
-                int end = Integer.parseInt(matcher.group(2));
-                String speaker = matcher.group(3) == null ? "A" : matcher.group(3);
-                if (end > start) rows.add(new Row(start, end, speaker, matcher.group(4).trim()));
-            } catch (NumberFormatException ignored) { }
+        for (TimestampedTranscriptParser.Segment segment : TimestampedTranscriptParser.parse(transcript)) {
+            rows.add(new Row(segment.startMs, segment.endMs, segment.speakerId, segment.text));
         }
         return rows;
     }
