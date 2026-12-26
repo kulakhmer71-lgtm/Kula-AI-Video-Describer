@@ -56,5 +56,11 @@ android {
 
 
 dependencies {
+    // Firebase SDKs are staged now; project-specific google-services.json is
+    // added only after the Firebase project and Android app are registered.
+    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
+    implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-appcheck-playintegrity")
+
     testImplementation("junit:junit:4.13.2")
 }
