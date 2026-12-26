@@ -1,0 +1,59 @@
+# DubMog 2.3.13 Functional Parity Matrix
+
+Date: 2026-12-26  
+Reference: inspected APK bundle `com.dubmog.app_2.3.13.zip` and JADX 1.5.7 output.  
+Rule: a feature is not marked complete merely because a label or button exists. "Implemented" requires working Kula code; "verified" requires an end-to-end test. Unknown details remain unknown until source/resource evidence or direct reference-app observation resolves them.
+
+## Language catalogue and picker
+
+| Requirement | DubMog evidence | Kula status | Verification / gap |
+|---|---|---|---|
+| Full 81-entry language catalogue | `t9/q5.java` contains 81 ordered records with name, flag, locale tag, translation code, recognizer code. | Implemented as 81 ordered records in `LanguageCatalog.java`. | Data count and visible entries ported. Needs automated field-by-field regression test and UI picker test. |
+| Locale variants and order | Reference records include separate Chinese, English, French, Portuguese and Spanish variants. | Same 81 names, flags, locale tags and translation codes are present in the port. | Preserve order and variant distinction; do not collapse regional variants. |
+| Recognizer availability filtering | Reference helper `q5.d(u1)` filters records with a non-null recognizer code for one enum mode and returns all records for the other. | Kula stores recognizer codes but has not yet reproduced the reference's two picker modes as a verified behavior. | The exact meaning and UI mapping of the obfuscated enum `u1` remains unknown. |
+| Khmer source recognition | Reference catalogue has Khmer `km-KH` with a null recognizer code. | Kula maps Khmer to Whisper code `km` for its own offline Whisper path. | Intentional engine-specific difference, not an assertion about DubMog. Must be tested with actual Khmer audio and exposed clearly if unsupported. |
+| Khmer target translation and speech | Reference language list includes Khmer; file pipeline uses cloud translation and cloud TTS callables. | Kula has translation/TTS client interfaces, but backend is not deployed or configured. | No verified Khmer speech output yet. |
+
+## Workflow parity
+
+| DubMog workflow | Confirmed reference evidence | Kula implementation status | Remaining work |
+|---|---|---|---|
+| Live Voice / conversation translation | Live Gemini WebSocket client classes and live translation UI strings. | Home route exists; no end-to-end live session. | Map exact controls/modes; implement secure WebSocket bridge; connect a currently Khmer-capable live model; test two-way audio and translated speech. |
+| Dub Another App | `SystemDubService` and strings describe system/media capture and foreground service stages. | Home route exists; no working capture service. | Rebuild service lifecycle and media capture; map permissions, audio focus, start/stop and failure states; device-test supported apps. |
+| Dub Website | Website dubbing workflow appears in reference resources. | Home route exists; no working browser/media pipeline. | Inspect exact web workflow and controls; implement supported browser/media capture; test navigation, playback and interruption. |
+| Dub a File | Reference translation callable `proxyTranslate`, TTS callable `proxyTTS`, audio processing and export stages. | Partial pipeline exists: file import, audio extraction, Whisper ASR, cloud client interface, Khmer TTS interface, mixing and WAV/MP4 export code. | Backend is not deployed; no confirmed Khmer audio; no device validation; speaker diarization and duration-aware alignment are missing. |
+| DubTheater | Reference strings describe imported video, language selection, timing adjustment and export. | No complete independent DubTheater workflow yet; a basic manual transcript timing editor is connected to file dubbing. | Reconstruct its screens and controls from source/resources; implement independent workflow, playback seek, full segment timing/text editing, and export; compare against reference. |
+
+## File dubbing pipeline parity
+
+| Stage | Kula status | Evidence-based limitation |
+|---|---|---|
+| Import media | Implemented in code | Physical-device file-picker and codec coverage not verified. |
+| Extract/decode audio | Implemented in code | Device/container/codec compatibility not verified. |
+| Offline speech recognition | Whisper.cpp path and long-file chunking implemented | Model must be downloaded; Khmer recognition quality and device performance not verified. |
+| Translation to Khmer | Client contract implemented | Kula backend not deployed; no end-to-end response verified. |
+| Khmer TTS | Client contract and WAV validation implemented | No configured provider/backend; actual Khmer WAV generation and playback not verified. |
+| Speaker diarization | Not implemented | No automatic speaker detection or stable speaker IDs. Do not imply otherwise. |
+| Per-speaker voice assignment | Not implemented | Current pipeline uses one selected Khmer voice for segments. |
+| Timeline editing | Manual segment text and start/end time editing implemented in the editor | No timeline waveform, seek/playback synchronization, per-speaker tracks, or duration-aware automatic alignment yet. |
+| Original audio mix | Three mix presets implemented in code | Must test actual output levels and synchronization on device. |
+| WAV export | Implemented in code | End-to-end output not verified on device. |
+| MP4 export | AAC encode + original video remux implemented in code | Codec/container/device compatibility and final playback not verified. |
+
+## Reference-code reuse boundaries
+
+- Reuse only inspected behavior, protocol contracts, and independently understandable algorithms within the user's stated authorization.
+- Do not copy DubMog's private Firebase endpoints, project identifiers, credentials, account/quota/energy/paywall logic, private backend, model weights, or unrelated assets.
+- Rebuild obfuscated or incomplete components, including the system dubbing service and app UI.
+- Keep Kula free of ads, subscriptions, paywalls, credits, energy limits, and watermark restrictions.
+- Keep the legacy archive untouched and do not use its code.
+
+## Release gate
+
+Do not claim DubMog parity or a finished app until:
+1. All five workflows have been mapped screen-by-screen and implemented.
+2. The 81-language catalogue and both picker modes are regression-tested against the reference.
+3. Translation and Khmer TTS produce correct real output through a configured Kula backend.
+4. Speaker handling, timeline alignment, mixing and export are exercised with representative files.
+5. Accessibility is checked with TalkBack.
+6. Each workflow passes end-to-end testing on a physical Android device.
