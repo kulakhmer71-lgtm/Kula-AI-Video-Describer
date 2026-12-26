@@ -34,6 +34,7 @@ public class MainActivity extends Activity {
     private Button saveDubbingButton;
     private TextView translatedResult;
     private Spinner voiceSelector;
+    private Spinner originalAudioMixSelector;
     private SeekBar speakingRateBar;
     private TextView speakingRateLabel;
     private String transcriptText = "";
@@ -134,6 +135,18 @@ public class MainActivity extends Activity {
         voiceAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         voiceSelector.setAdapter(voiceAdapter);
         root.addView(voiceSelector);
+
+        TextView mixLabel = new TextView(this);
+        mixLabel.setText(R.string.original_audio_mix_label);
+        mixLabel.setTextSize(18);
+        root.addView(mixLabel);
+        originalAudioMixSelector = new Spinner(this);
+        String[] mixModes = new String[]{getString(R.string.mix_original_muted), getString(R.string.mix_equal), getString(R.string.mix_original_lower)};
+        ArrayAdapter<String> mixAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, mixModes);
+        mixAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        originalAudioMixSelector.setAdapter(mixAdapter);
+        originalAudioMixSelector.setSelection(2);
+        root.addView(originalAudioMixSelector);
 
         speakingRateLabel = new TextView(this);
         speakingRateLabel.setText(getString(R.string.speaking_rate_value, 105));
@@ -382,13 +395,16 @@ public class MainActivity extends Activity {
         String language = selectedLanguage.translationCode;
         String voice = (String) voiceSelector.getSelectedItem();
         double rate = speakingRateBar.getProgress() / 100.0;
+        int mixMode = originalAudioMixSelector.getSelectedItemPosition();
+        float originalGain = mixMode == 0 ? 0.0f : mixMode == 1 ? 0.55f : 0.20f;
+        float voiceGain = mixMode == 1 ? 0.55f : 0.92f;
         translatedResult.setText(R.string.translated_text_empty);
         new Thread(() -> {
             try {
                 java.io.File directory = new java.io.File(getCacheDir(), "dubbed");
                 if (!directory.exists() && !directory.mkdirs()) throw new java.io.IOException("DUB_OUTPUT_DIR_FAILED");
                 java.io.File output = new java.io.File(directory, "Kula-Dubbing-" + System.currentTimeMillis() + ".wav");
-                java.io.File result = DubFilePipeline.create(source, transcript, language, output, voice, rate,
+                java.io.File result = DubFilePipeline.create(source, transcript, language, output, voice, rate, originalGain, voiceGain,
                         new DubFilePipeline.Progress() {
                             @Override public void update(int current, int total, String stage) {
                                 runOnUiThread(() -> {
