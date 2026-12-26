@@ -78,29 +78,10 @@ export const proxyTranslate=onCall({region:"us-central1",timeoutSeconds:60,memor
  return {translation:translation.trim(),detectedSourceLanguage:first?.detectedLanguageCode??null};
 });
 
-/** Kula-owned adapter for Gemini 3.8 Flash TTS; Khmer remains the output voice. */
-export const proxyTTS=onCall({region:"us-central1",timeoutSeconds:120,memory:"1GiB",maxInstances:2,enforceAppCheck:true},async(request:CallableRequest<JsonObject>)=>{
- requireVerifiedUserAndLimit(request,"tts",30);
- const data=request.data??{},text=requiredString(data,"text",10_000);
- const languageCode=requiredString(data,"languageCode",32).toLowerCase();
- const voiceName=optionalString(data,"voiceName","Kore",128);
- const style=optionalString(data,"style","Speak clearly and naturally in Khmer.",500);
- const speakingRate=typeof data.speakingRate==="number"?data.speakingRate:1.05;
- if(!Number.isFinite(speakingRate)||speakingRate<0.5||speakingRate>2.0)throw new HttpsError("invalid-argument","speakingRate must be between 0.5 and 2.0.");
- if(!languageCode.startsWith("km"))throw new HttpsError("invalid-argument","Kula Dubbing TTS output must be Khmer.");
- const id=await projectId();
- const result=await googleRequest(`https://aiplatform.googleapis.com/v1/projects/${encodeURIComponent(id)}/locations/global/publishers/google/models/gemini-3.8-flash-tts:generateContent`,{
-  contents:[{role:"user",parts:[{text,speechMetadata:{style:`${style} Use a speaking pace of approximately ${speakingRate} times normal speed.`}}]}],
-  generationConfig:{
-  responseModalities:["AUDIO"],
-  responseFormat:[{audio:{mimeType:"AUDIO_WAV",sampleRate:24000}}],
-  speechConfig:{languageCode:"km-KH",voiceConfig:{voice:voiceName}}
- }
- },110_000);
- const candidates=result.candidates,candidate=Array.isArray(candidates)?candidates[0] as JsonObject|undefined:undefined;
- const content=candidate?.content as JsonObject|undefined,parts=content?.parts;
- const audioPart=Array.isArray(parts)?parts.find(part=>!!part&&typeof part==="object"&&!!(part as JsonObject).inlineData) as JsonObject|undefined:undefined;
- const inlineData=audioPart?.inlineData as JsonObject|undefined,audioContent=inlineData?.data;
- if(typeof audioContent!=="string"||!audioContent.trim())throw new HttpsError("data-loss","Gemini TTS did not return audio data.");
- return {audioContent,audioEncoding:"WAV",sampleRateHertz:24000,mimeType:typeof inlineData?.mimeType==="string"?inlineData.mimeType:"audio/wav",model:"gemini-3.8-flash-tts"};
+/**
+ * Guarded compatibility endpoint: the reference proxyTTS provider is not yet
+ * identified, so Kula must not substitute an unverified model or provider.
+ */
+export const proxyTTS=onCall({region:"us-central1",timeoutSeconds:10,memory:"256MiB",maxInstances:2,enforceAppCheck:true},async(_request:CallableRequest<JsonObject>)=>{
+ throw new HttpsError("failed-precondition","Cloud TTS is disabled until the reference provider is verified. Use an installed Khmer Android system voice.");
 });

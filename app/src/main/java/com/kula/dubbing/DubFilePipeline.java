@@ -17,19 +17,7 @@ public final class DubFilePipeline {
 
     private DubFilePipeline() {}
 
-    /** Default route: Kula's own cloud callable adapter matching the reference proxyTTS flow. */
-    public static File create(File originalPcm16k, String transcript, String sourceLanguage,
-                              File output, String[] speakerVoices, double speakingRate,
-                              float originalGain, float voiceGain, Progress progress) throws Exception {
-        CloudDubbingClient cloud = new CloudDubbingClient();
-        return create(originalPcm16k, transcript, sourceLanguage, output, speakerVoices,
-                speakingRate, originalGain, voiceGain, cloud, cloud, progress);
-    }
-
-    /**
-     * Injectable TTS boundary. This lets Kula change the synthesis provider or
-     * add a licensed offline engine without changing transcript/timeline/mixer logic.
-     */
+    /** Uses Android's installed Khmer system voice and Kula's own translation adapter. */
     static File create(File originalPcm16k, String transcript, String sourceLanguage,
                        File output, String[] speakerVoices, double speakingRate,
                        float originalGain, float voiceGain, CloudDubbingClient translator,

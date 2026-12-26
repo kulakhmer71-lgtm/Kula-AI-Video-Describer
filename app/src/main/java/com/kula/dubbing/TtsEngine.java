@@ -1,12 +1,14 @@
 package com.kula.dubbing;
 
 /**
- * Speech synthesis boundary for dubbing.
- *
- * Implementations must return a complete WAV file containing Khmer speech.
- * Network-backed implementations must be called only from a worker thread.
+ * Khmer speech synthesis boundary. The reference APK was observed using
+ * Android TextToSpeech/system voice discovery; implementations must return
+ * a complete WAV file. Do not substitute an unverified cloud TTS model.
  */
-public interface TtsEngine {
+public interface TtsEngine extends AutoCloseable {
     byte[] synthesizeKhmer(String text, String voiceName, String style,
                            double speakingRate) throws Exception;
+
+    @Override
+    default void close() {}
 }

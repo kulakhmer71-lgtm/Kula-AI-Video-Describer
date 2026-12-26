@@ -54,6 +54,7 @@ public class MainActivity extends Activity {
     private boolean selectedMediaIsVideo;
     // Invalidates background work when the selected file or source language changes.
     private long workflowGeneration;
+    private volatile boolean systemKhmerTtsReady;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -151,10 +152,7 @@ public class MainActivity extends Activity {
         voiceLabel.setTextSize(18);
         root.addView(voiceLabel);
         voiceSelector = new Spinner(this);
-        String[] voices = new String[]{"Kore","Achernar","Achird","Algenib","Algieba","Alnilam","Aoede","Autonoe","Callirrhoe","Charon","Despina","Enceladus","Erinome","Fenrir","Gacrux","Iapetus","Laomedeia","Leda","Orus","Puck","Pulcherrima","Rasalgethi","Sadachbia","Sadaltager","Schedar","Sulafat","Umbriel","Vindemiatrix","Zephyr","Zubenelgenubi"};
-        ArrayAdapter<String> voiceAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, voices);
-        voiceAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        voiceSelector.setAdapter(voiceAdapter);
+        setVoiceOptions(voiceSelector, java.util.Collections.singletonList("កំពុងពិនិត្យសំឡេងខ្មែរ..."));
         root.addView(voiceSelector);
 
         TextView speakerBLabel = new TextView(this);
@@ -162,10 +160,7 @@ public class MainActivity extends Activity {
         speakerBLabel.setTextSize(18);
         root.addView(speakerBLabel);
         speakerBVoiceSelector = new Spinner(this);
-        ArrayAdapter<String> speakerBAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, voices);
-        speakerBAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        speakerBVoiceSelector.setAdapter(speakerBAdapter);
-        speakerBVoiceSelector.setSelection(2);
+        setVoiceOptions(speakerBVoiceSelector, java.util.Collections.singletonList("កំពុងពិនិត្យសំឡេងខ្មែរ..."));
         root.addView(speakerBVoiceSelector);
 
         TextView speakerCLabel = new TextView(this);
@@ -173,10 +168,7 @@ public class MainActivity extends Activity {
         speakerCLabel.setTextSize(18);
         root.addView(speakerCLabel);
         speakerCVoiceSelector = new Spinner(this);
-        ArrayAdapter<String> speakerCAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, voices);
-        speakerCAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        speakerCVoiceSelector.setAdapter(speakerCAdapter);
-        speakerCVoiceSelector.setSelection(6);
+        setVoiceOptions(speakerCVoiceSelector, java.util.Collections.singletonList("កំពុងពិនិត្យសំឡេងខ្មែរ..."));
         root.addView(speakerCVoiceSelector);
 
         TextView mixLabel = new TextView(this);
@@ -239,6 +231,51 @@ public class MainActivity extends Activity {
         scroll.addView(root);
         setContentView(scroll);
         refreshAsrControls();
+        loadSystemKhmerVoices();
+    }
+
+    private void setVoiceOptions(Spinner spinner, List<String> voices) {
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, voices);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinner.setAdapter(adapter);
+    }
+
+    private void loadSystemKhmerVoices() {
+        new Thread(() -> {
+            List<String> voices = java.util.Collections.emptyList();
+            String failure = null;
+            try (AndroidSystemTtsEngine engine = new AndroidSystemTtsEngine(getApplicationContext())) {
+                voices = engine.getAvailableKhmerVoices();
+            } catch (Exception error) {
+                failure = error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage();
+            }
+            final List<String> available = voices;
+            final String reason = failure;
+            runOnUiThread(() -> {
+                if (available.isEmpty()) {
+                    systemKhmerTtsReady = false;
+                    String unavailable = "មិនមានសំឡេងខ្មែរ km-KH ដែលអាចប្រើបានក្នុង Android TTS";
+                    setVoiceOptions(voiceSelector, java.util.Collections.singletonList(unavailable));
+                    setVoiceOptions(speakerBVoiceSelector, java.util.Collections.singletonList(unavailable));
+                    setVoiceOptions(speakerCVoiceSelector, java.util.Collections.singletonList(unavailable));
+                    createDubbingButton.setEnabled(false);
+                    String message = reason == null ? unavailable : unavailable + " (" + reason + ")";
+                    status.setText(message);
+                    status.announceForAccessibility(message);
+                } else {
+                    systemKhmerTtsReady = true;
+                    setVoiceOptions(voiceSelector, available);
+                    setVoiceOptions(speakerBVoiceSelector, available);
+                    setVoiceOptions(speakerCVoiceSelector, available);
+                    if (available.size() > 1) speakerBVoiceSelector.setSelection(1);
+                    if (available.size() > 2) speakerCVoiceSelector.setSelection(2);
+                    createDubbingButton.setEnabled(transcriptText != null && !transcriptText.isEmpty());
+                    String message = "រកឃើញសំឡេងខ្មែរ Android TTS ចំនួន " + available.size() + " សំឡេង";
+                    status.setText(message);
+                    status.announceForAccessibility(message);
+                }
+            });
+        }, "KulaKhmerTtsDiscovery").start();
     }
 
     private void addStepHeading(LinearLayout parent, int textResource) {
@@ -450,7 +487,7 @@ public class MainActivity extends Activity {
                     transcriptResult.setText(transcriptText.isEmpty()
                             ? getString(R.string.transcript_no_speech) : transcriptText);
                     status.setText(R.string.asr_transcription_complete);
-                    createDubbingButton.setEnabled(!transcriptText.isEmpty());
+                    createDubbingButton.setEnabled(!transcriptText.isEmpty() && systemKhmerTtsReady);
                     status.announceForAccessibility(getString(R.string.asr_transcription_complete));
                     refreshAsrControls();
                     if (openTimelineWhenReady && !transcriptText.isEmpty()) {
@@ -480,13 +517,18 @@ public class MainActivity extends Activity {
         DubTimelineEditor.show(this, transcriptText, normalizedAudioFile, edited -> {
             transcriptText = edited;
             transcriptResult.setText(edited);
-            createDubbingButton.setEnabled(!edited.isEmpty());
+            createDubbingButton.setEnabled(!edited.isEmpty() && systemKhmerTtsReady);
             status.setText(R.string.timeline_saved);
             status.announceForAccessibility(getString(R.string.timeline_saved));
         });
     }
 
     private void createKhmerDub() {
+        if (!systemKhmerTtsReady) {
+            status.setText("មិនមានសំឡេងខ្មែរ Android TTS ដែលអាចប្រើបាន។ សូមដំឡើងសំឡេង km-KH ក្នុងម៉ាស៊ីន Android ជាមុន។");
+            status.announceForAccessibility(status.getText());
+            return;
+        }
         if (normalizedAudioFile == null || transcriptText.isEmpty()) {
             status.setText(R.string.dub_missing_source);
             return;
@@ -517,9 +559,11 @@ public class MainActivity extends Activity {
                 java.io.File directory = new java.io.File(getCacheDir(), "dubbed");
                 if (!directory.exists() && !directory.mkdirs()) throw new java.io.IOException("DUB_OUTPUT_DIR_FAILED");
                 java.io.File output = new java.io.File(directory, "Kula-Dubbing-" + System.currentTimeMillis() + ".wav");
-                java.io.File result = DubFilePipeline.create(source, transcript, language, output,
+                java.io.File result;
+                try (AndroidSystemTtsEngine ttsEngine = new AndroidSystemTtsEngine(getApplicationContext())) {
+                    result = DubFilePipeline.create(source, transcript, language, output,
                         new String[]{voice, (String) speakerBVoiceSelector.getSelectedItem(), (String) speakerCVoiceSelector.getSelectedItem()},
-                        rate, originalGain, voiceGain,
+                        rate, originalGain, voiceGain, cloud, ttsEngine,
                         new DubFilePipeline.Progress() {
                             @Override public void update(int current, int total, String stage) {
                                 runOnUiThread(() -> {
@@ -539,6 +583,7 @@ public class MainActivity extends Activity {
                                 });
                             }
                         });
+                }
                 runOnUiThread(() -> {
                     dubbedAudioFile = result;
                     status.setText(R.string.dub_pipeline_complete);
