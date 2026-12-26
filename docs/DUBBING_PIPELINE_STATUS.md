@@ -12,7 +12,7 @@ The reference APK analysis confirms a file path with speech recognition, transla
 4. Keep Whisper segment start/end timestamps in the transcript.
 5. Send each segment to Kula's `proxyTranslate` callable with a selected source-language code, target Khmer, and the explicit `cloud-translation-v3` adapter.
 6. Send each translated segment to `proxyTTS` with Khmer locale, selected voice, style, and speaking rate.
-7. Verify the returned WAV data, then linearly resample each Khmer clip to fit its Whisper start/end window. Ratios outside 0.60x–1.67x are rejected to avoid extreme distortion.
+7. Verify the returned WAV data, then fit each Khmer clip to its Whisper start/end window with WSOLA overlap/add, preserving pitch more effectively than resampling. Ratios outside 0.60x–1.67x are rejected.
 8. Mix Khmer narration with the original audio using the selected mode: muted original (0% original / 92% Khmer), equal mix (55% / 55%), or reduced original (20% / 92%).
 9. Play the dubbed audio in-app or export it as a WAV file. An MP4 export path now encodes the mixed WAV to AAC and remuxes that audio with the original compressed video track, preserving video samples without re-encoding.
 
@@ -28,7 +28,7 @@ The reference APK analysis confirms a file path with speech recognition, transla
 | Timestamped segment transcription | Implemented in native adapter | Real audio accuracy test pending |
 | Cloud segment translation | Client and callable adapter implemented | Firebase deployment and live API test pending |
 | Khmer TTS WAV generation | Client and callable adapter implemented | Firebase deployment and actual Khmer audio test pending |
-| Timeline placement and original-audio mixing | Start/end-aware clip placement and three selectable modes implemented in source: muted (0%/92%), equal (55%/55%), reduced original (20%/92%) | Linear resampling can alter pitch; pitch-preserving time-stretch and physical-device listening/synchronization tests pending |
+| Timeline placement and original-audio mixing | Start/end-aware clip placement and three selectable modes implemented in source: muted (0%/92%), equal (55%/55%), reduced original (20%/92%) | WSOLA pitch-stability unit test included; listening quality and physical-device synchronization tests pending |
 | Khmer voice selection | 30 prebuilt voice choices exposed in UI | Khmer pronunciation/voice quality test pending |
 | Speaking-rate control | UI slider (50%-200%, default 105%) passed to backend style instruction | Perceived rate control needs audio test |
 | Translated Khmer text display | Implemented per segment | UI/TalkBack device test pending |
@@ -54,7 +54,7 @@ The backend is currently source-only and has not been deployed because no Fireba
 
 - A visible 81-language choice is not proof that offline ASR supports all 81 languages. Entries without a recognizer code remain unavailable to the offline ASR path.
 - The multilingual Whisper model and Khmer-specialized model have different intended roles; both require real-device accuracy and performance checks.
-- Segment timing is preserved at the ASR start timestamp. Current alignment linearly resamples synthesized speech to the ASR segment duration. This can alter pitch; a pitch-preserving time-stretch algorithm and physical-device listening tests are still required. Segments requiring a duration ratio outside 0.60x–1.67x fail explicitly instead of being distorted excessively.
+- Segment timing is preserved at the ASR start timestamp. Current alignment uses WSOLA-style overlap/add to fit synthesized speech to the ASR segment duration, with a short-clip linear fallback. A synthetic-tone unit test checks approximate pitch stability. Real voice quality and physical-device listening/synchronization tests are still required. Segments requiring a duration ratio outside 0.60x–1.67x fail explicitly.
 - The current mixer uses the user's selected single Khmer voice for all segments. It does not yet identify individual speakers or maintain different voices per person. The UI exposes the file-dubbing workflow and a clearly marked Live Voice placeholder; the redundant web-dubbing placeholder was removed.
 - The app can export the mixed WAV as a separate audio file or create an MP4 by encoding the mixed audio to AAC and copying the original supported video track without re-encoding. MP4 compatibility, rotation metadata, duration alignment, and playback still require physical-device tests. Unsupported video codecs are rejected rather than silently re-encoded.
 - No feature should be described as device-verified until tested on physical Android hardware with TalkBack.
