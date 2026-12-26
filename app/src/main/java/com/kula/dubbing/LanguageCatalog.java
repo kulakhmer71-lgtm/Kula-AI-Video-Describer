@@ -100,4 +100,11 @@ public final class LanguageCatalog {
   }
   private LanguageCatalog(){}
   public static List<LanguageOption> all(){return LANGUAGES;}
+  public static String displayNameForRecognizerCode(String code) {
+    if (code == null || code.trim().isEmpty()) return "មិនស្គាល់";
+    for (LanguageOption option : LANGUAGES) {
+      if (code.equals(option.recognizerCode)) return option.name + " (" + code + ")";
+    }
+    return code;
+  }
 }

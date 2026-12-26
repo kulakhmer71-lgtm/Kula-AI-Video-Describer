@@ -87,4 +87,10 @@
     <string name="dub_video_export_failed">ការបង្កើតវីដេអូ MP4 បរាជ័យ៖ %1$s</string>
 <string name="edit_timeline">កែសម្រួលពេលវេលាប្រយោគ</string>
 <string name="timeline_saved">បានរក្សាទុកការកែសម្រួលពេលវេលាប្រយោគ។</string>
+<string name="source_language_auto">ភាសាដើម៖ ស្វ័យប្រវត្តិ</string>
+<string name="source_language_auto_option">ស្វ័យប្រវត្តិ — រកភាសាដោយសំឡេង</string>
+<string name="source_language_auto_enabled">បានបើកការរកភាសាដើមដោយស្វ័យប្រវត្តិ។ អ្នកមិនចាំបាច់ជ្រើសរើសភាសាដើមទេ។</string>
+<string name="source_language_picker_hint">ចុចបើចង់កំណត់ភាសាដើមដោយដៃ។</string>
+<string name="asr_transcription_complete_detected">បានស្គាល់សំឡេងរួចរាល់។ ភាសាដើមដែលរកឃើញ៖ %1$s។ ភាសាបកប្រែគោលដៅគឺខ្មែរ។</string>
+<string name="asr_language_detection_uncertain">បានបម្លែងសំឡេងទៅជាអត្ថបទ ប៉ុន្តែមិនអាចកំណត់ភាសាដើមបានច្បាស់ទេ។ ការបកប្រែទៅខ្មែរនឹងព្យាយាមរកភាសាតាមអត្ថបទនីមួយៗ។</string>
 </resources>

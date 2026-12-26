@@ -57,6 +57,8 @@ public class MainActivity extends Activity {
     private java.io.File selectedAsrModel;
     private volatile long lastModelProgressMb = -1;
     private LanguageCatalog.LanguageOption selectedLanguage;
+    private boolean autoDetectSourceLanguage = true;
+    private String detectedSourceLanguageCode = "";
     private boolean selectedMediaIsVideo;
     // Invalidates background work when the selected file or source language changes.
     private long workflowGeneration;
@@ -358,21 +360,35 @@ public class MainActivity extends Activity {
     }
 
     private void updateLanguageButton() {
-        String label=getString(R.string.source_language_selected,selectedLanguage.displayName());
-        sourceLanguageButton.setText(label); sourceLanguageButton.setContentDescription(label);
+        String label = autoDetectSourceLanguage
+                ? getString(R.string.source_language_auto)
+                : getString(R.string.source_language_selected, selectedLanguage.displayName());
+        sourceLanguageButton.setText(label);
+        sourceLanguageButton.setContentDescription(label + ". "
+                + getString(R.string.source_language_picker_hint));
     }
 
     private void showLanguagePicker() {
-        List<LanguageCatalog.LanguageOption> languages=LanguageCatalog.all();
-        String[] labels=new String[languages.size()];
-        int selected=0;
-        for(int i=0;i<languages.size();i++){
-            labels[i]=languages.get(i).displayName();
-            if(languages.get(i).localeTag.equals(selectedLanguage.localeTag)) selected=i;
+        List<LanguageCatalog.LanguageOption> languages = LanguageCatalog.all();
+        String[] labels = new String[languages.size() + 1];
+        labels[0] = getString(R.string.source_language_auto_option);
+        int selected = autoDetectSourceLanguage ? 0 : 1;
+        for (int i = 0; i < languages.size(); i++) {
+            labels[i + 1] = languages.get(i).displayName();
+            if (!autoDetectSourceLanguage
+                    && languages.get(i).localeTag.equals(selectedLanguage.localeTag)) selected = i + 1;
         }
         new AlertDialog.Builder(this).setTitle(R.string.source_language_title)
-            .setSingleChoiceItems(labels,selected,(dialog,which)->{
-                selectedLanguage=languages.get(which); workflowGeneration++; updateLanguageButton();
+            .setSingleChoiceItems(labels, selected, (dialog, which) -> {
+                workflowGeneration++;
+                detectedSourceLanguageCode = "";
+                if (which == 0) {
+                    autoDetectSourceLanguage = true;
+                } else {
+                    autoDetectSourceLanguage = false;
+                    selectedLanguage = languages.get(which - 1);
+                }
+                updateLanguageButton();
                 transcriptText = "";
                 transcriptResult.setText(R.string.transcript_empty);
                 translatedResult.setText(R.string.translated_text_empty);
@@ -381,15 +397,16 @@ public class MainActivity extends Activity {
                 saveDubbingButton.setEnabled(false);
                 saveDubVideoButton.setEnabled(false);
                 refreshAsrControls();
-                if (selectedLanguage.recognizerCode == null) {
-                    status.setText(R.string.asr_language_not_supported);
-                    status.announceForAccessibility(getString(R.string.asr_language_not_supported));
-                } else {
-                    status.setText(getString(R.string.source_language_changed,selectedLanguage.displayName()));
-                    status.announceForAccessibility(status.getText());
+                String message = autoDetectSourceLanguage
+                        ? getString(R.string.source_language_auto_enabled)
+                        : getString(R.string.source_language_changed, selectedLanguage.displayName());
+                if (!autoDetectSourceLanguage && selectedLanguage.recognizerCode == null) {
+                    message = getString(R.string.asr_language_not_supported);
                 }
+                status.setText(message);
+                status.announceForAccessibility(message);
                 dialog.dismiss();
-            }).setNegativeButton(android.R.string.cancel,null).show();
+            }).setNegativeButton(android.R.string.cancel, null).show();
     }
 
     private void openVideoPicker() {
@@ -489,8 +506,8 @@ public class MainActivity extends Activity {
 
 
     private void refreshAsrControls() {
-        boolean supported = selectedLanguage.recognizerCode != null;
-        if (selectedLanguage.localeTag.equals("km-KH")) {
+        boolean supported = autoDetectSourceLanguage || selectedLanguage.recognizerCode != null;
+        if (!autoDetectSourceLanguage && selectedLanguage.localeTag.equals("km-KH")) {
             selectedAsrModel = AsrModelDownloader.getKhmerModelIfInstalled(this);
         } else {
             selectedAsrModel = AsrModelDownloader.getMultilingualModelIfInstalled(this);
@@ -503,11 +520,11 @@ public class MainActivity extends Activity {
     }
 
     private void downloadSelectedAsrModel() {
-        if (selectedLanguage.recognizerCode == null) {
+        if (!autoDetectSourceLanguage && selectedLanguage.recognizerCode == null) {
             status.setText(R.string.asr_language_not_supported);
             return;
         }
-        final boolean khmer = selectedLanguage.localeTag.equals("km-KH");
+        final boolean khmer = !autoDetectSourceLanguage && selectedLanguage.localeTag.equals("km-KH");
         lastModelProgressMb = -1;
         downloadAsrButton.setEnabled(false);
         status.setText(R.string.asr_model_downloading);
@@ -546,29 +563,43 @@ public class MainActivity extends Activity {
 
     private void transcribeSelectedAudio() {
         if (normalizedAudioFile == null || selectedAsrModel == null
-                || selectedLanguage.recognizerCode == null) return;
+                || (!autoDetectSourceLanguage && selectedLanguage.recognizerCode == null)) return;
         transcribeButton.setEnabled(false);
         status.setText(R.string.asr_transcribing);
         status.announceForAccessibility(getString(R.string.asr_transcribing));
         final long generation = workflowGeneration;
-        final String language = selectedLanguage.recognizerCode;
+        final boolean autoDetection = autoDetectSourceLanguage;
+        final String language = autoDetection ? "auto" : selectedLanguage.recognizerCode;
         final java.io.File wav = normalizedAudioFile;
         final java.io.File model = selectedAsrModel;
         new Thread(() -> {
             try {
-                String transcript = OfflineWhisperEngine.transcribeWav(wav, model, language);
+                OfflineWhisperEngine.TranscriptionResult result =
+                        OfflineWhisperEngine.transcribeWavWithDetection(wav, model, language);
                 runOnUiThread(() -> {
                     if (generation != workflowGeneration || wav != normalizedAudioFile
-                            || !language.equals(selectedLanguage.recognizerCode)) return;
-                    transcriptText = transcript.trim();
+                            || autoDetection != autoDetectSourceLanguage
+                            || (!autoDetection && !language.equals(selectedLanguage.recognizerCode))) return;
+                    transcriptText = result.transcript.trim();
+                    detectedSourceLanguageCode = result.detectedLanguageCode == null
+                            ? "" : result.detectedLanguageCode;
                     editTimelineButton.setEnabled(!transcriptText.isEmpty());
                     autoSpeakerButton.setEnabled(!transcriptText.isEmpty() && normalizedAudioFile != null);
                     translatedResult.setText(R.string.translated_text_empty);
                     transcriptResult.setText(transcriptText.isEmpty()
                             ? getString(R.string.transcript_no_speech) : transcriptText);
-                    status.setText(R.string.asr_transcription_complete);
+                    String completionMessage;
+                    if (autoDetection) {
+                        completionMessage = detectedSourceLanguageCode.isEmpty()
+                                ? getString(R.string.asr_language_detection_uncertain)
+                                : getString(R.string.asr_transcription_complete_detected,
+                                    LanguageCatalog.displayNameForRecognizerCode(detectedSourceLanguageCode));
+                    } else {
+                        completionMessage = getString(R.string.asr_transcription_complete);
+                    }
+                    status.setText(completionMessage);
                     createDubbingButton.setEnabled(!transcriptText.isEmpty() && systemKhmerTtsReady);
-                    status.announceForAccessibility(getString(R.string.asr_transcription_complete));
+                    status.announceForAccessibility(completionMessage);
                     refreshAsrControls();
                     if (openTimelineWhenReady && !transcriptText.isEmpty()) {
                         openTimelineWhenReady = false;
@@ -578,7 +609,8 @@ public class MainActivity extends Activity {
             } catch (java.io.IOException | UnsatisfiedLinkError e) {
                 runOnUiThread(() -> {
                     if (generation != workflowGeneration || wav != normalizedAudioFile
-                            || !language.equals(selectedLanguage.recognizerCode)) return;
+                            || autoDetection != autoDetectSourceLanguage
+                            || (!autoDetection && !language.equals(selectedLanguage.recognizerCode))) return;
                     status.setText(getString(R.string.asr_transcription_failed, e.getMessage()));
                     status.announceForAccessibility(status.getText());
                     refreshAsrControls();
@@ -683,7 +715,7 @@ public class MainActivity extends Activity {
         final long jobGeneration = workflowGeneration;
         java.io.File source = normalizedAudioFile;
         String transcript = transcriptText;
-        String language = selectedLanguage.translationCode;
+        String language = autoDetectSourceLanguage ? "auto" : selectedLanguage.translationCode;
         String voice = (String) voiceSelector.getSelectedItem();
         double rate = speakingRateBar.getProgress() / 100.0;
         int mixMode = originalAudioMixSelector.getSelectedItemPosition();

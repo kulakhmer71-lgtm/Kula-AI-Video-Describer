@@ -5,6 +5,8 @@ import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -25,6 +27,11 @@ public final class OfflineWhisperEngine {
 
     public static String transcribeWav(File wavFile, File modelFile, String languageCode)
             throws IOException {
+        return transcribeWavWithDetection(wavFile, modelFile, languageCode).transcript;
+    }
+
+    public static TranscriptionResult transcribeWavWithDetection(
+            File wavFile, File modelFile, String languageCode) throws IOException {
         if (wavFile == null || !wavFile.isFile()) throw new IOException("ASR_WAV_NOT_FOUND");
         if (modelFile == null || !modelFile.isFile() || modelFile.length() < 1024 * 1024) {
             throw new IOException("ASR_MODEL_NOT_FOUND_OR_INVALID");
@@ -38,6 +45,7 @@ public final class OfflineWhisperEngine {
         if (context == 0L) throw new IOException("ASR_MODEL_LOAD_FAILED");
         try (RandomAccessFile input = new RandomAccessFile(wavFile, "r")) {
             StringBuilder transcript = new StringBuilder();
+            Map<String, Integer> languageVotes = new HashMap<>();
             final long coreSamples = (long) CHUNK_SECONDS * SAMPLE_RATE;
             final long overlapSamples = (long) OVERLAP_SECONDS * SAMPLE_RATE;
             long coreStart = 0;
@@ -51,10 +59,27 @@ public final class OfflineWhisperEngine {
                 if (result == null || result.startsWith("ERROR:")) {
                     throw new IOException(result == null ? "ASR_EMPTY_RESULT" : result);
                 }
+                if (result.startsWith("LANG:")) {
+                    int newline = result.indexOf('\n');
+                    String detected = (newline < 0 ? result.substring(5)
+                            : result.substring(5, newline)).trim();
+                    if (!detected.isEmpty() && !"unknown".equalsIgnoreCase(detected)) {
+                        languageVotes.put(detected, languageVotes.getOrDefault(detected, 0) + 1);
+                    }
+                    result = newline < 0 ? "" : result.substring(newline + 1);
+                }
                 appendCoreSegments(transcript, result, windowStart, coreStart, coreEnd);
                 coreStart = coreEnd;
             }
-            return transcript.toString();
+            String detectedLanguage = null;
+            int bestVotes = 0;
+            for (Map.Entry<String, Integer> vote : languageVotes.entrySet()) {
+                if (vote.getValue() > bestVotes) {
+                    detectedLanguage = vote.getKey();
+                    bestVotes = vote.getValue();
+                }
+            }
+            return new TranscriptionResult(transcript.toString(), detectedLanguage);
         } finally {
             WhisperNative.releaseModel(context);
         }
@@ -122,6 +147,16 @@ public final class OfflineWhisperEngine {
             } catch (NumberFormatException ignored) {
                 // Ignore malformed individual segment metadata, not the whole recording.
             }
+        }
+    }
+
+    public static final class TranscriptionResult {
+        public final String transcript;
+        public final String detectedLanguageCode;
+
+        TranscriptionResult(String transcript, String detectedLanguageCode) {
+            this.transcript = transcript;
+            this.detectedLanguageCode = detectedLanguageCode;
         }
     }
 

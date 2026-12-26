@@ -50,6 +50,10 @@ Java_com_kula_dubbing_WhisperNative_transcribe(
     if (result != 0) return env->NewStringUTF("ERROR: WHISPER_INFERENCE_FAILED");
 
     std::ostringstream output;
+    const char *detectedLanguage = whisper_lang_str(whisper_full_lang_id(context));
+    if (detectedLanguage != nullptr && detectedLanguage[0] != '\0') {
+        output << "LANG:" << detectedLanguage << "\n";
+    }
     const int count = whisper_full_n_segments(context);
     for (int i = 0; i < count; ++i) {
         const int64_t startMs = whisper_full_get_segment_t0(context, i) * 10;
