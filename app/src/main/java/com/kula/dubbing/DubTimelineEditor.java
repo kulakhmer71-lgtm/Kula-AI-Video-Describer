@@ -12,6 +12,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.TextView;
 import java.util.ArrayList;
@@ -47,6 +48,84 @@ public final class DubTimelineEditor {
         final Handler previewHandler = new Handler(Looper.getMainLooper());
         final Runnable[] stopPreview = new Runnable[1];
         String[] speakerLabels = new String[]{"A — អ្នកនិយាយទី១", "B — អ្នកនិយាយទី២", "C — អ្នកនិយាយទី៣"};
+        TextView playbackLabel = new TextView(context);
+        playbackLabel.setText("សំឡេងដើមទាំងមូល");
+        playbackLabel.setTextSize(17);
+        playbackLabel.setPadding(0, dp(context, 14), 0, dp(context, 6));
+        content.addView(playbackLabel);
+        SeekBar playbackPosition = new SeekBar(context);
+        playbackPosition.setMax(1000);
+        playbackPosition.setProgress(0);
+        playbackPosition.setContentDescription("ទីតាំងចាក់សំឡេងដើម");
+        playbackPosition.setEnabled(sourceAudio != null && sourceAudio.isFile());
+        content.addView(playbackPosition);
+        Button playAll = new Button(context);
+        playAll.setText("ចាក់សំឡេងដើមទាំងមូល");
+        playAll.setEnabled(sourceAudio != null && sourceAudio.isFile());
+        content.addView(playAll);
+        Button stopAll = new Button(context);
+        stopAll.setText("បញ្ឈប់ការចាក់សំឡេង");
+        stopAll.setEnabled(false);
+        content.addView(stopAll);
+        playAll.setOnClickListener(v -> {
+            releasePreview(previewPlayer, previewHandler, stopPreview);
+            MediaPlayer player = new MediaPlayer();
+            previewPlayer[0] = player;
+            playAll.setEnabled(false);
+            stopAll.setEnabled(true);
+            try {
+                player.setDataSource(sourceAudio.getAbsolutePath());
+                player.setOnPreparedListener(mp -> {
+                    if (previewPlayer[0] != mp) return;
+                    playbackPosition.setMax(Math.max(1, mp.getDuration()));
+                    playbackPosition.setProgress(0);
+                    mp.start();
+                    Runnable ticker = new Runnable() {
+                        @Override public void run() {
+                            if (previewPlayer[0] != mp) return;
+                            if (mp.isPlaying()) playbackPosition.setProgress(mp.getCurrentPosition());
+                            previewHandler.postDelayed(this, 250);
+                        }
+                    };
+                    previewHandler.post(ticker);
+                });
+                player.setOnCompletionListener(mp -> {
+                    if (previewPlayer[0] == mp) {
+                        playbackPosition.setProgress(playbackPosition.getMax());
+                        releasePreview(previewPlayer, previewHandler, stopPreview);
+                        playAll.setEnabled(true);
+                        stopAll.setEnabled(false);
+                    }
+                });
+                player.setOnErrorListener((mp, what, extra) -> {
+                    if (previewPlayer[0] == mp) releasePreview(previewPlayer, previewHandler, stopPreview);
+                    playAll.setEnabled(true);
+                    stopAll.setEnabled(false);
+                    return true;
+                });
+                player.prepareAsync();
+            } catch (IOException | IllegalStateException error) {
+                releasePreview(previewPlayer, previewHandler, stopPreview);
+                playAll.setEnabled(true);
+                stopAll.setEnabled(false);
+                new AlertDialog.Builder(context).setMessage("មិនអាចចាក់សំឡេងដើមបានទេ។")
+                        .setPositiveButton(android.R.string.ok, null).show();
+            }
+        });
+        stopAll.setOnClickListener(v -> {
+            releasePreview(previewPlayer, previewHandler, stopPreview);
+            playAll.setEnabled(true);
+            stopAll.setEnabled(false);
+        });
+        playbackPosition.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (fromUser && previewPlayer[0] != null) {
+                    try { previewPlayer[0].seekTo(progress); } catch (IllegalStateException ignored) { }
+                }
+            }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) { }
+            @Override public void onStopTrackingTouch(SeekBar seekBar) { }
+        });
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);
             TextView heading = new TextView(context);
@@ -130,7 +209,11 @@ public final class DubTimelineEditor {
         scroll.addView(content);
         AlertDialog dialog = new AlertDialog.Builder(context).setTitle("កែអត្ថបទ ពេលវេលា និងអ្នកនិយាយ")
                 .setView(scroll).setNegativeButton("បោះបង់", null).setPositiveButton("រក្សាទុក", null).create();
-        dialog.setOnDismissListener(ignored -> releasePreview(previewPlayer, previewHandler, stopPreview));
+        dialog.setOnDismissListener(ignored -> {
+            releasePreview(previewPlayer, previewHandler, stopPreview);
+            playAll.setEnabled(true);
+            stopAll.setEnabled(false);
+        });
         dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             List<Row> edited = new ArrayList<>();
             for (int i = 0; i < rows.size(); i++) {
