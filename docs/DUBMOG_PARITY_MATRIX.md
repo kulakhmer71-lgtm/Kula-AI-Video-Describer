@@ -26,14 +26,14 @@ Five major DubMog workflows are in scope: Live Voice, Dub Another App, Dub Websi
 | Dub Another App | `SystemDubService` and strings describe system/media capture and foreground service stages. | Home route exists; no working capture service. | Rebuild service lifecycle and media capture; map permissions, audio focus, start/stop and failure states; device-test supported apps. |
 | Dub Website | Website dubbing workflow appears in reference resources. | Home route exists; no working browser/media pipeline. | Inspect exact web workflow and controls; implement supported browser/media capture; test navigation, playback and interruption. |
 | Dub a File | Reference translation callable `proxyTranslate`, TTS callable `proxyTTS`, audio processing and export stages. | Partial pipeline exists: file import, audio extraction, Whisper ASR, cloud client interface, Khmer TTS interface, mixing and WAV/MP4 export code. | Backend is not deployed; no confirmed Khmer audio; no device validation; speaker diarization and duration-aware alignment are missing. |
-| DubTheater | Reference strings describe imported video, language selection, timing adjustment and export. | Partial: the home-screen DubTheater entry now launches the file workflow in theater mode; after transcription it opens the manual editor for segment text, start/end time, and speaker A/B/C, then returns to dubbing/export. | Still missing a dedicated theater workspace, timeline playback/seek synchronization, waveform or track view, richer segment navigation, and end-to-end comparison against the reference. |
+| DubTheater | Reference strings describe imported video, language selection, timing adjustment and export. | Partial: the home-screen DubTheater entry now launches the file workflow in theater mode; after transcription it opens the manual editor for segment text, start/end time, and speaker A/B/C, then returns to dubbing/export. | Still missing a dedicated theater workspace, continuous timeline playback/seek synchronization, waveform or track view, richer segment navigation, and end-to-end comparison against the reference. The manual editor now includes per-segment source-audio preview using the selected start/end times. |
 
 ## File dubbing pipeline parity
 
 | Stage | Kula status | Evidence-based limitation |
 |---|---|---|
 | Import media | Implemented in code | Physical-device file-picker and codec coverage not verified. |
-| Extract/decode audio | Implemented in code | Device/container/codec compatibility not verified. |
+| Extract/decode audio | Implemented in code | Device/container/codec compatibility not verified. PCM downmix now uses stateful linear interpolation to 16 kHz across decoder buffers; JVM tests cover upsampling, downsampling, chunk continuity, and 44.1 kHz frame count. |
 | Offline speech recognition | Whisper.cpp path and long-file chunking implemented | Model must be downloaded; Khmer recognition quality and device performance not verified. |
 | Translation to Khmer | Client contract implemented | Kula backend not deployed; no end-to-end response verified. |
 | Khmer TTS | Client contract and WAV validation implemented | No configured provider/backend; actual Khmer WAV generation and playback not verified. |
