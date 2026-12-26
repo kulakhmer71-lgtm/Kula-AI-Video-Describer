@@ -698,6 +698,7 @@ public class MainActivity extends Activity {
             status.setText(R.string.dub_missing_source);
             return;
         }
+        // Firebase AI Logic uses the configured Firebase project directly; no Functions URL is needed.
         CloudDubbingClient cloud = new CloudDubbingClient();
         if (!cloud.isConfigured()) {
             status.setText(R.string.dub_backend_not_configured);
