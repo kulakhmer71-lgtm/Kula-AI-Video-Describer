@@ -28,6 +28,27 @@ public final class DubFilePipeline {
             throw new Exception("CLOUD_BACKEND_NOT_CONFIGURED");
         }
         if (ttsEngine == null) throw new Exception("TTS_ENGINE_NOT_AVAILABLE");
+
+        // Preflight the complete job before the first billable Gemini request.
+        // The mixer currently supports up to ten minutes of 16 kHz mono source audio.
+        long sourceDurationMs = WavTimelineMixer.durationMs(originalPcm16k, 16000);
+        if (sourceDurationMs > 10L * 60L * 1000L) {
+            throw new Exception("DUB_SOURCE_EXCEEDS_10_MINUTES");
+        }
+        if (!Double.isFinite(speakingRate) || speakingRate < 0.5 || speakingRate > 2.0) {
+            throw new Exception("DUB_SPEAKING_RATE_OUT_OF_RANGE");
+        }
+        for (Segment segment : segments) {
+            if (segment.endMs > sourceDurationMs + 250L) {
+                throw new Exception("DUB_SEGMENT_OUTSIDE_SOURCE_AUDIO");
+            }
+            if (segment.text.length() > 8000) {
+                throw new Exception("DUB_SEGMENT_TEXT_TOO_LONG_FOR_TTS");
+            }
+            String voice = selectedVoice(speakerVoices, segment.speakerId);
+            if (voice.isEmpty()) throw new Exception("DUB_SPEAKER_VOICE_MISSING");
+        }
+
         List<WavTimelineMixer.Clip> clips = new ArrayList<>();
         int total = segments.size();
         for (int i = 0; i < total; i++) {
@@ -36,9 +57,7 @@ public final class DubFilePipeline {
             String khmer = translator.translate(segment.text, sourceLanguage);
             if (progress != null) progress.onTranslated(segment.text, khmer);
             if (progress != null) progress.update(i + 1, total, "SYNTHESIZING");
-            String voiceName = speakerVoices != null && speakerVoices.length > speakerIndex(segment.speakerId)
-                    ? speakerVoices[speakerIndex(segment.speakerId)]
-                    : (speakerVoices == null || speakerVoices.length == 0 ? "Kore" : speakerVoices[0]);
+            String voiceName = selectedVoice(speakerVoices, segment.speakerId);
             byte[] wav = ttsEngine.synthesizeKhmer(khmer, voiceName,
                     "Speak naturally in Khmer. Match the emotional tone of the source without adding words.",
                     speakingRate);
@@ -73,6 +92,14 @@ public final class DubFilePipeline {
             } catch (NumberFormatException ignored) {}
         }
         return result;
+    }
+
+    private static String selectedVoice(String[] speakerVoices, String speakerId) {
+        if (speakerVoices == null || speakerVoices.length == 0) return "Kore";
+        int index = speakerIndex(speakerId);
+        String selected = index < speakerVoices.length ? speakerVoices[index] : speakerVoices[0];
+        if (selected == null || selected.trim().isEmpty()) selected = speakerVoices[0];
+        return selected == null ? "" : selected.trim();
     }
 
     private static int speakerIndex(String speakerId) {
