@@ -4,6 +4,21 @@ import { GoogleAuth } from "google-auth-library";
 type JsonObject = Record<string, unknown>;
 const googleAuth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/cloud-platform"] });
 
+// Per-instance burst protection. Configure Cloud quotas/budgets as the global cost
+// guard as well; this map is intentionally not treated as a distributed limiter.
+const requestBuckets = new Map<string, number[]>();
+function requireVerifiedUserAndLimit(request: CallableRequest<JsonObject>, operation: string,
+                                     maxRequests: number, windowMs = 60_000): void {
+ const uid=request.auth?.uid;
+ if(!uid)throw new HttpsError("unauthenticated","Please sign in before using Kula cloud services.");
+ // enforceAppCheck validates the App Check token before this handler is entered.
+ const key=`${uid}:${operation}`,now=Date.now();
+ const recent=(requestBuckets.get(key)??[]).filter(timestamp=>now-timestamp<windowMs);
+ if(recent.length>=maxRequests)throw new HttpsError("resource-exhausted","Too many requests. Please wait a minute and try again.");
+ recent.push(now);requestBuckets.set(key,recent);
+}
+
+
 function requiredString(data: JsonObject,key: string,maxLength: number): string {
  const value=data[key];
  if(typeof value!=="string"||value.trim().length===0||value.length>maxLength) throw new HttpsError("invalid-argument",`Invalid ${key}.`);
@@ -43,7 +58,8 @@ async function projectId():Promise<string>{
 }
 
 /** Kula-owned adapter to Cloud Translation Advanced v3. */
-export const proxyTranslate=onCall({region:"us-central1",timeoutSeconds:60,memory:"256MiB",maxInstances:3},async(request:CallableRequest<JsonObject>)=>{
+export const proxyTranslate=onCall({region:"us-central1",timeoutSeconds:60,memory:"256MiB",maxInstances:2,enforceAppCheck:true},async(request:CallableRequest<JsonObject>)=>{
+ requireVerifiedUserAndLimit(request,"translate",60);
  const data=request.data??{},text=requiredString(data,"text",20_000);
  const targetLanguage=requiredString(data,"targetLanguage",32).toLowerCase();
  const sourceLanguage=optionalString(data,"sourceLanguage","",32);
@@ -63,7 +79,8 @@ export const proxyTranslate=onCall({region:"us-central1",timeoutSeconds:60,memor
 });
 
 /** Kula-owned adapter for Gemini 3.8 Flash TTS; Khmer remains the output voice. */
-export const proxyTTS=onCall({region:"us-central1",timeoutSeconds:120,memory:"1GiB",maxInstances:3},async(request:CallableRequest<JsonObject>)=>{
+export const proxyTTS=onCall({region:"us-central1",timeoutSeconds:120,memory:"1GiB",maxInstances:2,enforceAppCheck:true},async(request:CallableRequest<JsonObject>)=>{
+ requireVerifiedUserAndLimit(request,"tts",30);
  const data=request.data??{},text=requiredString(data,"text",10_000);
  const languageCode=requiredString(data,"languageCode",32).toLowerCase();
  const voiceName=optionalString(data,"voiceName","Kore",128);
