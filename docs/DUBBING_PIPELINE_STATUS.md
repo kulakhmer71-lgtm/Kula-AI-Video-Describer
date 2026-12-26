@@ -13,7 +13,7 @@ The reference APK analysis confirms a file path with speech recognition, transla
 5. Send each segment to Kula's `proxyTranslate` callable with a selected source-language code, target Khmer, and the explicit `cloud-translation-v3` adapter.
 6. Send each translated segment to `proxyTTS` with Khmer locale, selected voice, style, and speaking rate.
 7. Verify the returned WAV data and place each Khmer clip at its Whisper start timestamp.
-8. Mix Khmer narration above a reduced-gain copy of the original audio.
+8. Mix Khmer narration with the original audio using the selected mode: muted original (0% original / 92% Khmer), equal mix (55% / 55%), or reduced original (20% / 92%).
 9. Play the result in-app or export it as a WAV file.
 
 ## Current implementation status
@@ -28,7 +28,7 @@ The reference APK analysis confirms a file path with speech recognition, transla
 | Timestamped segment transcription | Implemented in native adapter | Real audio accuracy test pending |
 | Cloud segment translation | Client and callable adapter implemented | Firebase deployment and live API test pending |
 | Khmer TTS WAV generation | Client and callable adapter implemented | Firebase deployment and actual Khmer audio test pending |
-| Timeline placement and original-audio mixing | Implemented in source; source audio is reduced to 20% and Khmer narration mixed at 92% | Audio listening/synchronization test pending |
+| Timeline placement and original-audio mixing | Three selectable modes implemented in source: muted (0%/92%), equal (55%/55%), reduced original (20%/92%) | Audio listening/synchronization test pending |
 | Khmer voice selection | 30 prebuilt voice choices exposed in UI | Khmer pronunciation/voice quality test pending |
 | Speaking-rate control | UI slider (50%-200%, default 105%) passed to backend style instruction | Perceived rate control needs audio test |
 | Translated Khmer text display | Implemented per segment | UI/TalkBack device test pending |
@@ -55,6 +55,6 @@ The backend is currently source-only and has not been deployed because no Fireba
 - A visible 81-language choice is not proof that offline ASR supports all 81 languages. Entries without a recognizer code remain unavailable to the offline ASR path.
 - The multilingual Whisper model and Khmer-specialized model have different intended roles; both require real-device accuracy and performance checks.
 - Segment timing is preserved at the ASR start timestamp. Current mixing does not time-stretch long translated speech to force it inside the original segment duration; later speech can overlap. A duration-aware alignment pass is still required.
-- The current mixer uses the user's selected single Khmer voice for all segments. It does not yet identify individual speakers or maintain different voices per person.
+- The current mixer uses the user's selected single Khmer voice for all segments. It does not yet identify individual speakers or maintain different voices per person. The UI exposes the file-dubbing workflow and a clearly marked Live Voice placeholder; the redundant web-dubbing placeholder was removed.
 - The current output is a dubbed WAV track with original audio mixed underneath. It is not yet muxed back into the original video container.
 - No feature should be described as device-verified until tested on physical Android hardware with TalkBack.
