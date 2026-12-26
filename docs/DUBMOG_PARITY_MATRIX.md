@@ -33,9 +33,9 @@ Rule: a feature is not marked complete merely because a label or button exists. 
 | Offline speech recognition | Whisper.cpp path and long-file chunking implemented | Model must be downloaded; Khmer recognition quality and device performance not verified. |
 | Translation to Khmer | Client contract implemented | Kula backend not deployed; no end-to-end response verified. |
 | Khmer TTS | Client contract and WAV validation implemented | No configured provider/backend; actual Khmer WAV generation and playback not verified. |
-| Speaker diarization | Not implemented | No automatic speaker detection or stable speaker IDs. Do not imply otherwise. |
-| Per-speaker voice assignment | Not implemented | Current pipeline uses one selected Khmer voice for segments. |
-| Timeline editing | Manual segment text and start/end time editing implemented in the editor | No timeline waveform, seek/playback synchronization, per-speaker tracks, or duration-aware automatic alignment yet. |
+| Speaker diarization | Manual speaker assignment A/B/C is implemented in the accessible timeline editor; automatic diarization is not implemented. | Speaker tags are retained per segment and select independent Khmer voice slots A/B/C during synthesis. | Automatic speaker detection/diarization and speaker-identity verification remain required; manual labels must not be described as automatic. |
+| Per-speaker voice assignment | Implemented for three manually assigned speaker slots A/B/C. | Each slot has an independent Khmer voice selector; output must still be verified with actual Khmer TTS and multi-speaker source files. |
+| Timeline editing | Manual segment text, start/end time, and A/B/C speaker assignment implemented in the editor | No timeline waveform, seek/playback synchronization, visual per-speaker tracks, or duration-aware automatic alignment yet. |
 | Original audio mix | Three mix presets implemented in code | Must test actual output levels and synchronization on device. |
 | WAV export | Implemented in code | End-to-end output not verified on device. |
 | MP4 export | AAC encode + original video remux implemented in code | Codec/container/device compatibility and final playback not verified. |
