@@ -1,40 +1,67 @@
 package com.kula.dubbing;
 
-import org.json.JSONObject;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
-import java.util.Map;
+import com.google.firebase.FirebaseApp;
+import com.google.firebase.ai.FirebaseAI;
+import com.google.firebase.ai.GenerativeBackend;
+import com.google.firebase.ai.GenerativeModel;
+import com.google.firebase.ai.GenerativeModelFutures;
+import com.google.firebase.ai.type.Content;
+import com.google.firebase.ai.type.GenerationConfig;
+import com.google.firebase.ai.type.InlineDataPart;
+import com.google.firebase.ai.type.Part;
+import com.google.firebase.ai.type.ResponseModality;
+import com.google.firebase.ai.type.SpeechConfig;
+import com.google.firebase.ai.type.SpeechMetadata;
+import com.google.firebase.ai.type.Voice;
+import com.google.firebase.ai.type.GenerateContentResponse;
+import com.google.common.util.concurrent.ListenableFuture;
+
+import java.util.Collections;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
- * Kula-owned Firebase callable client. The proxyTTS method follows the
- * reference app's observable callable route without using its private backend.
- * Always invoke network methods from a worker thread.
+ * Direct Firebase AI Logic client for the Gemini Developer API.
+ * No Cloud Functions deployment, custom server, or API key is required.
+ * Call network methods from a worker thread.
  */
 public final class CloudDubbingClient implements TtsEngine {
-    private final String baseUrl;
+    private static final String TEXT_MODEL = "gemini-3.8-flash";
+    private static final String TTS_MODEL = "gemini-3.8-flash-tts";
 
-    public CloudDubbingClient() {
-        String configured = BuildConfig.KULA_FUNCTIONS_BASE_URL;
-        baseUrl = configured == null ? "" : configured.trim().replaceAll("/+$", "");
+    public boolean isConfigured() {
+        try {
+            return FirebaseApp.getInstance() != null;
+        } catch (IllegalStateException missingFirebase) {
+            return false;
+        }
     }
 
-    public boolean isConfigured() { return !baseUrl.isEmpty(); }
-
     public String translate(String text, String sourceLanguage) throws Exception {
-        JSONObject data = new JSONObject();
-        data.put("text", text);
-        data.put("targetLanguage", "km");
-        data.put("engine", "gemini-3.8-flash");
-        if (sourceLanguage != null && !sourceLanguage.trim().isEmpty()) {
-            data.put("sourceLanguage", sourceLanguage.trim());
+        if (text == null || text.trim().isEmpty()) throw new Exception("TRANSLATION_TEXT_EMPTY");
+        requireFirebase();
+        String source = sourceLanguage == null || sourceLanguage.trim().isEmpty()
+                || "auto".equalsIgnoreCase(sourceLanguage.trim())
+                ? "the automatically detected source language"
+                : "source language " + sourceLanguage.trim();
+        String prompt = "You are a professional audiovisual dubbing translator. "
+                + "Translate the following text from " + source
+                + " into natural, accurate spoken Khmer used in Cambodia. "
+                + "Preserve the complete meaning, names, numbers, speaker intent, and emotional nuance. "
+                + "Do not summarize, omit details, add explanations, or invent information. "
+                + "Return only the Khmer translation, with no labels or quotation marks.\n\n"
+                + "SOURCE TEXT:\n" + text.trim();
+
+        GenerativeModel base = FirebaseAI.getInstance(GenerativeBackend.googleAI())
+                .generativeModel(TEXT_MODEL);
+        GenerativeModelFutures model = GenerativeModelFutures.from(base);
+        Content content = new Content.Builder().addText(prompt).build();
+        GenerateContentResponse response = await(model.generateContent(content), 100, "GEMINI_TRANSLATION");
+        String translated = response.getText();
+        if (translated == null || translated.trim().isEmpty()) {
+            throw new Exception("TRANSLATION_EMPTY");
         }
-        JSONObject result = call("proxyTranslate", data);
-        String translated = result.optString("translation", "");
-        if (translated.trim().isEmpty()) throw new Exception("TRANSLATION_EMPTY");
         return translated.trim();
     }
 
@@ -45,79 +72,66 @@ public final class CloudDubbingClient implements TtsEngine {
         if (!Double.isFinite(speakingRate) || speakingRate < 0.5 || speakingRate > 2.0) {
             throw new Exception("TTS_SPEAKING_RATE_OUT_OF_RANGE");
         }
-        JSONObject data = new JSONObject();
-        data.put("text", text.trim());
-        data.put("languageCode", "km-KH");
-        data.put("voiceName", voiceName == null ? "" : voiceName.trim());
-        data.put("speakingRate", speakingRate);
-        data.put("style", style == null ? "" : style);
-        JSONObject result = call("proxyTTS", data);
-        String mime = result.optString("mimeType", "");
-        String encoding = result.optString("audioEncoding", "WAV");
-        if (!mime.toLowerCase(java.util.Locale.ROOT).contains("wav")
-                || !"WAV".equalsIgnoreCase(encoding)) {
-            throw new Exception("TTS_AUDIO_NOT_WAV: " + mime);
+        requireFirebase();
+
+        String selectedVoice = voiceName == null || voiceName.trim().isEmpty()
+                ? "Kore" : voiceName.trim();
+        String delivery = (style == null ? "" : style.trim())
+                + " Speak at approximately " + String.format(java.util.Locale.US, "%.2f", speakingRate)
+                + " times normal speaking speed. Speak the Khmer text clearly and naturally.";
+        GenerationConfig config = new GenerationConfig.Builder()
+                .setResponseModalities(Collections.singletonList(ResponseModality.AUDIO))
+                // Let Gemini detect Khmer automatically; Khmer is listed as supported.
+                .setSpeechConfig(new SpeechConfig(new Voice(selectedVoice), null))
+                .build();
+
+        GenerativeModel base = FirebaseAI.getInstance(GenerativeBackend.googleAI())
+                .generativeModel(TTS_MODEL, config);
+        GenerativeModelFutures model = GenerativeModelFutures.from(base);
+        Content content = new Content.Builder()
+                .addText(text.trim(), new SpeechMetadata(null, delivery))
+                .build();
+        GenerateContentResponse response = await(model.generateContent(content), 230, "GEMINI_TTS");
+
+        if (response.getCandidates() == null || response.getCandidates().isEmpty()) {
+            throw new Exception("TTS_AUDIO_EMPTY");
         }
-        String encoded = result.optString("audioContent", "");
-        if (encoded.isEmpty()) throw new Exception("TTS_AUDIO_EMPTY");
-        byte[] wav;
-        try {
-            wav = android.util.Base64.decode(encoded, android.util.Base64.DEFAULT);
-        } catch (IllegalArgumentException invalidBase64) {
-            throw new Exception("TTS_AUDIO_INVALID_BASE64", invalidBase64);
+        for (Part part : response.getCandidates().get(0).getContent().getParts()) {
+            if (part instanceof InlineDataPart) {
+                InlineDataPart audio = (InlineDataPart) part;
+                String mime = audio.getMimeType() == null ? "" : audio.getMimeType();
+                byte[] wav = audio.getInlineData();
+                if (!mime.toLowerCase(java.util.Locale.ROOT).contains("wav")
+                        || wav == null || wav.length < 44
+                        || wav[0] != 'R' || wav[1] != 'I' || wav[2] != 'F' || wav[3] != 'F'
+                        || wav[8] != 'W' || wav[9] != 'A' || wav[10] != 'V' || wav[11] != 'E') {
+                    throw new Exception("TTS_INVALID_WAV: " + mime);
+                }
+                return wav;
+            }
         }
-        if (wav.length < 44 || wav[0] != 'R' || wav[1] != 'I'
-                || wav[2] != 'F' || wav[3] != 'F'
-                || wav[8] != 'W' || wav[9] != 'A' || wav[10] != 'V' || wav[11] != 'E') {
-            throw new Exception("TTS_INVALID_WAV");
-        }
-        return wav;
+        throw new Exception("TTS_AUDIO_EMPTY");
     }
 
-    private JSONObject call(String function, JSONObject data) throws Exception {
-        if (!isConfigured()) throw new Exception("CLOUD_BACKEND_NOT_CONFIGURED");
-        HttpURLConnection connection = null;
+    private static void requireFirebase() throws Exception {
+        if (!new CloudDubbingClient().isConfigured()) {
+            throw new Exception("FIREBASE_NOT_CONFIGURED: check app/google-services.json");
+        }
+    }
+
+    private static GenerateContentResponse await(ListenableFuture<GenerateContentResponse> future,
+                                                   long timeoutSeconds, String operation) throws Exception {
         try {
-            connection = (HttpURLConnection) new URL(baseUrl + "/" + function).openConnection();
-            connection.setRequestMethod("POST");
-            connection.setConnectTimeout(20000);
-            connection.setReadTimeout(function.equals("proxyTTS") ? 260000 : 100000);
-            connection.setDoOutput(true);
-            connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-            // Firebase callable protocol: Firebase Auth ID token + App Check token.
-            // Token acquisition is awaited here; callers must use a worker thread.
-            for (Map.Entry<String, String> header
-                    : FirebaseCloudSecurity.authorizationHeaders().entrySet()) {
-                connection.setRequestProperty(header.getKey(), header.getValue());
-            }
-            JSONObject envelope = new JSONObject();
-            envelope.put("data", data);
-            byte[] body = envelope.toString().getBytes(StandardCharsets.UTF_8);
-            connection.setFixedLengthStreamingMode(body.length);
-            try (OutputStream output = connection.getOutputStream()) { output.write(body); }
-            int status = connection.getResponseCode();
-            InputStream stream = status >= 200 && status < 300
-                    ? connection.getInputStream() : connection.getErrorStream();
-            if (stream == null) throw new Exception("CLOUD_HTTP_" + status);
-            String responseText;
-            try (InputStream input = stream; ByteArrayOutputStream output = new ByteArrayOutputStream()) {
-                byte[] buffer = new byte[8192];
-                int count;
-                while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
-                responseText = output.toString(StandardCharsets.UTF_8.name());
-            }
-            JSONObject response = new JSONObject(responseText);
-            if (status < 200 || status >= 300) {
-                JSONObject error = response.optJSONObject("error");
-                throw new Exception("CLOUD_HTTP_" + status + ": "
-                        + (error == null ? response.toString() : error.optString("message", "Request failed")));
-            }
-            JSONObject result = response.optJSONObject("result");
-            if (result == null) result = response.optJSONObject("data");
-            if (result == null) throw new Exception("CLOUD_RESPONSE_INVALID");
-            return result;
-        } finally {
-            if (connection != null) connection.disconnect();
+            return future.get(timeoutSeconds, TimeUnit.SECONDS);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new Exception(operation + "_INTERRUPTED", interrupted);
+        } catch (TimeoutException timeout) {
+            throw new Exception(operation + "_TIMEOUT", timeout);
+        } catch (ExecutionException failed) {
+            Throwable cause = failed.getCause() == null ? failed : failed.getCause();
+            String detail = cause.getMessage() == null ? cause.getClass().getSimpleName() : cause.getMessage();
+            throw new Exception(operation + "_FAILED: " + detail, cause);
         }
     }
 }
