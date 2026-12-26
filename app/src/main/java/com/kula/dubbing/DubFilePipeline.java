@@ -50,17 +50,28 @@ public final class DubFilePipeline {
         }
 
         List<WavTimelineMixer.Clip> clips = new ArrayList<>();
+        // Identical transcript lines and identical Khmer speech requests are
+        // synthesized once per job, avoiding duplicate billable Gemini calls.
+        DubbingRequestCache requestCache = new DubbingRequestCache();
+        final String speechStyle =
+                "Speak naturally in Khmer. Match the emotional tone of the source without adding words.";
         int total = segments.size();
         for (int i = 0; i < total; i++) {
             Segment segment = segments.get(i);
             if (progress != null) progress.update(i + 1, total, "TRANSLATING");
-            String khmer = translator.translate(segment.text, sourceLanguage);
+            String khmer = requestCache.getTranslation(segment.text, sourceLanguage);
+            if (khmer == null) {
+                khmer = translator.translate(segment.text, sourceLanguage);
+                requestCache.putTranslation(segment.text, sourceLanguage, khmer);
+            }
             if (progress != null) progress.onTranslated(segment.text, khmer);
             if (progress != null) progress.update(i + 1, total, "SYNTHESIZING");
             String voiceName = selectedVoice(speakerVoices, segment.speakerId);
-            byte[] wav = ttsEngine.synthesizeKhmer(khmer, voiceName,
-                    "Speak naturally in Khmer. Match the emotional tone of the source without adding words.",
-                    speakingRate);
+            byte[] wav = requestCache.getSpeech(khmer, voiceName, speechStyle, speakingRate);
+            if (wav == null) {
+                wav = ttsEngine.synthesizeKhmer(khmer, voiceName, speechStyle, speakingRate);
+                requestCache.putSpeech(khmer, voiceName, speechStyle, speakingRate, wav);
+            }
             File clipFile = File.createTempFile("kula_tts_", ".wav", output.getParentFile());
             try {
                 try (FileOutputStream stream = new FileOutputStream(clipFile)) { stream.write(wav); }
