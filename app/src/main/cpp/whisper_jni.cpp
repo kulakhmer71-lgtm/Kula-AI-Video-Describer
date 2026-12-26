@@ -55,8 +55,8 @@ Java_com_kula_dubbing_WhisperNative_transcribe(
         const int64_t startMs = whisper_full_get_segment_t0(context, i) * 10;
         const int64_t endMs = whisper_full_get_segment_t1(context, i) * 10;
         const char *text = whisper_full_get_segment_text(context, i);
-        if (text != nullptr && text[0] != '\\0') {
-            output << "[" << startMs << "-" << endMs << "] " << text << "\\n";
+        if (text != nullptr && text[0] != '\0') {
+            output << "[" << startMs << "-" << endMs << "] " << text << "\n";
         }
     }
     return env->NewStringUTF(output.str().c_str());
