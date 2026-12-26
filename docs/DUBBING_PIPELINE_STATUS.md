@@ -23,9 +23,9 @@ The reference APK analysis confirms a file path with speech recognition, transla
 | 81-item source-language picker | Implemented | Exact list still requires line-by-line comparison against the reference picker |
 | Video selection and metadata | Implemented | Android device test pending |
 | Audio decode and 16 kHz PCM WAV | Implemented | Device/codec matrix pending |
-| Offline Whisper JNI runtime | Integrated, pinned source | CI build succeeded on run 51867323261; physical-device inference pending |
+| Offline Whisper JNI runtime | Integrated, pinned source | Latest CI must confirm; physical-device inference pending |
 | On-demand multilingual and Khmer model download | Implemented with SHA-256 checks | Download and inference test pending |
-| Timestamped segment transcription | Implemented in native adapter | Real audio accuracy test pending |
+| Timestamped segment transcription | Implemented in native adapter with 30-second windows and 2-second overlap | Real audio accuracy test pending |
 | Gemini 3.8 Flash segment translation | Client and callable adapter implemented | Firebase deployment and live API test pending |
 | Gemini 3.8 Flash TTS WAV generation | Client and callable adapter implemented | Firebase deployment and actual Khmer audio test pending |
 | Timeline placement and original-audio mixing | Start/end-aware clip placement and three selectable modes implemented in source: muted (0%/92%), equal (55%/55%), reduced original (20%/92%) | WSOLA pitch-stability unit test included; listening quality and physical-device synchronization tests pending |
@@ -35,7 +35,7 @@ The reference APK analysis confirms a file path with speech recognition, transla
 | Playback and WAV export | Implemented in source | Device test pending |\n| MP4 export | AAC encode plus original video-track remux implemented; supports AVC, HEVC, and MPEG-4 Visual video tracks | CI build and physical-device playback/export test pending |
 | Live Voice | Not implemented yet | Requires a separate live session/streaming pipeline |
 | Speaker diarization and automatic per-speaker voice assignment | Not implemented | Requires a dedicated diarization/validation stage |
-| Multi-minute file chunking | Not implemented; current ASR pass limit is five minutes | Pending |
+| Multi-minute file chunking | Implemented in 30-second windows with 2-second overlap; file preflight caps source at 10 minutes | Physical-device memory/performance test pending |
 
 ## Cloud deployment configuration
 
@@ -52,8 +52,8 @@ The backend is currently source-only and has not been deployed because no Fireba
 
 ## Accuracy and safety gates
 
-- A visible 81-language choice is not proof that offline ASR supports all 81 languages. Entries without a recognizer code remain unavailable to the offline ASR path.
-- The multilingual Whisper model and Khmer-specialized model have different intended roles; both require real-device accuracy and performance checks.
+- A visible 81-language choice is not proof that offline ASR supports all 81 languages. The pinned Whisper.cpp v1.9.6 runtime exposes language IDs for 78 catalogue entries; Akan, Kinyarwanda, and Zulu remain unavailable. Engine language-ID availability is not a guarantee of recognition quality.
+- The multilingual Whisper model and Khmer-specialized model have different intended roles; both require real-device accuracy and performance checks. Filipino uses Whisper's `tl` ID, Javanese uses `jw`, and Norwegian Bokmål uses `no`.
 - Segment timing is preserved at the ASR start timestamp. Current alignment uses WSOLA-style overlap/add to fit synthesized speech to the ASR segment duration, with a short-clip linear fallback. A synthetic-tone unit test checks approximate pitch stability. Real voice quality and physical-device listening/synchronization tests are still required. Segments requiring a duration ratio outside 0.60x–1.67x fail explicitly.
 - The current mixer uses the user's selected single Khmer voice for all segments. It does not yet identify individual speakers or maintain different voices per person. The UI exposes the file-dubbing workflow and a clearly marked Live Voice placeholder; the redundant web-dubbing placeholder was removed.
 - The app can export the mixed WAV as a separate audio file or create an MP4 by encoding the mixed audio to AAC and copying the original supported video track without re-encoding. MP4 compatibility, rotation metadata, duration alignment, and playback still require physical-device tests. Unsupported video codecs are rejected rather than silently re-encoded.
