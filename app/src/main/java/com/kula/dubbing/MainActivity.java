@@ -466,7 +466,7 @@ public class MainActivity extends Activity {
             status.announceForAccessibility(getString(R.string.transcript_empty));
             return;
         }
-        DubTimelineEditor.show(this, transcriptText, edited -> {
+        DubTimelineEditor.show(this, transcriptText, normalizedAudioFile, edited -> {
             transcriptText = edited;
             transcriptResult.setText(edited);
             createDubbingButton.setEnabled(!edited.isEmpty());
