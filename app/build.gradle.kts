@@ -58,9 +58,9 @@ android {
 
 dependencies {
     implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
-    implementation("com.google.firebase:firebase-auth")
-    implementation("com.google.firebase:firebase-functions")
     implementation("com.google.firebase:firebase-appcheck-playintegrity")
+    implementation("com.google.firebase:firebase-ai")
+    implementation("com.google.guava:guava:31.0.1-android")
     debugImplementation("com.google.firebase:firebase-appcheck-debug")
 
     implementation("com.github.k2-fsa.sherpa-onnx:sherpa-onnx:v1.13.5")
