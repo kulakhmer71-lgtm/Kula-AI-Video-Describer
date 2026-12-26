@@ -17,7 +17,7 @@ public final class DubFilePipeline {
 
     private DubFilePipeline() {}
 
-    /** Uses Android's installed Khmer system voice and Kula's own translation adapter. */
+    /** Translates with Kula's Gemini adapter, synthesizes with the injected preferred TTS engine, then mixes timestamped clips. */
     static File create(File originalPcm16k, String transcript, String sourceLanguage,
                        File output, String[] speakerVoices, double speakingRate,
                        float originalGain, float voiceGain, CloudDubbingClient translator,
