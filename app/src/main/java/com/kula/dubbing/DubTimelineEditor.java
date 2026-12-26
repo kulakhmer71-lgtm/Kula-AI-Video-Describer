@@ -3,7 +3,7 @@ package com.kula.dubbing;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.text.InputType;
-import android.view.View;
+import android.view.Gravity;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -14,7 +14,11 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-/** Accessible manual timing editor for timestamped ASR segments. */
+/**
+ * Accessible manual timeline editor for timestamped ASR segments.
+ * Supports editing segment text and both boundaries; speaker diarization
+ * and per-speaker tracks are deliberately not represented until implemented.
+ */
 public final class DubTimelineEditor {
     public interface Callback { void onSaved(String transcript); }
 
@@ -34,38 +38,49 @@ public final class DubTimelineEditor {
         int pad = dp(context, 16);
         content.setPadding(pad, pad, pad, pad);
         TextView help = new TextView(context);
-        help.setText("កែពេលចាប់ផ្ដើមរបស់ប្រយោគនីមួយៗ ជាមីលីវិនាទី។ ពេលបញ្ចប់បង្ហាញជាព័ត៌មានយោងប៉ុណ្ណោះនៅជំនាន់នេះ។ ការកែនេះមិនមែនជាការស្គាល់អ្នកនិយាយស្វ័យប្រវត្តិទេ។");
+        help.setText("កែអត្ថបទ និងពេលចាប់ផ្ដើម/បញ្ចប់របស់ប្រយោគនីមួយៗ ជាមីលីវិនាទី។ មុខងារស្គាល់អ្នកនិយាយ និងបែងចែកសំឡេងតាមអ្នកនិយាយស្វ័យប្រវត្តិ មិនទាន់មាននៅឡើយទេ។");
         help.setTextSize(16);
         content.addView(help);
 
         List<EditText[]> fields = new ArrayList<>();
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);
-            TextView text = new TextView(context);
-            text.setText((i + 1) + ". " + row.text);
-            text.setTextSize(17);
-            text.setPadding(0, dp(context, 18), 0, dp(context, 6));
+            TextView heading = new TextView(context);
+            heading.setText("ប្រយោគទី " + (i + 1));
+            heading.setTextSize(17);
+            heading.setPadding(0, dp(context, 18), 0, dp(context, 6));
+            content.addView(heading);
+
+            EditText text = new EditText(context);
+            text.setText(row.text);
+            text.setHint("អត្ថបទប្រយោគ");
+            text.setContentDescription("អត្ថបទប្រយោគទី " + (i + 1));
+            text.setTextSize(16);
+            text.setMinLines(2);
+            text.setMaxLines(4);
+            text.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                    | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
             content.addView(text);
 
             LinearLayout times = new LinearLayout(context);
             times.setOrientation(LinearLayout.HORIZONTAL);
-            EditText start = timeField(context, "ចាប់ផ្ដើម (ms)", row.startMs);
-            TextView end = new TextView(context);
-            end.setText("បញ្ចប់៖ " + row.endMs + " ms");
-            end.setTextSize(15);
-            end.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            EditText start = timeField(context, "ចាប់ផ្ដើម (ms)", row.startMs,
+                    "ពេលចាប់ផ្ដើមប្រយោគទី " + (i + 1));
+            EditText end = timeField(context, "បញ្ចប់ (ms)", row.endMs,
+                    "ពេលបញ្ចប់ប្រយោគទី " + (i + 1));
             times.addView(start, new LinearLayout.LayoutParams(0, dp(context, 56), 1));
             LinearLayout.LayoutParams endParams = new LinearLayout.LayoutParams(0, dp(context, 56), 1);
             endParams.leftMargin = dp(context, 8);
             times.addView(end, endParams);
             content.addView(times);
-            fields.add(new EditText[]{start});
+            fields.add(new EditText[]{text, start, end});
         }
 
         ScrollView scroll = new ScrollView(context);
+        scroll.setFillViewport(false);
         scroll.addView(content);
         AlertDialog dialog = new AlertDialog.Builder(context)
-                .setTitle("កែសម្រួលពេលវេលា")
+                .setTitle("កែសម្រួលអត្ថបទ និងពេលវេលា")
                 .setView(scroll)
                 .setNegativeButton("បោះបង់", null)
                 .setPositiveButton("រក្សាទុក", null)
@@ -75,18 +90,25 @@ public final class DubTimelineEditor {
             save.setOnClickListener(v -> {
                 List<Row> edited = new ArrayList<>();
                 for (int i = 0; i < rows.size(); i++) {
+                    EditText[] rowFields = fields.get(i);
+                    String segmentText = rowFields[0].getText().toString().trim();
+                    if (segmentText.isEmpty()) {
+                        rowFields[0].setError("សូមបញ្ចូលអត្ថបទប្រយោគ");
+                        rowFields[0].requestFocus();
+                        return;
+                    }
                     try {
-                        long start = Long.parseLong(fields.get(i)[0].getText().toString().trim());
-                        if (start < 0 || start > Integer.MAX_VALUE) {
-                            fields.get(i)[0].setError("ពេលចាប់ផ្ដើមមិនត្រឹមត្រូវ");
-                            fields.get(i)[0].requestFocus();
+                        long start = Long.parseLong(rowFields[1].getText().toString().trim());
+                        long end = Long.parseLong(rowFields[2].getText().toString().trim());
+                        if (start < 0 || end <= start || end > Integer.MAX_VALUE) {
+                            rowFields[2].setError("ពេលបញ្ចប់ត្រូវធំជាងពេលចាប់ផ្ដើម");
+                            rowFields[2].requestFocus();
                             return;
                         }
-                        Row old = rows.get(i);
-                        edited.add(new Row((int) start, old.endMs, old.text));
+                        edited.add(new Row((int) start, (int) end, segmentText));
                     } catch (NumberFormatException error) {
-                        fields.get(i)[0].setError("សូមបញ្ចូលពេលវេលាជាលេខ");
-                        fields.get(i)[0].requestFocus();
+                        rowFields[1].setError("សូមបញ្ចូលពេលវេលាជាលេខ");
+                        rowFields[1].requestFocus();
                         return;
                     }
                 }
@@ -103,14 +125,15 @@ public final class DubTimelineEditor {
         dialog.show();
     }
 
-    private static EditText timeField(Context context, String label, int value) {
+    private static EditText timeField(Context context, String hint, int value, String description) {
         EditText field = new EditText(context);
         field.setSingleLine(true);
         field.setInputType(InputType.TYPE_CLASS_NUMBER);
-        field.setHint(label);
-        field.setContentDescription(label);
+        field.setHint(hint);
+        field.setContentDescription(description);
         field.setText(String.valueOf(value));
         field.setSelectAllOnFocus(true);
+        field.setGravity(Gravity.CENTER_VERTICAL);
         return field;
     }
 
