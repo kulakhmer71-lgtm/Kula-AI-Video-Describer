@@ -52,6 +52,64 @@ public class WavTimelineMixerTest {
         }
     }
 
+    @Test public void streamingMixerPreservesSourceDurationAndSampleValues() throws Exception {
+        java.io.File source = createPcmWav(16000, new short[]{1000, 2000, 3000, 4000});
+        java.io.File output = java.io.File.createTempFile("kula_mix_", ".wav");
+        try {
+            WavTimelineMixer.mix(source, java.util.Collections.emptyList(), output, 1f, 0f);
+            assertEquals(125L, WavTimelineMixer.durationMs(output, 24000));
+            short[] mixed = WavTimelineMixer.readPcm16Mono(output, 24000);
+            assertEquals(6, mixed.length);
+            assertEquals(1000, mixed[0]);
+            assertEquals(2000, mixed[1]);
+            assertEquals(3000, mixed[3]);
+        } finally {
+            source.delete();
+            output.delete();
+        }
+    }
+
+    @Test public void streamingMixerAddsKhmerClipAtTimelinePosition() throws Exception {
+        java.io.File source = createSilentWav(16000, 16000);
+        java.io.File output = java.io.File.createTempFile("kula_mix_voice_", ".wav");
+        try {
+            java.util.List<WavTimelineMixer.Clip> clips = java.util.Collections.singletonList(
+                    new WavTimelineMixer.Clip(0, 1000, new short[]{12000, -12000}));
+            WavTimelineMixer.mix(source, clips, output, 1f, 1f);
+            short[] mixed = WavTimelineMixer.readPcm16Mono(output, 24000);
+            assertEquals(12000, mixed[0]);
+            assertEquals(-12000, mixed[1]);
+            assertEquals(0, mixed[2]);
+        } finally {
+            source.delete();
+            output.delete();
+        }
+    }
+
+    private static java.io.File createPcmWav(int sampleRate, short[] samples) throws Exception {
+        int dataBytes = samples.length * 2;
+        java.nio.ByteBuffer bytes = java.nio.ByteBuffer.allocate(44 + dataBytes)
+                .order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        bytes.put("RIFF".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+        bytes.putInt(36 + dataBytes);
+        bytes.put("WAVEfmt ".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+        bytes.putInt(16);
+        bytes.putShort((short) 1);
+        bytes.putShort((short) 1);
+        bytes.putInt(sampleRate);
+        bytes.putInt(sampleRate * 2);
+        bytes.putShort((short) 2);
+        bytes.putShort((short) 16);
+        bytes.put("data".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+        bytes.putInt(dataBytes);
+        for (short sample : samples) bytes.putShort(sample);
+        java.io.File file = java.io.File.createTempFile("kula_pcm_", ".wav");
+        try (java.io.FileOutputStream output = new java.io.FileOutputStream(file)) {
+            output.write(bytes.array());
+        }
+        return file;
+    }
+
     private static java.io.File createSilentWav(int sampleRate, int frames) throws Exception {
         int dataBytes = frames * 2;
         java.nio.ByteBuffer bytes = java.nio.ByteBuffer.allocate(44 + dataBytes)
