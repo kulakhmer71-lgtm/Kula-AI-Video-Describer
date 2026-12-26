@@ -27,7 +27,7 @@ import java.util.Map;
 /** Offline speaker diarization adapter. Models are downloaded once and remain on-device. */
 public final class OfflineSpeakerDiarizationEngine {
     private static final String SEGMENTATION_URL =
-            "https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/resolve/9403a69/model.onnx";
+            "https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/resolve/9403a69/model.int8.onnx";
     private static final String EMBEDDING_URL =
             "https://huggingface.co/csukuangfj/speaker-embedding-models/resolve/3b5eb92/3dspeaker_speech_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx";
     private static final String EMBEDDING_SHA256 =
@@ -48,9 +48,9 @@ public final class OfflineSpeakerDiarizationEngine {
         }
         File segmentation = new File(directory, "segmentation.onnx");
         File embedding = new File(directory, "embedding.onnx");
-        if (!isPlausible(segmentation, 5L * 1024L * 1024L, 7L * 1024L * 1024L)) {
-            download(SEGMENTATION_URL, segmentation, 5L * 1024L * 1024L,
-                    7L * 1024L * 1024L, null, progress, "DOWNLOADING_SEGMENTATION");
+        if (!isPlausible(segmentation, 1L * 1024L * 1024L, 2L * 1024L * 1024L)) {
+            download(SEGMENTATION_URL, segmentation, 1L * 1024L * 1024L,
+                    2L * 1024L * 1024L, null, progress, "DOWNLOADING_SEGMENTATION");
         }
         if (!isPlausible(embedding, 35L * 1024L * 1024L, 45L * 1024L * 1024L)
                 || !EMBEDDING_SHA256.equals(sha256(embedding))) {
@@ -66,14 +66,30 @@ public final class OfflineSpeakerDiarizationEngine {
                                                File embeddingModel) throws IOException {
         long duration = WavTimelineMixer.durationMs(wavFile, SAMPLE_RATE);
         if (duration > MAX_AUDIO_MS) throw new IOException("DIARIZATION_AUDIO_EXCEEDS_10_MINUTES");
-        if (!isPlausible(segmentationModel, 5L * 1024L * 1024L, 7L * 1024L * 1024L)
+        if (!isPlausible(segmentationModel, 1L * 1024L * 1024L, 2L * 1024L * 1024L)
                 || !isPlausible(embeddingModel, 35L * 1024L * 1024L, 45L * 1024L * 1024L)) {
             throw new IOException("DIARIZATION_MODELS_NOT_READY");
         }
 
-        short[] pcm = WavTimelineMixer.readPcm16Mono(wavFile, SAMPLE_RATE);
-        float[] samples = new float[pcm.length];
-        for (int i = 0; i < pcm.length; i++) samples[i] = pcm[i] / 32768.0f;
+        long sampleCount = (wavFile.length() - 44L) / 2L;
+        long sampleBytes = sampleCount * Float.BYTES;
+        Runtime runtime = Runtime.getRuntime();
+        if (sampleCount <= 0 || sampleCount > Integer.MAX_VALUE
+                || sampleBytes > runtime.maxMemory() / 3L) {
+            throw new IOException("DIARIZATION_AUDIO_MEMORY_LIMIT");
+        }
+        // Read directly into one float array; avoid keeping a second full-size short[] copy.
+        float[] samples = new float[(int) sampleCount];
+        try (java.io.RandomAccessFile input = new java.io.RandomAccessFile(wavFile, "r")) {
+            input.seek(44L);
+            for (int i = 0; i < samples.length; i++) {
+                int low = input.read();
+                int high = input.read();
+                if (low < 0 || high < 0) throw new IOException("DUB_WAV_DATA_TRUNCATED");
+                short value = (short) (low | (high << 8));
+                samples[i] = value / 32768.0f;
+            }
+        }
 
         OfflineSpeakerDiarizationConfig config = new OfflineSpeakerDiarizationConfig(
                 new OfflineSpeakerSegmentationModelConfig(
