@@ -4,45 +4,41 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.text.InputType;
 import android.view.Gravity;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Spinner;
 import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * Accessible manual timeline editor for timestamped ASR segments.
- * Supports editing segment text and both boundaries; speaker diarization
- * and per-speaker tracks are deliberately not represented until implemented.
- */
+/** Accessible manual timeline editor with explicit speaker labels A/B/C. */
 public final class DubTimelineEditor {
     public interface Callback { void onSaved(String transcript); }
-
     private DubTimelineEditor() {}
 
     public static void show(Context context, String transcript, Callback callback) {
         List<Row> rows = parse(transcript);
         if (rows.isEmpty()) {
-            new AlertDialog.Builder(context)
-                    .setMessage("មិនមានប្រយោគដែលមានពេលវេលាត្រឹមត្រូវសម្រាប់កែទេ។")
+            new AlertDialog.Builder(context).setMessage("មិនមានប្រយោគដែលមានពេលវេលាត្រឹមត្រូវសម្រាប់កែទេ។")
                     .setPositiveButton(android.R.string.ok, null).show();
             return;
         }
-
         LinearLayout content = new LinearLayout(context);
         content.setOrientation(LinearLayout.VERTICAL);
         int pad = dp(context, 16);
         content.setPadding(pad, pad, pad, pad);
         TextView help = new TextView(context);
-        help.setText("កែអត្ថបទ និងពេលចាប់ផ្ដើម/បញ្ចប់របស់ប្រយោគនីមួយៗ ជាមីលីវិនាទី។ មុខងារស្គាល់អ្នកនិយាយ និងបែងចែកសំឡេងតាមអ្នកនិយាយស្វ័យប្រវត្តិ មិនទាន់មាននៅឡើយទេ។");
+        help.setText("កែអត្ថបទ ពេលចាប់ផ្ដើម/បញ្ចប់ និងជ្រើសអ្នកនិយាយ A, B ឬ C សម្រាប់ប្រយោគនីមួយៗ។ ការកំណត់អ្នកនិយាយនៅជំហាននេះធ្វើដោយដៃ មិនមែនការស្គាល់អ្នកនិយាយស្វ័យប្រវត្តិទេ។");
         help.setTextSize(16);
         content.addView(help);
-
         List<EditText[]> fields = new ArrayList<>();
+        List<Spinner> speakers = new ArrayList<>();
+        String[] speakerLabels = new String[]{"A — អ្នកនិយាយទី១", "B — អ្នកនិយាយទី២", "C — អ្នកនិយាយទី៣"};
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);
             TextView heading = new TextView(context);
@@ -50,7 +46,6 @@ public final class DubTimelineEditor {
             heading.setTextSize(17);
             heading.setPadding(0, dp(context, 18), 0, dp(context, 6));
             content.addView(heading);
-
             EditText text = new EditText(context);
             text.setText(row.text);
             text.setHint("អត្ថបទប្រយោគ");
@@ -58,16 +53,20 @@ public final class DubTimelineEditor {
             text.setTextSize(16);
             text.setMinLines(2);
             text.setMaxLines(4);
-            text.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
-                    | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+            text.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
             content.addView(text);
-
+            Spinner speaker = new Spinner(context);
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(context, android.R.layout.simple_spinner_item, speakerLabels);
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            speaker.setAdapter(adapter);
+            speaker.setSelection("B".equals(row.speaker) ? 1 : "C".equals(row.speaker) ? 2 : 0);
+            speaker.setContentDescription("អ្នកនិយាយសម្រាប់ប្រយោគទី " + (i + 1));
+            content.addView(speaker);
+            speakers.add(speaker);
             LinearLayout times = new LinearLayout(context);
             times.setOrientation(LinearLayout.HORIZONTAL);
-            EditText start = timeField(context, "ចាប់ផ្ដើម (ms)", row.startMs,
-                    "ពេលចាប់ផ្ដើមប្រយោគទី " + (i + 1));
-            EditText end = timeField(context, "បញ្ចប់ (ms)", row.endMs,
-                    "ពេលបញ្ចប់ប្រយោគទី " + (i + 1));
+            EditText start = timeField(context, "ចាប់ផ្ដើម (ms)", row.startMs, "ពេលចាប់ផ្ដើមប្រយោគទី " + (i + 1));
+            EditText end = timeField(context, "បញ្ចប់ (ms)", row.endMs, "ពេលបញ្ចប់ប្រយោគទី " + (i + 1));
             times.addView(start, new LinearLayout.LayoutParams(0, dp(context, 56), 1));
             LinearLayout.LayoutParams endParams = new LinearLayout.LayoutParams(0, dp(context, 56), 1);
             endParams.leftMargin = dp(context, 8);
@@ -75,53 +74,47 @@ public final class DubTimelineEditor {
             content.addView(times);
             fields.add(new EditText[]{text, start, end});
         }
-
         ScrollView scroll = new ScrollView(context);
         scroll.setFillViewport(false);
         scroll.addView(content);
-        AlertDialog dialog = new AlertDialog.Builder(context)
-                .setTitle("កែសម្រួលអត្ថបទ និងពេលវេលា")
-                .setView(scroll)
-                .setNegativeButton("បោះបង់", null)
-                .setPositiveButton("រក្សាទុក", null)
-                .create();
-        dialog.setOnShowListener(ignored -> {
-            Button save = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-            save.setOnClickListener(v -> {
-                List<Row> edited = new ArrayList<>();
-                for (int i = 0; i < rows.size(); i++) {
-                    EditText[] rowFields = fields.get(i);
-                    String segmentText = rowFields[0].getText().toString().trim();
-                    if (segmentText.isEmpty()) {
-                        rowFields[0].setError("សូមបញ្ចូលអត្ថបទប្រយោគ");
-                        rowFields[0].requestFocus();
+        AlertDialog dialog = new AlertDialog.Builder(context).setTitle("កែអត្ថបទ ពេលវេលា និងអ្នកនិយាយ")
+                .setView(scroll).setNegativeButton("បោះបង់", null).setPositiveButton("រក្សាទុក", null).create();
+        dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            List<Row> edited = new ArrayList<>();
+            for (int i = 0; i < rows.size(); i++) {
+                EditText[] rowFields = fields.get(i);
+                String segmentText = rowFields[0].getText().toString().trim();
+                if (segmentText.isEmpty()) {
+                    rowFields[0].setError("សូមបញ្ចូលអត្ថបទប្រយោគ");
+                    rowFields[0].requestFocus();
+                    return;
+                }
+                try {
+                    long start = Long.parseLong(rowFields[1].getText().toString().trim());
+                    long end = Long.parseLong(rowFields[2].getText().toString().trim());
+                    if (start < 0 || end <= start || end > Integer.MAX_VALUE) {
+                        rowFields[2].setError("ពេលបញ្ចប់ត្រូវធំជាងពេលចាប់ផ្ដើម");
+                        rowFields[2].requestFocus();
                         return;
                     }
-                    try {
-                        long start = Long.parseLong(rowFields[1].getText().toString().trim());
-                        long end = Long.parseLong(rowFields[2].getText().toString().trim());
-                        if (start < 0 || end <= start || end > Integer.MAX_VALUE) {
-                            rowFields[2].setError("ពេលបញ្ចប់ត្រូវធំជាងពេលចាប់ផ្ដើម");
-                            rowFields[2].requestFocus();
-                            return;
-                        }
-                        edited.add(new Row((int) start, (int) end, segmentText));
-                    } catch (NumberFormatException error) {
-                        rowFields[1].setError("សូមបញ្ចូលពេលវេលាជាលេខ");
-                        rowFields[1].requestFocus();
-                        return;
-                    }
+                    String speaker = speakers.get(i).getSelectedItemPosition() == 1 ? "B"
+                            : speakers.get(i).getSelectedItemPosition() == 2 ? "C" : "A";
+                    edited.add(new Row((int) start, (int) end, speaker, segmentText));
+                } catch (NumberFormatException error) {
+                    rowFields[1].setError("សូមបញ្ចូលពេលវេលាជាលេខ");
+                    rowFields[1].requestFocus();
+                    return;
                 }
-                Collections.sort(edited, Comparator.comparingInt(value -> value.startMs));
-                StringBuilder result = new StringBuilder();
-                for (Row row : edited) {
-                    result.append('[').append(row.startMs).append('-').append(row.endMs)
-                            .append("] ").append(row.text).append('\n');
-                }
-                callback.onSaved(result.toString().trim());
-                dialog.dismiss();
-            });
-        });
+            }
+            Collections.sort(edited, Comparator.comparingInt(value -> value.startMs));
+            StringBuilder result = new StringBuilder();
+            for (Row row : edited) {
+                result.append('[').append(row.startMs).append('-').append(row.endMs)
+                        .append("][speaker=").append(row.speaker).append("] ").append(row.text).append('\n');
+            }
+            callback.onSaved(result.toString().trim());
+            dialog.dismiss();
+        }));
         dialog.show();
     }
 
@@ -141,14 +134,15 @@ public final class DubTimelineEditor {
         List<Row> rows = new ArrayList<>();
         if (transcript == null) return rows;
         java.util.regex.Pattern pattern = java.util.regex.Pattern.compile(
-                "^\\s*\\[(\\d+)\\s*-\\s*(\\d+)\\]\\s*(.+?)\\s*$");
-        for (String line : transcript.split("\\r?\\n")) {
+                "^\\\\s*\\\\[(\\\\d+)\\\\s*-\\\\s*(\\\\d+)\\\\]\\\\s*(?:\\\\[speaker=([ABC])\\\\]\\\\s*)?(.+?)\\\\s*$");
+        for (String line : transcript.split("\\\\r?\\\\n")) {
             java.util.regex.Matcher matcher = pattern.matcher(line);
             if (!matcher.matches()) continue;
             try {
                 int start = Integer.parseInt(matcher.group(1));
                 int end = Integer.parseInt(matcher.group(2));
-                if (end > start) rows.add(new Row(start, end, matcher.group(3).trim()));
+                String speaker = matcher.group(3) == null ? "A" : matcher.group(3);
+                if (end > start) rows.add(new Row(start, end, speaker, matcher.group(4).trim()));
             } catch (NumberFormatException ignored) { }
         }
         return rows;
@@ -157,15 +151,11 @@ public final class DubTimelineEditor {
     private static int dp(Context context, int value) {
         return (int) (value * context.getResources().getDisplayMetrics().density + 0.5f);
     }
-
     private static final class Row {
-        final int startMs;
-        final int endMs;
-        final String text;
-        Row(int start, int end, String value) {
-            startMs = start;
-            endMs = end;
-            text = value;
+        final int startMs, endMs;
+        final String speaker, text;
+        Row(int start, int end, String speakerId, String value) {
+            startMs = start; endMs = end; speaker = speakerId; text = value;
         }
     }
 }
