@@ -59,19 +59,76 @@ public final class WavTimelineMixer {
     }
 
     /**
-     * Fits synthesized PCM to its transcript window. Linear time scaling is deliberately
-     * bounded to avoid extreme distortion; callers should surface the mismatch as an error.
-     * The operation preserves the full utterance duration but can slightly change pitch.
+     * Fits synthesized PCM to a transcript window using WSOLA-style overlap/add.
+     * Unlike sample-rate resampling, this keeps local waveform cycles near their
+     * original spacing and therefore better preserves voice pitch.
      */
     public static short[] fitToDuration(short[] input, int targetFrames) throws IOException {
         if (input == null || input.length == 0 || targetFrames <= 0) {
             throw new IOException("DUB_SEGMENT_AUDIO_INVALID");
         }
-        double scale = targetFrames / (double) input.length;
-        if (scale < 0.60 || scale > 1.67) {
+        double ratio = targetFrames / (double) input.length;
+        if (ratio < 0.60 || ratio > 1.67) {
             throw new IOException("DUB_SEGMENT_DURATION_MISMATCH");
         }
         if (input.length == targetFrames) return input;
+
+        final int window = 960;       // 40 ms at 24 kHz
+        final int overlap = window / 2;
+        final int synthesisHop = window - overlap;
+        final int search = 120;       // +/- 5 ms correlation search
+        if (input.length < window + overlap || targetFrames < window) {
+            return linearFit(input, targetFrames);
+        }
+
+        short[] output = new short[targetFrames];
+        int first = Math.min(window, targetFrames);
+        System.arraycopy(input, 0, output, 0, first);
+        double analysisHop = synthesisHop / ratio;
+
+        for (int frame = 1, outPos = synthesisHop; outPos < targetFrames;
+             frame++, outPos += synthesisHop) {
+            int maxInput = input.length - window;
+            int expected = (int) Math.round(frame * analysisHop);
+            expected = Math.max(0, Math.min(maxInput, expected));
+            int low = Math.max(0, expected - search);
+            int high = Math.min(maxInput, expected + search);
+            int best = expected;
+            double bestScore = -Double.MAX_VALUE;
+            int compare = Math.min(overlap, targetFrames - outPos);
+            for (int candidate = low; candidate <= high; candidate += 4) {
+                double dot = 0.0, aEnergy = 1.0, bEnergy = 1.0;
+                for (int j = 0; j < compare; j += 4) {
+                    double a = output[outPos + j];
+                    double b = input[candidate + j];
+                    dot += a * b;
+                    aEnergy += a * a;
+                    bEnergy += b * b;
+                }
+                double score = dot / Math.sqrt(aEnergy * bEnergy);
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = candidate;
+                }
+            }
+
+            int blend = Math.min(overlap, targetFrames - outPos);
+            for (int j = 0; j < blend; j++) {
+                double fade = (j + 1.0) / (blend + 1.0);
+                double mixed = output[outPos + j] * (1.0 - fade) + input[best + j] * fade;
+                output[outPos + j] = (short) Math.round(mixed);
+            }
+            int copyStart = outPos + overlap;
+            int sourceStart = best + overlap;
+            int copyCount = Math.min(window - overlap, targetFrames - copyStart);
+            if (copyCount > 0) {
+                System.arraycopy(input, sourceStart, output, copyStart, copyCount);
+            }
+        }
+        return output;
+    }
+
+    private static short[] linearFit(short[] input, int targetFrames) {
         short[] output = new short[targetFrames];
         double step = input.length / (double) targetFrames;
         for (int i = 0; i < targetFrames; i++) {
