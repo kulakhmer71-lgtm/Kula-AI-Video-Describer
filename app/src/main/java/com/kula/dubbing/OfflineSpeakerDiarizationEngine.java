@@ -78,14 +78,14 @@ public final class OfflineSpeakerDiarizationEngine {
         OfflineSpeakerDiarizationConfig config = new OfflineSpeakerDiarizationConfig(
                 new OfflineSpeakerSegmentationModelConfig(
                         new OfflineSpeakerSegmentationPyannoteModelConfig(
-                                segmentationModel.getAbsolutePath(), 0.1f),
+                                segmentationModel.getAbsolutePath()),
                         Math.max(1, Math.min(2, Runtime.getRuntime().availableProcessors() - 1)),
                         false, "cpu"),
                 new SpeakerEmbeddingExtractorConfig(
                         embeddingModel.getAbsolutePath(),
                         Math.max(1, Math.min(2, Runtime.getRuntime().availableProcessors() - 1)),
                         false, "cpu"),
-                new FastClusteringConfig(-1, 0.5f, true),
+                new FastClusteringConfig(-1, 0.5f),
                 0.2f, 0.5f);
 
         OfflineSpeakerDiarization diarizer = null;
@@ -99,7 +99,7 @@ public final class OfflineSpeakerDiarizationEngine {
                     long start = Math.max(0L, Math.round(segment.getStart() * 1000.0));
                     long end = Math.min(duration, Math.round(segment.getEnd() * 1000.0));
                     if (end > start) turns.add(new SpeakerTurn(start, end,
-                            Math.max(0, segment.getSpeaker()), segment.getConfidence()));
+                            Math.max(0, segment.getSpeaker()), -2.0f));
                 }
             }
             return turns;
