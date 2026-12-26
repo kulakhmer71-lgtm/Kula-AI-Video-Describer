@@ -80,4 +80,6 @@
     <string name="dub_video_save_failed">មិនអាចបើកទីតាំងរក្សាទុកវីដេអូបានទេ។</string>
     <string name="dub_video_export_missing">សូមបង្កើតសំឡេងបកប្រែខ្មែរជាមុនសិន។</string>
     <string name="dub_video_export_failed">ការបង្កើតវីដេអូ MP4 បរាជ័យ៖ %1$s</string>
+<string name="edit_timeline">កែសម្រួលពេលវេលាប្រយោគ</string>
+<string name="timeline_saved">បានរក្សាទុកការកែសម្រួលពេលវេលាប្រយោគ។</string>
 </resources>
