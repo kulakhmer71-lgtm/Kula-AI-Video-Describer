@@ -91,7 +91,6 @@ public class MainActivity extends Activity {
         selectedFile = new TextView(this);
         selectedFile.setText(R.string.no_video_selected); selectedFile.setTextSize(16);
         selectedFile.setPadding(0,pad/2,0,pad/2); root.addView(selectedFile);
-        addUnavailableMode(root,R.string.web_dubbing,R.string.web_not_ready);
         addUnavailableMode(root,R.string.live_dubbing,R.string.live_not_ready);
         status = new TextView(this);
         status.setText(R.string.status_scaffold); status.setTextSize(16);
@@ -419,7 +418,7 @@ public class MainActivity extends Activity {
                                 runOnUiThread(() -> {
                                     CharSequence old = translatedResult.getText();
                                     String updated = old.toString().equals(getString(R.string.translated_text_empty))
-                                            ? khmerText : old + "\\n" + khmerText;
+                                            ? khmerText : old + "\n" + khmerText;
                                     translatedResult.setText(updated);
                                 });
                             }
