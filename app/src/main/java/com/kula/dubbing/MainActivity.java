@@ -12,6 +12,9 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Spinner;
+import android.widget.ArrayAdapter;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import java.util.List;
 import java.util.Locale;
@@ -29,6 +32,10 @@ public class MainActivity extends Activity {
     private Button createDubbingButton;
     private Button playDubbingButton;
     private Button saveDubbingButton;
+    private TextView translatedResult;
+    private Spinner voiceSelector;
+    private SeekBar speakingRateBar;
+    private TextView speakingRateLabel;
     private String transcriptText = "";
     private java.io.File dubbedAudioFile;
     private Uri selectedVideoUri;
@@ -105,6 +112,48 @@ public class MainActivity extends Activity {
         transcriptResult.setTextIsSelectable(true);
         root.addView(transcriptResult);
 
+        TextView translatedHeading = new TextView(this);
+        translatedHeading.setText(R.string.khmer_translation_heading);
+        translatedHeading.setTextSize(20);
+        translatedHeading.setTypeface(null, android.graphics.Typeface.BOLD);
+        if (android.os.Build.VERSION.SDK_INT >= 28) translatedHeading.setAccessibilityHeading(true);
+        root.addView(translatedHeading);
+        translatedResult = new TextView(this);
+        translatedResult.setText(R.string.translated_text_empty);
+        translatedResult.setTextSize(18);
+        translatedResult.setTextIsSelectable(true);
+        root.addView(translatedResult);
+
+        TextView voiceLabel = new TextView(this);
+        voiceLabel.setText(R.string.khmer_voice_label);
+        voiceLabel.setTextSize(18);
+        root.addView(voiceLabel);
+        voiceSelector = new Spinner(this);
+        String[] voices = new String[]{"Kore","Achernar","Achird","Algenib","Algieba","Alnilam","Aoede","Autonoe","Callirrhoe","Charon","Despina","Enceladus","Erinome","Fenrir","Gacrux","Iapetus","Laomedeia","Leda","Orus","Puck","Pulcherrima","Rasalgethi","Sadachbia","Sadaltager","Schedar","Sulafat","Umbriel","Vindemiatrix","Zephyr","Zubenelgenubi"};
+        ArrayAdapter<String> voiceAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, voices);
+        voiceAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        voiceSelector.setAdapter(voiceAdapter);
+        root.addView(voiceSelector);
+
+        speakingRateLabel = new TextView(this);
+        speakingRateLabel.setText(getString(R.string.speaking_rate_value, 105));
+        speakingRateLabel.setTextSize(18);
+        root.addView(speakingRateLabel);
+        speakingRateBar = new SeekBar(this);
+        speakingRateBar.setMin(50);
+        speakingRateBar.setMax(200);
+        speakingRateBar.setProgress(105);
+        speakingRateBar.setContentDescription(getString(R.string.speaking_rate_label));
+        speakingRateBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                int value = Math.max(50, progress);
+                speakingRateLabel.setText(getString(R.string.speaking_rate_value, value));
+            }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(SeekBar seekBar) {}
+        });
+        root.addView(speakingRateBar);
+
         createDubbingButton = new Button(this);
         createDubbingButton.setText(R.string.create_khmer_dub);
         createDubbingButton.setEnabled(false);
@@ -174,6 +223,7 @@ public class MainActivity extends Activity {
         transcriptText = "";
         dubbedAudioFile = null;
         transcriptResult.setText(R.string.transcript_empty);
+        translatedResult.setText(R.string.translated_text_empty);
         playDubbingButton.setEnabled(false);
         saveDubbingButton.setEnabled(false);
         createDubbingButton.setEnabled(false);
@@ -328,14 +378,28 @@ public class MainActivity extends Activity {
                 java.io.File directory = new java.io.File(getCacheDir(), "dubbed");
                 if (!directory.exists() && !directory.mkdirs()) throw new java.io.IOException("DUB_OUTPUT_DIR_FAILED");
                 java.io.File output = new java.io.File(directory, "Kula-Dubbing-" + System.currentTimeMillis() + ".wav");
-                java.io.File result = DubFilePipeline.create(source, transcript, language, output,
-                        (current, total, stage) -> runOnUiThread(() -> {
-                            String message = getString(R.string.dub_pipeline_progress, current, total,
-                                    stage.equals("TRANSLATING") ? getString(R.string.dub_stage_translate)
-                                    : stage.equals("SYNTHESIZING") ? getString(R.string.dub_stage_speech)
-                                    : getString(R.string.dub_stage_mix));
-                            status.setText(message);
-                        }));
+                String voice = (String) voiceSelector.getSelectedItem();
+                double rate = speakingRateBar.getProgress() / 100.0;
+                java.io.File result = DubFilePipeline.create(source, transcript, language, output, voice, rate,
+                        new DubFilePipeline.Progress() {
+                            @Override public void update(int current, int total, String stage) {
+                                runOnUiThread(() -> {
+                                    String message = getString(R.string.dub_pipeline_progress, current, total,
+                                            stage.equals("TRANSLATING") ? getString(R.string.dub_stage_translate)
+                                            : stage.equals("SYNTHESIZING") ? getString(R.string.dub_stage_speech)
+                                            : getString(R.string.dub_stage_mix));
+                                    status.setText(message);
+                                });
+                            }
+                            @Override public void onTranslated(String sourceText, String khmerText) {
+                                runOnUiThread(() -> {
+                                    CharSequence old = translatedResult.getText();
+                                    String updated = old.toString().equals(getString(R.string.translated_text_empty))
+                                            ? khmerText : old + "\\n" + khmerText;
+                                    translatedResult.setText(updated);
+                                });
+                            }
+                        });
                 runOnUiThread(() -> {
                     dubbedAudioFile = result;
                     status.setText(R.string.dub_pipeline_complete);
