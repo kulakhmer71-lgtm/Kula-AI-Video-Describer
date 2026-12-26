@@ -9,13 +9,16 @@ import java.util.regex.Pattern;
 
 /** Segment-preserving file dubbing: translate each ASR timestamp, synthesize Khmer, then mix. */
 public final class DubFilePipeline {
-    public interface Progress { void update(int current, int total, String stage); }
+    public interface Progress {
+        void update(int current, int total, String stage);
+        default void onTranslated(String source, String khmer) {}
+    }
     private static final Pattern SEGMENT = Pattern.compile("^\\s*\\[(\\d+)\\s*-\\s*(\\d+)\\]\\s*(.+?)\\s*$");
 
     private DubFilePipeline() {}
 
     public static File create(File originalPcm16k, String transcript, String sourceLanguage,
-                              File output, Progress progress) throws Exception {
+                              File output, String voiceName, double speakingRate, Progress progress) throws Exception {
         List<Segment> segments = parse(transcript);
         if (segments.isEmpty()) throw new Exception("DUB_NO_TIMESTAMPED_SEGMENTS");
         CloudDubbingClient cloud = new CloudDubbingClient();
@@ -26,9 +29,10 @@ public final class DubFilePipeline {
             Segment segment = segments.get(i);
             if (progress != null) progress.update(i + 1, total, "TRANSLATING");
             String khmer = cloud.translate(segment.text, sourceLanguage);
+            if (progress != null) progress.onTranslated(segment.text, khmer);
             if (progress != null) progress.update(i + 1, total, "SYNTHESIZING");
-            byte[] wav = cloud.synthesizeKhmer(khmer, "Kore",
-                    "Speak naturally in Khmer. Match the emotional tone of the source without adding words.");
+            byte[] wav = cloud.synthesizeKhmer(khmer, voiceName, 
+                    "Speak naturally in Khmer. Match the emotional tone of the source without adding words.", speakingRate);
             File clipFile = File.createTempFile("kula_tts_", ".wav", output.getParentFile());
             try {
                 try (FileOutputStream stream = new FileOutputStream(clipFile)) { stream.write(wav); }
