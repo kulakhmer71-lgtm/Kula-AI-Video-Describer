@@ -3,7 +3,6 @@ package com.kula.dubbing;
 import android.app.Application;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.appcheck.FirebaseAppCheck;
-import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory;
 
 /** Initializes Firebase App Check before any protected cloud request is made. */
 public final class KulaDubbingApplication extends Application {
@@ -12,9 +11,7 @@ public final class KulaDubbingApplication extends Application {
         try {
             FirebaseApp firebaseApp = FirebaseApp.initializeApp(this);
             if (firebaseApp != null) {
-                FirebaseAppCheck.getInstance(firebaseApp)
-                        .installAppCheckProviderFactory(
-                                PlayIntegrityAppCheckProviderFactory.getInstance());
+                AppCheckProviderInstaller.install(FirebaseAppCheck.getInstance(firebaseApp));
             }
         } catch (RuntimeException ignored) {
             // A missing google-services.json must not prevent offline features
