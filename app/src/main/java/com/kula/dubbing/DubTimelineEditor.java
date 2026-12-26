@@ -1,6 +1,9 @@
 package com.kula.dubbing;
 
 import android.app.AlertDialog;
+import android.media.MediaPlayer;
+import android.os.Handler;
+import android.os.Looper;
 import android.content.Context;
 import android.text.InputType;
 import android.view.Gravity;
@@ -15,13 +18,15 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.io.File;
+import java.io.IOException;
 
 /** Accessible manual timeline editor with explicit speaker labels A/B/C. */
 public final class DubTimelineEditor {
     public interface Callback { void onSaved(String transcript); }
     private DubTimelineEditor() {}
 
-    public static void show(Context context, String transcript, Callback callback) {
+    public static void show(Context context, String transcript, File sourceAudio, Callback callback) {
         List<Row> rows = parse(transcript);
         if (rows.isEmpty()) {
             new AlertDialog.Builder(context).setMessage("មិនមានប្រយោគដែលមានពេលវេលាត្រឹមត្រូវសម្រាប់កែទេ។")
@@ -38,6 +43,9 @@ public final class DubTimelineEditor {
         content.addView(help);
         List<EditText[]> fields = new ArrayList<>();
         List<Spinner> speakers = new ArrayList<>();
+        final MediaPlayer[] previewPlayer = new MediaPlayer[1];
+        final Handler previewHandler = new Handler(Looper.getMainLooper());
+        final Runnable[] stopPreview = new Runnable[1];
         String[] speakerLabels = new String[]{"A — អ្នកនិយាយទី១", "B — អ្នកនិយាយទី២", "C — អ្នកនិយាយទី៣"};
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);
@@ -72,6 +80,49 @@ public final class DubTimelineEditor {
             endParams.leftMargin = dp(context, 8);
             times.addView(end, endParams);
             content.addView(times);
+            Button preview = new Button(context);
+            preview.setText("ស្តាប់សំឡេងដើមតាមប្រយោគនេះ");
+            preview.setContentDescription("ចាក់សំឡេងដើមពីពេលចាប់ផ្ដើមដល់ពេលបញ្ចប់ សម្រាប់ប្រយោគទី " + (i + 1));
+            preview.setEnabled(sourceAudio != null && sourceAudio.isFile());
+            preview.setOnClickListener(v -> {
+                long from;
+                long to;
+                try {
+                    from = Long.parseLong(start.getText().toString().trim());
+                    to = Long.parseLong(end.getText().toString().trim());
+                    if (from < 0 || to <= from) throw new NumberFormatException();
+                } catch (NumberFormatException error) {
+                    start.setError("សូមពិនិត្យពេលវេលា");
+                    end.setError("ពេលបញ្ចប់ត្រូវធំជាងពេលចាប់ផ្ដើម");
+                    return;
+                }
+                releasePreview(previewPlayer, previewHandler, stopPreview);
+                MediaPlayer player = new MediaPlayer();
+                previewPlayer[0] = player;
+                try {
+                    player.setDataSource(sourceAudio.getAbsolutePath());
+                    player.setOnPreparedListener(mp -> {
+                        if (previewPlayer[0] != mp) return;
+                        mp.seekTo((int) Math.min(from, Integer.MAX_VALUE));
+                        mp.start();
+                        Runnable stopper = () -> {
+                            if (previewPlayer[0] == mp) releasePreview(previewPlayer, previewHandler, stopPreview);
+                        };
+                        stopPreview[0] = stopper;
+                        previewHandler.postDelayed(stopper, Math.max(1L, to - from));
+                    });
+                    player.setOnErrorListener((mp, what, extra) -> {
+                        if (previewPlayer[0] == mp) releasePreview(previewPlayer, previewHandler, stopPreview);
+                        return true;
+                    });
+                    player.prepareAsync();
+                } catch (IOException | IllegalStateException error) {
+                    releasePreview(previewPlayer, previewHandler, stopPreview);
+                    new AlertDialog.Builder(context).setMessage("មិនអាចចាក់សំឡេងដើមសម្រាប់ប្រយោគនេះបានទេ។")
+                            .setPositiveButton(android.R.string.ok, null).show();
+                }
+            });
+            content.addView(preview);
             fields.add(new EditText[]{text, start, end});
         }
         ScrollView scroll = new ScrollView(context);
@@ -79,6 +130,7 @@ public final class DubTimelineEditor {
         scroll.addView(content);
         AlertDialog dialog = new AlertDialog.Builder(context).setTitle("កែអត្ថបទ ពេលវេលា និងអ្នកនិយាយ")
                 .setView(scroll).setNegativeButton("បោះបង់", null).setPositiveButton("រក្សាទុក", null).create();
+        dialog.setOnDismissListener(ignored -> releasePreview(previewPlayer, previewHandler, stopPreview));
         dialog.setOnShowListener(ignored -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             List<Row> edited = new ArrayList<>();
             for (int i = 0; i < rows.size(); i++) {
@@ -116,6 +168,18 @@ public final class DubTimelineEditor {
             dialog.dismiss();
         }));
         dialog.show();
+    }
+
+    private static void releasePreview(MediaPlayer[] playerRef, Handler handler, Runnable[] stopRef) {
+        if (stopRef[0] != null) handler.removeCallbacks(stopRef[0]);
+        stopRef[0] = null;
+        MediaPlayer old = playerRef[0];
+        playerRef[0] = null;
+        if (old != null) {
+            try { if (old.isPlaying()) old.stop(); } catch (IllegalStateException ignored) { }
+            try { old.reset(); } catch (IllegalStateException ignored) { }
+            old.release();
+        }
     }
 
     private static EditText timeField(Context context, String hint, int value, String description) {
