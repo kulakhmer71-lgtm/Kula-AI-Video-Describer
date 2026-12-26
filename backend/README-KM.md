@@ -94,7 +94,11 @@ Gemini 3.8 TTS គាំទ្រ multi-speaker dialogue ពីរតួអង�
 
 **ចំណុចសំខាន់៖** rate limit ក្នុង memory នេះជាការការពារបន្ថែមប៉ុណ្ណោះ មិនមែន global/distributed quota ទេ។ ត្រូវកំណត់ Google Cloud quotas, Firebase App Check enforcement, billing budget alerts និង monitoring មុន production។
 
-**ស្ថានភាព Android client៖** client បច្ចុប្បន្ននៅមិនទាន់ភ្ជាប់ Firebase Authentication និង Firebase App Check SDK ដើម្បីផ្ញើ ID token និង App Check token ទេ។ ដូច្នេះ បន្ទាប់ពី deploy ការហៅ cloud ពី APK បច្ចុប្បន្ននឹងមិនអាចឆ្លងការផ្ទៀងផ្ទាត់បានឡើយ រហូតដល់បញ្ចប់ការភ្ជាប់ SDK និង Firebase app configuration។ នេះជាការរារាំងដោយចេតនា ដើម្បីកុំឱ្យមាន endpoint ដែលមិនបានការពារ។
+**ស្ថានភាព Android client៖** បានបន្ថែម Firebase Authentication និង App Check SDK ទៅ Android រួចហើយ។ កម្មវិធីនឹងបង្កើត Anonymous Firebase user ដោយស្វ័យប្រវត្តិ ហើយផ្ញើ Firebase ID token តាម `Authorization: Bearer` និង App Check token តាម `X-Firebase-AppCheck` ក្នុងរាល់ callable request។ អ្នកប្រើមិនចាំបាច់ចុះឈ្មោះ ឬបញ្ចូលព័ត៌មានផ្ទាល់ខ្លួនទេ។
+
+- Debug build ប្រើ Firebase App Check Debug Provider សម្រាប់ការសាកល្បង។ ត្រូវចុះឈ្មោះ debug token ដែល SDK បង្ហាញក្នុង logcat នៅ Firebase Console។ កុំចែករំលែក ឬ commit debug token ទៅ GitHub។
+- Release build ប្រើ Play Integrity provider។ ត្រូវចុះឈ្មោះ app ក្នុង Firebase App Check និងកំណត់ Play Integrity/ស្នាមម្រាមដៃ signing certificate ត្រឹមត្រូវ។
+- Firebase Android app configuration (`google-services.json`) និង Firebase project មិនទាន់មានក្នុង repository ទេ។ ដូច្នេះ Firebase SDK នឹងមិន initialize ហើយ Cloud calls នឹងត្រឡប់សារ `FIREBASE_NOT_CONFIGURED` រហូតដល់បង្កើត project និងបន្ថែម config file។
 
 - កុំដាក់ API keys ឬ service-account credentials ក្នុង APK/GitHub។
 - បើក Anonymous Authentication (ឬជ្រើសរើសវិធី sign-in ដែលមានសុវត្ថិភាពជាងនេះ) និងចុះឈ្មោះ Android app ក្នុង Firebase App Check ដោយប្រើ Play Integrity សម្រាប់ production។
