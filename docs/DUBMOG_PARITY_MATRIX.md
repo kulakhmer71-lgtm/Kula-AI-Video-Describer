@@ -4,6 +4,10 @@ Date: 2026-12-26
 Reference: inspected APK bundle `com.dubmog.app_2.3.13.zip` and JADX 1.5.7 output.  
 Rule: a feature is not marked complete merely because a label or button exists. "Implemented" requires working Kula code; "verified" requires an end-to-end test. Unknown details remain unknown until source/resource evidence or direct reference-app observation resolves them.
 
+## Current parity count (2026-12-26)
+
+Five major DubMog workflows are in scope: Live Voice, Dub Another App, Dub Website, Dub a File, and DubTheater. Dub a File is partially implemented; DubTheater now has a working entry route into the file/transcription/editor flow but is not a complete independent theater workspace. The other three workflows remain unimplemented beyond honest launcher/status entries. Therefore **all five workflows still have parity work remaining**, with File and Theater having partial foundations. The 81-entry language catalogue is implemented and covered by unit tests; exact picker interaction parity and physical-device accessibility still require verification.
+
 ## Language catalogue and picker
 
 | Requirement | DubMog evidence | Kula status | Verification / gap |
@@ -22,7 +26,7 @@ Rule: a feature is not marked complete merely because a label or button exists. 
 | Dub Another App | `SystemDubService` and strings describe system/media capture and foreground service stages. | Home route exists; no working capture service. | Rebuild service lifecycle and media capture; map permissions, audio focus, start/stop and failure states; device-test supported apps. |
 | Dub Website | Website dubbing workflow appears in reference resources. | Home route exists; no working browser/media pipeline. | Inspect exact web workflow and controls; implement supported browser/media capture; test navigation, playback and interruption. |
 | Dub a File | Reference translation callable `proxyTranslate`, TTS callable `proxyTTS`, audio processing and export stages. | Partial pipeline exists: file import, audio extraction, Whisper ASR, cloud client interface, Khmer TTS interface, mixing and WAV/MP4 export code. | Backend is not deployed; no confirmed Khmer audio; no device validation; speaker diarization and duration-aware alignment are missing. |
-| DubTheater | Reference strings describe imported video, language selection, timing adjustment and export. | No complete independent DubTheater workflow yet; a basic manual transcript timing editor is connected to file dubbing. | Reconstruct its screens and controls from source/resources; implement independent workflow, playback seek, full segment timing/text editing, and export; compare against reference. |
+| DubTheater | Reference strings describe imported video, language selection, timing adjustment and export. | Partial: the home-screen DubTheater entry now launches the file workflow in theater mode; after transcription it opens the manual editor for segment text, start/end time, and speaker A/B/C, then returns to dubbing/export. | Still missing a dedicated theater workspace, timeline playback/seek synchronization, waveform or track view, richer segment navigation, and end-to-end comparison against the reference. |
 
 ## File dubbing pipeline parity
 
