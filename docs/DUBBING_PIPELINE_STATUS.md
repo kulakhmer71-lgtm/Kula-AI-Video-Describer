@@ -63,3 +63,8 @@ The backend is currently source-only and has not been deployed because no Fireba
 ## Per-job request cost protection
 
 The file dubbing pipeline now memoizes identical source-text translation requests and identical Khmer speech requests within a single dubbing job. A repeated translation line is sent to Gemini only once per source-language/text pair; repeated identical Khmer text is synthesized only once per text/voice/style/rate combination. The cache is memory-only, is discarded when the job ends, limits translations to 512 entries, and limits cached WAV audio to 8 MiB total (2 MiB per clip). Larger audio responses are used normally but are not cached. This reduces duplicate billable requests without changing the selected Gemini models, voice, speaking-rate, or TTS workflow. It is not a price estimate or a global quota; Firebase billing alerts and backend-wide quotas are still required.
+
+
+## Streaming audio timeline mixer
+
+The WAV timeline mixer now writes the 24 kHz output in bounded 4,096-frame chunks. It reads only the matching source-audio window for each chunk and mixes overlapping Khmer voice clips into that window. It no longer allocates a full-length source PCM array and a full-duration float mix array at the same time. The output remains 24 kHz mono PCM16 WAV, with original-audio and voice gains preserved. JVM tests cover source duration/sample alignment and voice overlay. Device profiling with long recordings and multiple simultaneous clips is still required; the 10-minute duration limit remains.
