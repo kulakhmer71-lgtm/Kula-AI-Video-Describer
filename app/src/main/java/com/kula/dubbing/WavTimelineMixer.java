@@ -141,6 +141,28 @@ public final class WavTimelineMixer {
         return output;
     }
 
+    /** Reads and validates duration without loading the complete PCM payload into memory. */
+    public static long durationMs(File file, int expectedRate) throws IOException {
+        if (file == null || !file.isFile()) throw new IOException("DUB_SOURCE_WAV_NOT_FOUND");
+        try (RandomAccessFile in = new RandomAccessFile(file, "r")) {
+            if (in.length() < 44) throw new IOException("DUB_WAV_TOO_SHORT");
+            byte[] header = new byte[44];
+            in.readFully(header);
+            ByteBuffer h = ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN);
+            if (header[0] != 'R' || header[1] != 'I' || header[2] != 'F' || header[3] != 'F'
+                    || header[8] != 'W' || header[9] != 'A' || header[10] != 'V' || header[11] != 'E'
+                    || h.getShort(20) != 1 || h.getShort(22) != 1
+                    || h.getInt(24) != expectedRate || h.getShort(34) != 16) {
+                throw new IOException("DUB_WAV_FORMAT_UNSUPPORTED");
+            }
+            long payloadBytes = in.length() - 44;
+            if (payloadBytes <= 0 || (payloadBytes & 1) != 0 || h.getInt(40) != payloadBytes) {
+                throw new IOException("DUB_WAV_DATA_INVALID");
+            }
+            return (payloadBytes / 2L) * 1000L / expectedRate;
+        }
+    }
+
     public static short[] readPcm16Mono(File file, int expectedRate) throws IOException {
         try (RandomAccessFile in = new RandomAccessFile(file, "r")) {
             if (in.length() < 44) throw new IOException("DUB_WAV_TOO_SHORT");
