@@ -8,6 +8,7 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 
 /**
  * Kula-owned Firebase callable client. The proxyTTS method follows the
@@ -84,6 +85,12 @@ public final class CloudDubbingClient implements TtsEngine {
             connection.setReadTimeout(function.equals("proxyTTS") ? 130000 : 70000);
             connection.setDoOutput(true);
             connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            // Firebase callable protocol: Firebase Auth ID token + App Check token.
+            // Token acquisition is awaited here; callers must use a worker thread.
+            for (Map.Entry<String, String> header
+                    : FirebaseCloudSecurity.authorizationHeaders().entrySet()) {
+                connection.setRequestProperty(header.getKey(), header.getValue());
+            }
             JSONObject envelope = new JSONObject();
             envelope.put("data", data);
             byte[] body = envelope.toString().getBytes(StandardCharsets.UTF_8);
