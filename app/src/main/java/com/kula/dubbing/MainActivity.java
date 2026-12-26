@@ -554,6 +554,9 @@ public class MainActivity extends Activity {
         saveDubVideoButton.setEnabled(false);
         status.setText(R.string.dub_pipeline_starting);
         status.announceForAccessibility(getString(R.string.dub_pipeline_starting));
+        // Tie this cloud job to the exact file/language selection that started it.
+        // Selecting another file or source language increments workflowGeneration.
+        final long jobGeneration = workflowGeneration;
         java.io.File source = normalizedAudioFile;
         String transcript = transcriptText;
         String language = selectedLanguage.translationCode;
@@ -579,6 +582,7 @@ public class MainActivity extends Activity {
                         new DubFilePipeline.Progress() {
                             @Override public void update(int current, int total, String stage) {
                                 runOnUiThread(() -> {
+                                    if (jobGeneration != workflowGeneration) return;
                                     String message = getString(R.string.dub_pipeline_progress, current, total,
                                             stage.equals("TRANSLATING") ? getString(R.string.dub_stage_translate)
                                             : stage.equals("SYNTHESIZING") ? getString(R.string.dub_stage_speech)
@@ -588,6 +592,7 @@ public class MainActivity extends Activity {
                             }
                             @Override public void onTranslated(String sourceText, String khmerText) {
                                 runOnUiThread(() -> {
+                                    if (jobGeneration != workflowGeneration) return;
                                     CharSequence old = translatedResult.getText();
                                     String updated = old.toString().equals(getString(R.string.translated_text_empty))
                                             ? khmerText : old + "\n" + khmerText;
@@ -597,6 +602,13 @@ public class MainActivity extends Activity {
                         });
                 }
                 runOnUiThread(() -> {
+                    if (jobGeneration != workflowGeneration || source != normalizedAudioFile) {
+                        // The user selected a different source while this job was running.
+                        // Do not expose an output generated from the previous selection.
+                        //noinspection ResultOfMethodCallIgnored
+                        result.delete();
+                        return;
+                    }
                     dubbedAudioFile = result;
                     status.setText(R.string.dub_pipeline_complete);
                     status.announceForAccessibility(getString(R.string.dub_pipeline_complete));
@@ -607,6 +619,7 @@ public class MainActivity extends Activity {
                 });
             } catch (Exception e) {
                 runOnUiThread(() -> {
+                    if (jobGeneration != workflowGeneration || source != normalizedAudioFile) return;
                     String reason = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
                     status.setText(getString(R.string.dub_pipeline_failed, reason));
                     status.announceForAccessibility(status.getText());
