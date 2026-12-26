@@ -134,8 +134,8 @@ public final class DubTimelineEditor {
         List<Row> rows = new ArrayList<>();
         if (transcript == null) return rows;
         java.util.regex.Pattern pattern = java.util.regex.Pattern.compile(
-                "^\\\\s*\\\\[(\\\\d+)\\\\s*-\\\\s*(\\\\d+)\\\\]\\\\s*(?:\\\\[speaker=([ABC])\\\\]\\\\s*)?(.+?)\\\\s*$");
-        for (String line : transcript.split("\\\\r?\\\\n")) {
+                "^\\s*\\[(\\d+)\\s*-\\s*(\\d+)\\]\\s*(?:\\[speaker=([ABC])\\]\\s*)?(.+?)\\s*$");
+        for (String line : transcript.split("\\r?\\n")) {
             java.util.regex.Matcher matcher = pattern.matcher(line);
             if (!matcher.matches()) continue;
             try {
