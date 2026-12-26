@@ -37,6 +37,8 @@ public class MainActivity extends Activity {
     private Button saveDubVideoButton;
     private TextView translatedResult;
     private Spinner voiceSelector;
+    private Spinner speakerBVoiceSelector;
+    private Spinner speakerCVoiceSelector;
     private Spinner originalAudioMixSelector;
     private SeekBar speakingRateBar;
     private TextView speakingRateLabel;
@@ -155,6 +157,28 @@ public class MainActivity extends Activity {
         voiceAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         voiceSelector.setAdapter(voiceAdapter);
         root.addView(voiceSelector);
+
+        TextView speakerBLabel = new TextView(this);
+        speakerBLabel.setText("សំឡេងសម្រាប់អ្នកនិយាយ B");
+        speakerBLabel.setTextSize(18);
+        root.addView(speakerBLabel);
+        speakerBVoiceSelector = new Spinner(this);
+        ArrayAdapter<String> speakerBAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, voices);
+        speakerBAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        speakerBVoiceSelector.setAdapter(speakerBAdapter);
+        speakerBVoiceSelector.setSelection(2);
+        root.addView(speakerBVoiceSelector);
+
+        TextView speakerCLabel = new TextView(this);
+        speakerCLabel.setText("សំឡេងសម្រាប់អ្នកនិយាយ C");
+        speakerCLabel.setTextSize(18);
+        root.addView(speakerCLabel);
+        speakerCVoiceSelector = new Spinner(this);
+        ArrayAdapter<String> speakerCAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, voices);
+        speakerCAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        speakerCVoiceSelector.setAdapter(speakerCAdapter);
+        speakerCVoiceSelector.setSelection(6);
+        root.addView(speakerCVoiceSelector);
 
         TextView mixLabel = new TextView(this);
         mixLabel.setText(R.string.original_audio_mix_label);
@@ -460,7 +484,9 @@ public class MainActivity extends Activity {
                 java.io.File directory = new java.io.File(getCacheDir(), "dubbed");
                 if (!directory.exists() && !directory.mkdirs()) throw new java.io.IOException("DUB_OUTPUT_DIR_FAILED");
                 java.io.File output = new java.io.File(directory, "Kula-Dubbing-" + System.currentTimeMillis() + ".wav");
-                java.io.File result = DubFilePipeline.create(source, transcript, language, output, voice, rate, originalGain, voiceGain,
+                java.io.File result = DubFilePipeline.create(source, transcript, language, output,
+                        new String[]{voice, (String) speakerBVoiceSelector.getSelectedItem(), (String) speakerCVoiceSelector.getSelectedItem()},
+                        rate, originalGain, voiceGain,
                         new DubFilePipeline.Progress() {
                             @Override public void update(int current, int total, String stage) {
                                 runOnUiThread(() -> {
