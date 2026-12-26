@@ -1,6 +1,9 @@
 package com.kula.dubbing;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.view.View;
@@ -8,19 +11,34 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import com.google.firebase.FirebaseApp;
+import com.google.firebase.appcheck.FirebaseAppCheck;
+import com.google.firebase.appcheck.AppCheckToken;
+
 import java.io.File;
 import java.io.FileOutputStream;
 
-/** Small, accessible end-to-end check for Firebase AI Logic translation and Khmer speech. */
+/** Accessible Firebase AI Logic and App Check diagnostics for debug builds. */
 public final class FirebaseDiagnosticsActivity extends Activity {
     private TextView status;
     private TextView translation;
+    private TextView debugToken;
     private Button testButton;
+    private Button getTokenButton;
+    private Button copyTokenButton;
     private MediaPlayer player;
-    private File audioFile;
 
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    private TextView makeHeading(String value) {
+        TextView view = new TextView(this);
+        view.setText(value);
+        view.setTextSize(20);
+        view.setTypeface(null, android.graphics.Typeface.BOLD);
+        if (android.os.Build.VERSION.SDK_INT >= 28) view.setAccessibilityHeading(true);
+        return view;
     }
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -30,15 +48,51 @@ public final class FirebaseDiagnosticsActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(20), dp(24), dp(20), dp(24));
 
-        TextView title = new TextView(this);
-        title.setText("តេស្ត Firebase និងសំឡេងខ្មែរ");
+        TextView title = makeHeading("តេស្ត Firebase និង App Check");
         title.setTextSize(24);
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
-        if (android.os.Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
         root.addView(title);
 
+        TextView appCheckInfo = new TextView(this);
+        appCheckInfo.setTextSize(18);
+        appCheckInfo.setPadding(0, dp(12), 0, dp(12));
+        if (BuildConfig.DEBUG) {
+            appCheckInfo.setText("នេះជាកំណែ Debug។ ចុចប៊ូតុងខាងក្រោម ដើម្បីបង្កើត ឬយក Debug App Check Token ពីឧបករណ៍នេះ។");
+        } else {
+            appCheckInfo.setText("នេះជាកំណែ Release។ Debug Token មិនត្រូវបានបង្ហាញក្នុងកំណែនេះទេ។");
+        }
+        root.addView(appCheckInfo);
+
+        getTokenButton = new Button(this);
+        getTokenButton.setText("បង្ហាញ Debug Token");
+        getTokenButton.setAllCaps(false);
+        getTokenButton.setEnabled(BuildConfig.DEBUG);
+        getTokenButton.setOnClickListener(v -> fetchDebugToken());
+        root.addView(getTokenButton);
+
+        debugToken = new TextView(this);
+        debugToken.setTextSize(16);
+        debugToken.setTextIsSelectable(true);
+        debugToken.setPadding(0, dp(12), 0, dp(12));
+        debugToken.setText("មិនទាន់បានស្នើសុំ Token ទេ។");
+        debugToken.setContentDescription("Firebase App Check Debug Token");
+        root.addView(debugToken);
+
+        copyTokenButton = new Button(this);
+        copyTokenButton.setText("ចម្លង Debug Token");
+        copyTokenButton.setAllCaps(false);
+        copyTokenButton.setEnabled(false);
+        copyTokenButton.setOnClickListener(v -> copyDebugToken());
+        root.addView(copyTokenButton);
+
+        TextView privacy = new TextView(this);
+        privacy.setTextSize(16);
+        privacy.setPadding(0, dp(8), 0, dp(20));
+        privacy.setText("សុវត្ថិភាព៖ Token នេះជាកូដសម្ងាត់សម្រាប់ឧបករណ៍ Debug របស់អ្នក។ សូមដាក់វាតែក្នុង Firebase Console → App Check → Debug tokens។ កុំផ្ញើវាទៅអ្នកដទៃ ឬដាក់ក្នុង GitHub។");
+        root.addView(privacy);
+
+        root.addView(makeHeading("តេស្ត Gemini និងសំឡេងខ្មែរ"));
         TextView explanation = new TextView(this);
-        explanation.setText("តេស្តនេះនឹងផ្ញើប្រយោគខ្លីមួយទៅ Gemini Developer API ដើម្បីបកប្រែជាភាសាខ្មែរ បន្ទាប់មកបង្កើត និងចាក់សំឡេងខ្មែរ។ ត្រូវការអ៊ីនធឺណិត និង Firebase AI Logic ដែលបានរៀបចំរួច។");
+        explanation.setText("តេស្តនេះនឹងផ្ញើប្រយោគខ្លីមួយទៅ Gemini Developer API ដើម្បីបកប្រែជាភាសាខ្មែរ បន្ទាប់មកបង្កើត និងចាក់សំឡេងខ្មែរ។ ត្រូវការអ៊ីនធឺណិត។");
         explanation.setTextSize(18);
         explanation.setPadding(0, dp(12), 0, dp(20));
         root.addView(explanation);
@@ -58,14 +112,7 @@ public final class FirebaseDiagnosticsActivity extends Activity {
                 : "រកមិនឃើញ Firebase App Configuration។ សូមពិនិត្យ google-services.json។");
         root.addView(status);
 
-        TextView resultHeading = new TextView(this);
-        resultHeading.setText("លទ្ធផលបកប្រែ");
-        resultHeading.setTextSize(20);
-        resultHeading.setTypeface(null, android.graphics.Typeface.BOLD);
-        if (android.os.Build.VERSION.SDK_INT >= 28) resultHeading.setAccessibilityHeading(true);
-        resultHeading.setPadding(0, dp(16), 0, dp(8));
-        root.addView(resultHeading);
-
+        root.addView(makeHeading("លទ្ធផលបកប្រែ"));
         translation = new TextView(this);
         translation.setTextSize(20);
         translation.setTextIsSelectable(true);
@@ -79,6 +126,56 @@ public final class FirebaseDiagnosticsActivity extends Activity {
         root.addView(back);
 
         setContentView(root);
+    }
+
+    private void fetchDebugToken() {
+        if (!BuildConfig.DEBUG) {
+            debugToken.setText("Debug Token មានសម្រាប់កំណែ Debug ប៉ុណ្ណោះ។");
+            return;
+        }
+        getTokenButton.setEnabled(false);
+        debugToken.setText("កំពុងស្នើសុំ Debug Token ពី Firebase App Check...");
+        debugToken.announceForAccessibility(debugToken.getText());
+        try {
+            FirebaseApp app = FirebaseApp.getInstance();
+            FirebaseAppCheck.getInstance(app).getAppCheckToken(false)
+                    .addOnSuccessListener(this, (AppCheckToken token) -> {
+                        String value = token == null ? null : token.getToken();
+                        if (value == null || value.trim().isEmpty()) {
+                            debugToken.setText("Firebase បានឆ្លើយតប ប៉ុន្តែ Token ទទេ។");
+                            copyTokenButton.setEnabled(false);
+                        } else {
+                            debugToken.setText(value);
+                            copyTokenButton.setEnabled(true);
+                            debugToken.announceForAccessibility("បានទទួល Debug Token។ អ្នកអាចចុចប៊ូតុងចម្លង Token។");
+                        }
+                        getTokenButton.setEnabled(true);
+                    })
+                    .addOnFailureListener(this, error -> {
+                        String message = error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage();
+                        debugToken.setText("មិនអាចទទួល Debug Token បានទេ៖ " + message);
+                        debugToken.announceForAccessibility(debugToken.getText());
+                        copyTokenButton.setEnabled(false);
+                        getTokenButton.setEnabled(true);
+                    });
+        } catch (Exception error) {
+            String message = error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage();
+            debugToken.setText("មិនអាចទទួល Debug Token បានទេ៖ " + message);
+            getTokenButton.setEnabled(true);
+        }
+    }
+
+    private void copyDebugToken() {
+        CharSequence value = debugToken.getText();
+        if (value == null || value.length() < 20 || value.toString().contains(" ")) {
+            debugToken.announceForAccessibility("មិនមាន Token ត្រឹមត្រូវសម្រាប់ចម្លងទេ។");
+            return;
+        }
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard != null) {
+            clipboard.setPrimaryClip(ClipData.newPlainText("Firebase App Check Debug Token", value));
+            debugToken.announceForAccessibility("បានចម្លង Debug Token។ សូមបិទភ្ជាប់វាក្នុង Firebase Console។");
+        }
     }
 
     private void runTest() {
@@ -127,7 +224,6 @@ public final class FirebaseDiagnosticsActivity extends Activity {
 
     private void playTestAudio(File file) {
         releasePlayer();
-        audioFile = file;
         try {
             player = new MediaPlayer();
             player.setDataSource(file.getAbsolutePath());
