@@ -194,6 +194,12 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle(R.string.source_language_title)
             .setSingleChoiceItems(labels,selected,(dialog,which)->{
                 selectedLanguage=languages.get(which); updateLanguageButton();
+                transcriptText = "";
+                transcriptResult.setText(R.string.transcript_empty);
+                translatedResult.setText(R.string.translated_text_empty);
+                createDubbingButton.setEnabled(false);
+                playDubbingButton.setEnabled(false);
+                saveDubbingButton.setEnabled(false);
                 status.setText(getString(R.string.source_language_changed,selectedLanguage.displayName()));
                 refreshAsrControls();
                 dialog.dismiss();
@@ -336,6 +342,7 @@ public class MainActivity extends Activity {
                 String transcript = OfflineWhisperEngine.transcribeWav(wav, model, language);
                 runOnUiThread(() -> {
                     transcriptText = transcript.trim();
+                    translatedResult.setText(R.string.translated_text_empty);
                     transcriptResult.setText(transcriptText.isEmpty()
                             ? getString(R.string.transcript_no_speech) : transcriptText);
                     status.setText(R.string.asr_transcription_complete);
@@ -373,13 +380,14 @@ public class MainActivity extends Activity {
         java.io.File source = normalizedAudioFile;
         String transcript = transcriptText;
         String language = selectedLanguage.translationCode;
+        String voice = (String) voiceSelector.getSelectedItem();
+        double rate = speakingRateBar.getProgress() / 100.0;
+        translatedResult.setText(R.string.translated_text_empty);
         new Thread(() -> {
             try {
                 java.io.File directory = new java.io.File(getCacheDir(), "dubbed");
                 if (!directory.exists() && !directory.mkdirs()) throw new java.io.IOException("DUB_OUTPUT_DIR_FAILED");
                 java.io.File output = new java.io.File(directory, "Kula-Dubbing-" + System.currentTimeMillis() + ".wav");
-                String voice = (String) voiceSelector.getSelectedItem();
-                double rate = speakingRateBar.getProgress() / 100.0;
                 java.io.File result = DubFilePipeline.create(source, transcript, language, output, voice, rate,
                         new DubFilePipeline.Progress() {
                             @Override public void update(int current, int total, String stage) {
