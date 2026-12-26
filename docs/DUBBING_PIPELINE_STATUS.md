@@ -14,7 +14,7 @@ The reference APK analysis confirms a file path with speech recognition, transla
 6. Send each translated segment to `proxyTTS` with Khmer locale, selected voice, style, and speaking rate.
 7. Verify the returned WAV data and place each Khmer clip at its Whisper start timestamp.
 8. Mix Khmer narration with the original audio using the selected mode: muted original (0% original / 92% Khmer), equal mix (55% / 55%), or reduced original (20% / 92%).
-9. Play the result in-app or export it as a WAV file.
+9. Play the dubbed audio in-app or export it as a WAV file. An MP4 export path now encodes the mixed WAV to AAC and remuxes that audio with the original compressed video track, preserving video samples without re-encoding.
 
 ## Current implementation status
 
@@ -32,7 +32,7 @@ The reference APK analysis confirms a file path with speech recognition, transla
 | Khmer voice selection | 30 prebuilt voice choices exposed in UI | Khmer pronunciation/voice quality test pending |
 | Speaking-rate control | UI slider (50%-200%, default 105%) passed to backend style instruction | Perceived rate control needs audio test |
 | Translated Khmer text display | Implemented per segment | UI/TalkBack device test pending |
-| Playback and WAV export | Implemented in source | Device test pending |
+| Playback and WAV export | Implemented in source | Device test pending |\n| MP4 export | AAC encode plus original video-track remux implemented; supports AVC, HEVC, and MPEG-4 Visual video tracks | CI build and physical-device playback/export test pending |
 | Live Voice | Not implemented yet | Requires a separate live session/streaming pipeline |
 | Speaker diarization and automatic per-speaker voice assignment | Not implemented | Requires a dedicated diarization/validation stage |
 | Multi-minute file chunking | Not implemented; current ASR pass limit is five minutes | Pending |
@@ -56,5 +56,5 @@ The backend is currently source-only and has not been deployed because no Fireba
 - The multilingual Whisper model and Khmer-specialized model have different intended roles; both require real-device accuracy and performance checks.
 - Segment timing is preserved at the ASR start timestamp. Current mixing does not time-stretch long translated speech to force it inside the original segment duration; later speech can overlap. A duration-aware alignment pass is still required.
 - The current mixer uses the user's selected single Khmer voice for all segments. It does not yet identify individual speakers or maintain different voices per person. The UI exposes the file-dubbing workflow and a clearly marked Live Voice placeholder; the redundant web-dubbing placeholder was removed.
-- The current output is a dubbed WAV track with original audio mixed underneath. It is not yet muxed back into the original video container.
+- The app can export the mixed WAV as a separate audio file or create an MP4 by encoding the mixed audio to AAC and copying the original supported video track without re-encoding. MP4 compatibility, rotation metadata, duration alignment, and playback still require physical-device tests. Unsupported video codecs are rejected rather than silently re-encoded.
 - No feature should be described as device-verified until tested on physical Android hardware with TalkBack.
