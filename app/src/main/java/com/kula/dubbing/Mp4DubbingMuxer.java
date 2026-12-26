@@ -64,9 +64,13 @@ public final class Mp4DubbingMuxer {
             if (input.length() <= 44) throw new IOException("MP4_DUB_WAV_EMPTY");
             byte[] header = new byte[44];
             input.readFully(header);
+            java.nio.ByteBuffer wavHeader = java.nio.ByteBuffer.wrap(header)
+                    .order(java.nio.ByteOrder.LITTLE_ENDIAN);
             if (header[0] != 'R' || header[1] != 'I' || header[2] != 'F' || header[3] != 'F'
-                    || header[8] != 'W' || header[9] != 'A' || header[10] != 'V' || header[11] != 'E') {
-                throw new IOException("MP4_DUB_WAV_INVALID");
+                    || header[8] != 'W' || header[9] != 'A' || header[10] != 'V' || header[11] != 'E'
+                    || wavHeader.getShort(20) != 1 || wavHeader.getShort(22) != CHANNELS
+                    || wavHeader.getInt(24) != SAMPLE_RATE || wavHeader.getShort(34) != 16) {
+                throw new IOException("MP4_DUB_WAV_FORMAT_UNSUPPORTED");
             }
             MediaFormat format = MediaFormat.createAudioFormat(AAC_MIME, SAMPLE_RATE, CHANNELS);
             format.setInteger(MediaFormat.KEY_AAC_PROFILE, android.media.MediaCodecInfo.CodecProfileLevel.AACObjectLC);
@@ -93,8 +97,10 @@ public final class Mp4DubbingMuxer {
                         if (inputBuffer == null) throw new IOException("AAC_ENCODER_INPUT_NULL");
                         inputBuffer.clear();
                         int bytes = 0;
-                        while (bytes < pcm.length) {
-                            int count = input.read(pcm, bytes, pcm.length - bytes);
+                        int inputLimit = Math.min(pcm.length, inputBuffer.remaining()) & ~1;
+                        if (inputLimit <= 0) throw new IOException("AAC_ENCODER_INPUT_BUFFER_TOO_SMALL");
+                        while (bytes < inputLimit) {
+                            int count = input.read(pcm, bytes, inputLimit - bytes);
                             if (count < 0) break;
                             bytes += count;
                         }
@@ -231,16 +237,18 @@ public final class Mp4DubbingMuxer {
                     || video.getSampleTime() <= audio.getSampleTime());
             MediaExtractor selected = takeVideo ? video : audio;
             int destinationTrack = takeVideo ? outVideoTrack : outAudioTrack;
-            long sampleSizeLong = selected.getSampleSize();
-            if (sampleSizeLong < 0) {
-                if (takeVideo) videoDone = true; else audioDone = true;
-                continue;
+            int read;
+            // getSampleSize() exists only from API 28. Grow the read buffer when
+            // older Android releases encounter a sample larger than its capacity.
+            while (true) {
+                buffer.clear();
+                read = selected.readSampleData(buffer, 0);
+                if (read < 0 || read < buffer.capacity()) break;
+                if (buffer.capacity() >= 32 * 1024 * 1024) {
+                    throw new IOException("MP4_SAMPLE_TOO_LARGE");
+                }
+                buffer = ByteBuffer.allocate(buffer.capacity() * 2);
             }
-            if (sampleSizeLong > Integer.MAX_VALUE) throw new IOException("MP4_SAMPLE_TOO_LARGE");
-            int sampleSize = (int) sampleSizeLong;
-            if (sampleSize > buffer.capacity()) buffer = ByteBuffer.allocate(sampleSize);
-            buffer.clear();
-            int read = selected.readSampleData(buffer, 0);
             if (read < 0) {
                 if (takeVideo) videoDone = true; else audioDone = true;
                 continue;
