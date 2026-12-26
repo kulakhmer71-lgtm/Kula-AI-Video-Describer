@@ -30,6 +30,8 @@ public final class OfflineSpeakerDiarizationEngine {
             "https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/resolve/9403a69/model.int8.onnx";
     private static final String EMBEDDING_URL =
             "https://huggingface.co/csukuangfj/speaker-embedding-models/resolve/3b5eb92/3dspeaker_speech_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx";
+    private static final String SEGMENTATION_SHA256 =
+            "d582f4b4c6b48205de7e0643c57df0df5615a3c176189be3fc461e9d18827b5d";
     private static final String EMBEDDING_SHA256 =
             "f1ee61be04000b50392a63442e5dd9feaea7e81dddd494d3647cf1c3d88a1498";
     private static final int SAMPLE_RATE = 16000;
@@ -48,9 +50,10 @@ public final class OfflineSpeakerDiarizationEngine {
         }
         File segmentation = new File(directory, "segmentation.onnx");
         File embedding = new File(directory, "embedding.onnx");
-        if (!isPlausible(segmentation, 1L * 1024L * 1024L, 2L * 1024L * 1024L)) {
+        if (!isPlausible(segmentation, 1L * 1024L * 1024L, 2L * 1024L * 1024L)
+                || !SEGMENTATION_SHA256.equals(sha256(segmentation))) {
             download(SEGMENTATION_URL, segmentation, 1L * 1024L * 1024L,
-                    2L * 1024L * 1024L, null, progress, "DOWNLOADING_SEGMENTATION");
+                    2L * 1024L * 1024L, SEGMENTATION_SHA256, progress, "DOWNLOADING_SEGMENTATION");
         }
         if (!isPlausible(embedding, 35L * 1024L * 1024L, 45L * 1024L * 1024L)
                 || !EMBEDDING_SHA256.equals(sha256(embedding))) {
@@ -67,7 +70,9 @@ public final class OfflineSpeakerDiarizationEngine {
         long duration = WavTimelineMixer.durationMs(wavFile, SAMPLE_RATE);
         if (duration > MAX_AUDIO_MS) throw new IOException("DIARIZATION_AUDIO_EXCEEDS_10_MINUTES");
         if (!isPlausible(segmentationModel, 1L * 1024L * 1024L, 2L * 1024L * 1024L)
-                || !isPlausible(embeddingModel, 35L * 1024L * 1024L, 45L * 1024L * 1024L)) {
+                || !SEGMENTATION_SHA256.equals(sha256(segmentationModel))
+                || !isPlausible(embeddingModel, 35L * 1024L * 1024L, 45L * 1024L * 1024L)
+                || !EMBEDDING_SHA256.equals(sha256(embeddingModel))) {
             throw new IOException("DIARIZATION_MODELS_NOT_READY");
         }
 
