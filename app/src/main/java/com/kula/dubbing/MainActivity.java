@@ -46,6 +46,7 @@ public class MainActivity extends Activity {
     private java.io.File selectedAsrModel;
     private volatile long lastModelProgressMb = -1;
     private LanguageCatalog.LanguageOption selectedLanguage;
+    private boolean selectedMediaIsVideo;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -64,21 +65,24 @@ public class MainActivity extends Activity {
         intro.setText(R.string.home_intro); intro.setTextSize(18);
         intro.setPadding(0,pad/2,0,pad); root.addView(intro);
 
+        addStepHeading(root, R.string.dub_step_1);
         sourceLanguageButton = new Button(this);
         updateLanguageButton();
         sourceLanguageButton.setOnClickListener(v -> showLanguagePicker());
         root.addView(sourceLanguageButton);
 
         Button chooseVideo = new Button(this);
-        chooseVideo.setText(R.string.choose_video);
+        chooseVideo.setText(R.string.choose_media);
         chooseVideo.setOnClickListener(v -> openVideoPicker()); root.addView(chooseVideo);
 
+        addStepHeading(root, R.string.dub_step_2);
         extractAudioButton = new Button(this);
         extractAudioButton.setText(R.string.extract_audio);
         extractAudioButton.setEnabled(false);
         extractAudioButton.setOnClickListener(v -> extractSelectedAudio());
         root.addView(extractAudioButton);
 
+        addStepHeading(root, R.string.dub_step_3);
         downloadAsrButton = new Button(this);
         downloadAsrButton.setText(R.string.download_asr_model);
         downloadAsrButton.setOnClickListener(v -> downloadSelectedAsrModel());
@@ -100,6 +104,7 @@ public class MainActivity extends Activity {
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         root.addView(status);
 
+        addStepHeading(root, R.string.dub_step_4);
         TextView transcriptHeading = new TextView(this);
         transcriptHeading.setText(R.string.transcript_heading);
         transcriptHeading.setTextSize(20);
@@ -114,6 +119,7 @@ public class MainActivity extends Activity {
         transcriptResult.setTextIsSelectable(true);
         root.addView(transcriptResult);
 
+        addStepHeading(root, R.string.dub_step_5);
         TextView translatedHeading = new TextView(this);
         translatedHeading.setText(R.string.khmer_translation_heading);
         translatedHeading.setTextSize(20);
@@ -126,6 +132,7 @@ public class MainActivity extends Activity {
         translatedResult.setTextIsSelectable(true);
         root.addView(translatedResult);
 
+        addStepHeading(root, R.string.dub_step_6);
         TextView voiceLabel = new TextView(this);
         voiceLabel.setText(R.string.khmer_voice_label);
         voiceLabel.setTextSize(18);
@@ -168,6 +175,7 @@ public class MainActivity extends Activity {
         });
         root.addView(speakingRateBar);
 
+        addStepHeading(root, R.string.dub_step_7);
         createDubbingButton = new Button(this);
         createDubbingButton.setText(R.string.create_khmer_dub);
         createDubbingButton.setEnabled(false);
@@ -196,6 +204,20 @@ public class MainActivity extends Activity {
         scroll.addView(root);
         setContentView(scroll);
         refreshAsrControls();
+    }
+
+    private void addStepHeading(LinearLayout parent, int textResource) {
+        TextView heading = new TextView(this);
+        heading.setText(textResource);
+        heading.setTextSize(20);
+        heading.setTypeface(null, android.graphics.Typeface.BOLD);
+        heading.setPadding(0, dp(18), 0, dp(8));
+        if (android.os.Build.VERSION.SDK_INT >= 28) heading.setAccessibilityHeading(true);
+        parent.addView(heading);
+    }
+
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
 
     private void updateLanguageButton() {
@@ -229,7 +251,9 @@ public class MainActivity extends Activity {
 
     private void openVideoPicker() {
         Intent intent=new Intent(Intent.ACTION_OPEN_DOCUMENT);
-        intent.addCategory(Intent.CATEGORY_OPENABLE); intent.setType("video/*");
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"video/*", "audio/*"});
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
         try{startActivityForResult(intent,REQUEST_VIDEO);}
         catch(Exception e){status.setText(R.string.file_picker_unavailable);}
@@ -252,6 +276,8 @@ public class MainActivity extends Activity {
         if(requestCode!=REQUEST_VIDEO||resultCode!=RESULT_OK||data==null||data.getData()==null)return;
         Uri uri=data.getData();
         selectedVideoUri = uri;
+        String selectedMime = getContentResolver().getType(uri);
+        selectedMediaIsVideo = selectedMime != null && selectedMime.toLowerCase(Locale.ROOT).startsWith("video/");
         normalizedAudioFile = null;
         transcriptText = "";
         dubbedAudioFile = null;
@@ -265,7 +291,7 @@ public class MainActivity extends Activity {
         try{getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);}
         catch(SecurityException ignored){}
         String name=getDisplayName(uri),duration=getVideoDuration(uri);
-        selectedFile.setText(getString(R.string.selected_video,name,duration));
+        selectedFile.setText(getString(R.string.selected_media,name,duration));
         status.setText(R.string.video_selected_not_processed);
         status.announceForAccessibility(getString(R.string.video_selected_announcement,name));
     }
@@ -446,7 +472,7 @@ public class MainActivity extends Activity {
                     status.announceForAccessibility(getString(R.string.dub_pipeline_complete));
                     playDubbingButton.setEnabled(true);
                     saveDubbingButton.setEnabled(true);
-                    saveDubVideoButton.setEnabled(selectedVideoUri != null);
+                    saveDubVideoButton.setEnabled(selectedMediaIsVideo);
                     createDubbingButton.setEnabled(true);
                 });
             } catch (Exception e) {
