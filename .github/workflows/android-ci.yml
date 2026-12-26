@@ -42,6 +42,8 @@ jobs:
           curl --fail --location --retry 3 \
             https://github.com/ggml-org/whisper.cpp/archive/96ec4d9823e9d0211944172da35f9f29134af990.tar.gz \
             | tar -xz --strip-components=1 -C app/src/main/cpp/third_party/whisper.cpp
+      - name: Run JVM unit tests
+        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest
       - name: Build debug APK
         env:
           ORG_GRADLE_PROJECT_KULA_FUNCTIONS_BASE_URL: ${{ secrets.KULA_FUNCTIONS_BASE_URL }}
