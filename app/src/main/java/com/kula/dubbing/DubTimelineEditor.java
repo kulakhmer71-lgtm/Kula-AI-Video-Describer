@@ -34,7 +34,7 @@ public final class DubTimelineEditor {
         int pad = dp(context, 16);
         content.setPadding(pad, pad, pad, pad);
         TextView help = new TextView(context);
-        help.setText("កែពេលចាប់ផ្ដើម និងពេលបញ្ចប់របស់ប្រយោគនីមួយៗ ជាមីលីវិនាទី។ ការកែនេះមិនមែនជាការស្គាល់អ្នកនិយាយស្វ័យប្រវត្តិទេ។");
+        help.setText("កែពេលចាប់ផ្ដើមរបស់ប្រយោគនីមួយៗ ជាមីលីវិនាទី។ ពេលបញ្ចប់បង្ហាញជាព័ត៌មានយោងប៉ុណ្ណោះនៅជំនាន់នេះ។ ការកែនេះមិនមែនជាការស្គាល់អ្នកនិយាយស្វ័យប្រវត្តិទេ។");
         help.setTextSize(16);
         content.addView(help);
 
@@ -50,13 +50,16 @@ public final class DubTimelineEditor {
             LinearLayout times = new LinearLayout(context);
             times.setOrientation(LinearLayout.HORIZONTAL);
             EditText start = timeField(context, "ចាប់ផ្ដើម (ms)", row.startMs);
-            EditText end = timeField(context, "បញ្ចប់ (ms)", row.endMs);
+            TextView end = new TextView(context);
+            end.setText("បញ្ចប់៖ " + row.endMs + " ms");
+            end.setTextSize(15);
+            end.setGravity(android.view.Gravity.CENTER_VERTICAL);
             times.addView(start, new LinearLayout.LayoutParams(0, dp(context, 56), 1));
             LinearLayout.LayoutParams endParams = new LinearLayout.LayoutParams(0, dp(context, 56), 1);
             endParams.leftMargin = dp(context, 8);
             times.addView(end, endParams);
             content.addView(times);
-            fields.add(new EditText[]{start, end});
+            fields.add(new EditText[]{start});
         }
 
         ScrollView scroll = new ScrollView(context);
@@ -74,13 +77,13 @@ public final class DubTimelineEditor {
                 for (int i = 0; i < rows.size(); i++) {
                     try {
                         long start = Long.parseLong(fields.get(i)[0].getText().toString().trim());
-                        long end = Long.parseLong(fields.get(i)[1].getText().toString().trim());
-                        if (start < 0 || end <= start || end > Integer.MAX_VALUE) {
-                            fields.get(i)[1].setError("ពេលបញ្ចប់ត្រូវធំជាងពេលចាប់ផ្ដើម");
-                            fields.get(i)[1].requestFocus();
+                        if (start < 0 || start > Integer.MAX_VALUE) {
+                            fields.get(i)[0].setError("ពេលចាប់ផ្ដើមមិនត្រឹមត្រូវ");
+                            fields.get(i)[0].requestFocus();
                             return;
                         }
-                        edited.add(new Row((int) start, (int) end, rows.get(i).text));
+                        Row old = rows.get(i);
+                        edited.add(new Row((int) start, old.endMs, old.text));
                     } catch (NumberFormatException error) {
                         fields.get(i)[0].setError("សូមបញ្ចូលពេលវេលាជាលេខ");
                         fields.get(i)[0].requestFocus();
