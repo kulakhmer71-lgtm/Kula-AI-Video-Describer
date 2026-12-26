@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "658363126696",
+    "project_id": "kula-dubbing",
+    "storage_bucket": "kula-dubbing.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:658363126696:android:bda6f5c80b4be0d5d8039d",
+        "android_client_info": {
+          "package_name": "com.kula.dubbing"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCXDRbPxYFz-H9XCfyDLkSWX_fPbtCd1Nw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
