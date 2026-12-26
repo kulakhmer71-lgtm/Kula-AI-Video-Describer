@@ -86,8 +86,18 @@ Gemini 3.8 TTS គាំទ្រ multi-speaker dialogue ពីរតួអង�
 
 ## សុវត្ថិភាព និងដែនកំណត់
 
+បានបន្ថែមការការពារទៅក្នុង callable functions រួច៖
+- `enforceAppCheck: true` សម្រាប់ទាំង `proxyTTS` និង `proxyTranslate`។ Request ដែលគ្មាន App Check token ត្រឹមត្រូវ នឹងត្រូវបដិសេធមុនចូល handler។
+- ត្រូវមាន Firebase Authentication user (`request.auth.uid`) មុនអាចប្រើ cloud functions។
+- មាន burst limit ក្នុងមួយ function instance៖ Translation 60 requests/minute និង TTS 30 requests/minute ក្នុងមួយ user។
+- `maxInstances` ត្រូវបានកំណត់ត្រឹម 2 សម្រាប់ function នីមួយៗ។
+
+**ចំណុចសំខាន់៖** rate limit ក្នុង memory នេះជាការការពារបន្ថែមប៉ុណ្ណោះ មិនមែន global/distributed quota ទេ។ ត្រូវកំណត់ Google Cloud quotas, Firebase App Check enforcement, billing budget alerts និង monitoring មុន production។
+
+**ស្ថានភាព Android client៖** client បច្ចុប្បន្ននៅមិនទាន់ភ្ជាប់ Firebase Authentication និង Firebase App Check SDK ដើម្បីផ្ញើ ID token និង App Check token ទេ។ ដូច្នេះ បន្ទាប់ពី deploy ការហៅ cloud ពី APK បច្ចុប្បន្ននឹងមិនអាចឆ្លងការផ្ទៀងផ្ទាត់បានឡើយ រហូតដល់បញ្ចប់ការភ្ជាប់ SDK និង Firebase app configuration។ នេះជាការរារាំងដោយចេតនា ដើម្បីកុំឱ្យមាន endpoint ដែលមិនបានការពារ។
+
 - កុំដាក់ API keys ឬ service-account credentials ក្នុង APK/GitHub។
-- កំណត់ Firebase App Check, authentication, quota និង rate limits មុនបើកប្រើជាសាធារណៈ។
+- បើក Anonymous Authentication (ឬជ្រើសរើសវិធី sign-in ដែលមានសុវត្ថិភាពជាងនេះ) និងចុះឈ្មោះ Android app ក្នុង Firebase App Check ដោយប្រើ Play Integrity សម្រាប់ production។
 - កំណត់ budget alerts និង max instances; Cloud APIs អាចគិតថ្លៃតាមការប្រើប្រាស់។
 - Cloud Functions callable endpoints គឺ request/response; Live Voice ត្រូវការស្រទាប់ streaming/WebSocket ដាច់ដោយឡែក។
 - ការគាំទ្រភាសាខ្មែរតាមឯកសារម៉ូដែលមិនជំនួសការសាកល្បងសំឡេងជាក់ស្តែងទេ។ ត្រូវសាកល្បងការបញ្ចេញសំឡេងខ្មែរ និងគុណភាពមុនចេញ APK សម្រាប់អ្នកប្រើ។
