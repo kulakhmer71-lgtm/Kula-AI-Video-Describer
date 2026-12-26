@@ -489,6 +489,65 @@ public class MainActivity extends Activity {
         catch (Exception e) { status.setText(R.string.dub_save_failed); }
     }
 
+
+    private void saveDubbedVideo() {
+        if (dubbedAudioFile == null || !dubbedAudioFile.isFile() || selectedVideoUri == null) return;
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("video/mp4");
+        intent.putExtra(Intent.EXTRA_TITLE, "Kula-Dubbing-Khmer.mp4");
+        try { startActivityForResult(intent, REQUEST_SAVE_VIDEO); }
+        catch (Exception e) { status.setText(R.string.dub_video_save_failed); }
+    }
+
+    private void exportDubbedVideo(Uri destination) {
+        if (selectedVideoUri == null || dubbedAudioFile == null || !dubbedAudioFile.isFile()) {
+            status.setText(R.string.dub_video_export_missing);
+            return;
+        }
+        final Uri sourceUri = selectedVideoUri;
+        final java.io.File wav = dubbedAudioFile;
+        saveDubVideoButton.setEnabled(false);
+        status.setText(R.string.dub_video_exporting);
+        status.announceForAccessibility(getString(R.string.dub_video_exporting));
+        new Thread(() -> {
+            java.io.File output = null;
+            try {
+                java.io.File directory = new java.io.File(getCacheDir(), "dubbed");
+                if (!directory.exists() && !directory.mkdirs()) {
+                    throw new java.io.IOException("MP4_OUTPUT_DIRECTORY_FAILED");
+                }
+                output = new java.io.File(directory, "Kula-Dubbing-" + System.currentTimeMillis() + ".mp4");
+                Mp4DubbingMuxer.create(this, sourceUri, wav, output);
+                try (java.io.InputStream input = new java.io.FileInputStream(output);
+                     java.io.OutputStream stream = getContentResolver().openOutputStream(destination, "w")) {
+                    if (stream == null) throw new java.io.IOException("MP4_SAVE_STREAM_UNAVAILABLE");
+                    byte[] buffer = new byte[65536];
+                    int count;
+                    while ((count = input.read(buffer)) != -1) stream.write(buffer, 0, count);
+                    stream.flush();
+                }
+                runOnUiThread(() -> {
+                    status.setText(R.string.dub_video_saved);
+                    status.announceForAccessibility(getString(R.string.dub_video_saved));
+                    saveDubVideoButton.setEnabled(true);
+                });
+            } catch (Exception e) {
+                final String reason = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                runOnUiThread(() -> {
+                    status.setText(getString(R.string.dub_video_export_failed, reason));
+                    status.announceForAccessibility(status.getText());
+                    saveDubVideoButton.setEnabled(true);
+                });
+            } finally {
+                if (output != null && output.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    output.delete();
+                }
+            }
+        }, "KulaMp4Export").start();
+    }
+
     private void copyDubToUri(Uri destination) {
         new Thread(() -> {
             try (java.io.InputStream input = new java.io.FileInputStream(dubbedAudioFile);
