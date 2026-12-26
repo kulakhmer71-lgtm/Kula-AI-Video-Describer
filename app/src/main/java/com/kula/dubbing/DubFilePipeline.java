@@ -13,12 +13,12 @@ public final class DubFilePipeline {
         void update(int current, int total, String stage);
         default void onTranslated(String source, String khmer) {}
     }
-    private static final Pattern SEGMENT = Pattern.compile("^\\s*\\[(\\d+)\\s*-\\s*(\\d+)\\]\\s*(.+?)\\s*$");
+    private static final Pattern SEGMENT = Pattern.compile("^\\s*\\[(\\d+)\\s*-\\s*(\\d+)\\]\\s*(?:\\[speaker=([ABC])\\]\\s*)?(.+?)\\s*$");
 
     private DubFilePipeline() {}
 
     public static File create(File originalPcm16k, String transcript, String sourceLanguage,
-                              File output, String voiceName, double speakingRate, float originalGain, float voiceGain, Progress progress) throws Exception {
+                              File output, String[] speakerVoices, double speakingRate, float originalGain, float voiceGain, Progress progress) throws Exception {
         List<Segment> segments = parse(transcript);
         if (segments.isEmpty()) throw new Exception("DUB_NO_TIMESTAMPED_SEGMENTS");
         CloudDubbingClient cloud = new CloudDubbingClient();
@@ -31,6 +31,8 @@ public final class DubFilePipeline {
             String khmer = cloud.translate(segment.text, sourceLanguage);
             if (progress != null) progress.onTranslated(segment.text, khmer);
             if (progress != null) progress.update(i + 1, total, "SYNTHESIZING");
+            String voiceName = speakerVoices != null && speakerVoices.length > speakerIndex(segment.speakerId)
+                    ? speakerVoices[speakerIndex(segment.speakerId)] : (speakerVoices == null || speakerVoices.length == 0 ? "Kore" : speakerVoices[0]);
             byte[] wav = cloud.synthesizeKhmer(khmer, voiceName, 
                     "Speak naturally in Khmer. Match the emotional tone of the source without adding words.", speakingRate);
             File clipFile = File.createTempFile("kula_tts_", ".wav", output.getParentFile());
@@ -55,16 +57,25 @@ public final class DubFilePipeline {
             try {
                 int start = Integer.parseInt(matcher.group(1));
                 int end = Integer.parseInt(matcher.group(2));
-                String text = matcher.group(3).trim();
-                if (end > start && !text.isEmpty()) result.add(new Segment(start, end, text));
+                String speaker = matcher.group(3) == null ? "A" : matcher.group(3);
+                String text = matcher.group(4).trim();
+                if (end > start && !text.isEmpty()) result.add(new Segment(start, end, speaker, text));
             } catch (NumberFormatException ignored) {}
         }
         return result;
     }
 
+    private static int speakerIndex(String speakerId) {
+        if ("B".equals(speakerId)) return 1;
+        if ("C".equals(speakerId)) return 2;
+        return 0;
+    }
+
     private static final class Segment {
         final int startMs, endMs;
-        final String text;
-        Segment(int start, int end, String value) { startMs = start; endMs = end; text = value; }
+        final String speakerId, text;
+        Segment(int start, int end, String speaker, String value) {
+            startMs = start; endMs = end; speakerId = speaker; text = value;
+        }
     }
 }
