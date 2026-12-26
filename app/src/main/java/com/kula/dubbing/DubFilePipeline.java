@@ -39,7 +39,10 @@ public final class DubFilePipeline {
             try {
                 try (FileOutputStream stream = new FileOutputStream(clipFile)) { stream.write(wav); }
                 short[] pcm = WavTimelineMixer.readPcm16Mono(clipFile, 24000);
-                clips.add(new WavTimelineMixer.Clip(segment.startMs, pcm));
+                int targetFrames = Math.max(1, (segment.endMs - segment.startMs) * 24);
+                short[] fitted = WavTimelineMixer.fitToDuration(pcm, targetFrames);
+                clips.add(new WavTimelineMixer.Clip(segment.startMs,
+                        segment.endMs - segment.startMs, fitted));
             } finally {
                 clipFile.delete();
             }
