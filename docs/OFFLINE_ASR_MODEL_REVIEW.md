@@ -1,7 +1,7 @@
 # Offline ASR Model Review
 
 ## Purpose
-Choose an offline speech-recognition runtime for Kula Dubbing without bundling large model weights inside the APK. Keep the 81-item source-language picker separate from verified provider/model coverage.
+Choose an offline speech-recognition runtime for Kula Dubbing without bundling large model weights inside the APK. Keep the 81-item source-language picker separate from the set of language IDs accepted by the pinned recognizer and from languages whose accuracy has been device-verified.
 
 ## Runtime integrated: whisper.cpp
 - Upstream project: https://github.com/ggml-org/whisper.cpp
@@ -9,7 +9,7 @@ Choose an offline speech-recognition runtime for Kula Dubbing without bundling l
 - Project license: MIT; attribution and notice are in `THIRD_PARTY_NOTICES.md`.
 - Android NDK/CMake build is configured for arm64-v8a and armeabi-v7a.
 - GitHub Actions fetches the pinned source archive during the build; the full upstream source is not copied into this repository.
-- JNI bridge and Java adapter have been added. Physical-device inference and UI integration remain unverified.
+- JNI bridge and Java adapter are connected to the visible file-dubbing flow. Physical-device inference and TalkBack UI validation remain unverified.
 - Upstream Android sample and build approach: https://github.com/ggml-org/whisper.cpp/tree/v1.9.6/examples/whisper.android
 - It accepts 16 kHz, mono, 16-bit PCM WAV input in its CLI workflow; Android integration must convert/extract audio into the model's required PCM representation.
 - Upstream recommends tiny/base model sizes for Android.
@@ -29,9 +29,9 @@ Choose an offline speech-recognition runtime for Kula Dubbing without bundling l
 2. Java adapter reads the normalized 16 kHz mono PCM16 WAV and passes floating-point samples to native inference.
 3. Model downloader supports the multilingual base Q5_1 model and Khmer-specialized base Q5_1 model. Downloads are stored in app-private storage and SHA-256 verified before installation.
 4. Model weights are not bundled in the APK; the APK stays small and models are downloaded separately.
-5. Current single-pass adapter limit is five minutes. Long-file chunking, resumable downloads, TalkBack progress UI, and model selection UI remain to be implemented.
-6. The 81-item picker is not equivalent to 81 validated ASR languages. Unsupported recognizer codes must be blocked and tested individually.
-7. Timestamps are returned by Whisper. Speaker diarization and per-speaker gender/voice assignment remain separate, unimplemented capabilities.
+5. The adapter processes audio in 30-second windows with 2-second overlap and can handle multi-minute recordings; the file dubbing preflight currently caps source audio at 10 minutes. Physical-device memory and processing-time measurements remain pending.
+6. The language catalogue maps 78 of its 81 entries to language IDs present in the pinned Whisper.cpp v1.9.6 runtime. Regional variants share the engine language ID where appropriate; Filipino maps to `tl`, Javanese to `jw`, and Norwegian Bokmål to `no`. Akan, Kinyarwanda, and Zulu remain visible but are unavailable in this recognizer build. This mapping is engine-level availability, not proof of acceptable recognition quality for every language.
+7. Timestamps are returned by Whisper. Speaker diarization and per-speaker gender/voice assignment remain separate capabilities and are not implemented automatically.
 
 ## Release gates
 - Pin an upstream whisper.cpp release/commit and record its license and notices.
@@ -42,4 +42,4 @@ Choose an offline speech-recognition runtime for Kula Dubbing without bundling l
 - Until those tests pass, status remains candidate/unknown, not supported.
 
 ## Current status
-The native runtime bridge, WAV-to-float adapter, and checksum-verified on-demand model downloader are in source. CI must pass the NDK build, then inference must be tested on a physical Android device. ASR is not yet connected to the visible Dub a File workflow, and no Khmer transcription result has been device-verified.
+The native runtime bridge, WAV-to-float adapter, checksum-verified on-demand model downloader, long-file chunking, and visible Dub a File integration are in source. The language catalogue now enables 78 engine-recognized entries. CI and JVM mapping tests are the first validation layer; real-device inference, per-language quality, Khmer accuracy, memory use, and TalkBack behavior remain unverified.
