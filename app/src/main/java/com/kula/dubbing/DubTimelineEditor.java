@@ -176,6 +176,8 @@ public final class DubTimelineEditor {
                     return;
                 }
                 releasePreview(previewPlayer, previewHandler, stopPreview);
+                playAll.setEnabled(true);
+                stopAll.setEnabled(false);
                 MediaPlayer player = new MediaPlayer();
                 previewPlayer[0] = player;
                 try {
