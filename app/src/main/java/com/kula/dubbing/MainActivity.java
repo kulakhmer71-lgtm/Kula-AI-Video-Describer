@@ -30,6 +30,7 @@ public class MainActivity extends Activity {
     private Button downloadAsrButton;
     private Button transcribeButton;
     private TextView transcriptResult;
+    private Button editTimelineButton;
     private Button createDubbingButton;
     private Button playDubbingButton;
     private Button saveDubbingButton;
@@ -118,6 +119,17 @@ public class MainActivity extends Activity {
         transcriptResult.setPadding(0, pad / 2, 0, pad);
         transcriptResult.setTextIsSelectable(true);
         root.addView(transcriptResult);
+        editTimelineButton = new Button(this);
+        editTimelineButton.setText(R.string.edit_timeline);
+        editTimelineButton.setEnabled(false);
+        editTimelineButton.setOnClickListener(v -> DubTimelineEditor.show(this, transcriptText, edited -> {
+            transcriptText = edited;
+            transcriptResult.setText(edited);
+            createDubbingButton.setEnabled(!edited.isEmpty());
+            status.setText(R.string.timeline_saved);
+            status.announceForAccessibility(getString(R.string.timeline_saved));
+        }));
+        root.addView(editTimelineButton);
 
         addStepHeading(root, R.string.dub_step_5);
         TextView translatedHeading = new TextView(this);
@@ -280,6 +292,7 @@ public class MainActivity extends Activity {
         selectedMediaIsVideo = selectedMime != null && selectedMime.toLowerCase(Locale.ROOT).startsWith("video/");
         normalizedAudioFile = null;
         transcriptText = "";
+        editTimelineButton.setEnabled(false);
         dubbedAudioFile = null;
         transcriptResult.setText(R.string.transcript_empty);
         translatedResult.setText(R.string.translated_text_empty);
@@ -396,6 +409,7 @@ public class MainActivity extends Activity {
                 String transcript = OfflineWhisperEngine.transcribeWav(wav, model, language);
                 runOnUiThread(() -> {
                     transcriptText = transcript.trim();
+                    editTimelineButton.setEnabled(!transcriptText.isEmpty());
                     translatedResult.setText(R.string.translated_text_empty);
                     transcriptResult.setText(transcriptText.isEmpty()
                             ? getString(R.string.transcript_no_speech) : transcriptText);
