@@ -28,7 +28,7 @@ public final class CloudDubbingClient implements TtsEngine {
         JSONObject data = new JSONObject();
         data.put("text", text);
         data.put("targetLanguage", "km");
-        data.put("engine", "cloud-translation-v3");
+        data.put("engine", "gemini-3.8-flash");
         if (sourceLanguage != null && !sourceLanguage.trim().isEmpty()) {
             data.put("sourceLanguage", sourceLanguage.trim());
         }
@@ -81,7 +81,7 @@ public final class CloudDubbingClient implements TtsEngine {
             connection = (HttpURLConnection) new URL(baseUrl + "/" + function).openConnection();
             connection.setRequestMethod("POST");
             connection.setConnectTimeout(20000);
-            connection.setReadTimeout(function.equals("proxyTTS") ? 130000 : 70000);
+            connection.setReadTimeout(function.equals("proxyTTS") ? 260000 : 100000);
             connection.setDoOutput(true);
             connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
             // Firebase callable protocol: Firebase Auth ID token + App Check token.

@@ -10,8 +10,8 @@ The reference APK analysis confirms a file path with speech recognition, transla
 2. Decode its first audio track to 16 kHz, mono, PCM16 WAV.
 3. Run the pinned whisper.cpp native runtime with a downloaded model.
 4. Keep Whisper segment start/end timestamps in the transcript.
-5. Send each segment to Kula's `proxyTranslate` callable with a selected source-language code, target Khmer, and the explicit `cloud-translation-v3` adapter.
-6. Send each translated segment to `proxyTTS` with Khmer locale, selected voice, style, and speaking rate.
+5. Send each segment to Kula's `proxyTranslate` callable using Gemini 3.8 Flash, a selected source-language code, and target Khmer.
+6. Send each translated segment to `proxyTTS` using Gemini 3.8 Flash TTS with Khmer locale, selected voice, style, and speaking rate.
 7. Verify the returned WAV data, then fit each Khmer clip to its Whisper start/end window with WSOLA overlap/add, preserving pitch more effectively than resampling. Ratios outside 0.60x–1.67x are rejected.
 8. Mix Khmer narration with the original audio using the selected mode: muted original (0% original / 92% Khmer), equal mix (55% / 55%), or reduced original (20% / 92%).
 9. Play the dubbed audio in-app or export it as a WAV file. An MP4 export path now encodes the mixed WAV to AAC and remuxes that audio with the original compressed video track, preserving video samples without re-encoding.
@@ -26,8 +26,8 @@ The reference APK analysis confirms a file path with speech recognition, transla
 | Offline Whisper JNI runtime | Integrated, pinned source | CI build succeeded on run 51867323261; physical-device inference pending |
 | On-demand multilingual and Khmer model download | Implemented with SHA-256 checks | Download and inference test pending |
 | Timestamped segment transcription | Implemented in native adapter | Real audio accuracy test pending |
-| Cloud segment translation | Client and callable adapter implemented | Firebase deployment and live API test pending |
-| Khmer TTS WAV generation | Client and callable adapter implemented | Firebase deployment and actual Khmer audio test pending |
+| Gemini 3.8 Flash segment translation | Client and callable adapter implemented | Firebase deployment and live API test pending |
+| Gemini 3.8 Flash TTS WAV generation | Client and callable adapter implemented | Firebase deployment and actual Khmer audio test pending |
 | Timeline placement and original-audio mixing | Start/end-aware clip placement and three selectable modes implemented in source: muted (0%/92%), equal (55%/55%), reduced original (20%/92%) | WSOLA pitch-stability unit test included; listening quality and physical-device synchronization tests pending |
 | Khmer voice selection | 30 prebuilt voice choices exposed in UI | Khmer pronunciation/voice quality test pending |
 | Speaking-rate control | UI slider (50%-200%, default 105%) passed to backend style instruction | Perceived rate control needs audio test |
