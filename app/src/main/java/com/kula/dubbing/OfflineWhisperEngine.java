@@ -1,18 +1,25 @@
 package com.kula.dubbing;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.RandomAccessFile;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
- * Offline ASR adapter for 16 kHz, mono, PCM16 WAV produced by PcmAudioConverter.
- * Model weights are external files and are not bundled in the APK.
+ * Offline ASR adapter for 16 kHz mono PCM16 WAV.
+ * Processes bounded windows with overlap so long recordings do not require a
+ * single large float[] allocation and do not hit the former five-minute limit.
  */
 public final class OfflineWhisperEngine {
     private static final int WAV_HEADER_BYTES = 44;
-    private static final int MAX_AUDIO_SECONDS_PER_PASS = 300;
+    private static final int SAMPLE_RATE = 16000;
+    private static final int CHUNK_SECONDS = 30;
+    private static final int OVERLAP_SECONDS = 2;
+    private static final Pattern SEGMENT =
+            Pattern.compile("^\\s*\\[(\\d+)\\s*-\\s*(\\d+)\\]\\s*(.+?)\\s*$");
 
     private OfflineWhisperEngine() {}
 
@@ -26,63 +33,95 @@ public final class OfflineWhisperEngine {
             throw new IOException("ASR_LANGUAGE_REQUIRED");
         }
 
-        float[] samples = readPcm16MonoWav(wavFile);
+        long sampleCount = validateWav(wavFile);
         long context = WhisperNative.initModel(modelFile.getAbsolutePath());
         if (context == 0L) throw new IOException("ASR_MODEL_LOAD_FAILED");
-        try {
-            String result = WhisperNative.transcribe(context, samples, languageCode, threadCount());
-            if (result == null || result.startsWith("ERROR:")) {
-                throw new IOException(result == null ? "ASR_EMPTY_RESULT" : result);
+        try (RandomAccessFile input = new RandomAccessFile(wavFile, "r")) {
+            StringBuilder transcript = new StringBuilder();
+            final long coreSamples = (long) CHUNK_SECONDS * SAMPLE_RATE;
+            final long overlapSamples = (long) OVERLAP_SECONDS * SAMPLE_RATE;
+            long coreStart = 0;
+            while (coreStart < sampleCount) {
+                long coreEnd = Math.min(sampleCount, coreStart + coreSamples);
+                long windowStart = Math.max(0, coreStart - overlapSamples);
+                long windowEnd = Math.min(sampleCount, coreEnd + overlapSamples);
+                float[] samples = readSamples(input, windowStart, windowEnd - windowStart);
+                String result = WhisperNative.transcribe(
+                        context, samples, languageCode, threadCount());
+                if (result == null || result.startsWith("ERROR:")) {
+                    throw new IOException(result == null ? "ASR_EMPTY_RESULT" : result);
+                }
+                appendCoreSegments(transcript, result, windowStart, coreStart, coreEnd);
+                coreStart = coreEnd;
             }
-            return result;
+            return transcript.toString();
         } finally {
             WhisperNative.releaseModel(context);
         }
     }
 
-    private static float[] readPcm16MonoWav(File file) throws IOException {
+    private static long validateWav(File file) throws IOException {
         long payloadBytes = file.length() - WAV_HEADER_BYTES;
-        if (payloadBytes <= 0 || (payloadBytes & 1) != 0) throw new IOException("ASR_INVALID_WAV_SIZE");
-        long sampleCount = payloadBytes / 2;
-        if (sampleCount > 16000L * MAX_AUDIO_SECONDS_PER_PASS) {
-            throw new IOException("ASR_AUDIO_CHUNKING_REQUIRED");
+        if (payloadBytes <= 0 || (payloadBytes & 1) != 0) {
+            throw new IOException("ASR_INVALID_WAV_SIZE");
         }
-
         byte[] header = new byte[WAV_HEADER_BYTES];
-        try (FileInputStream input = new FileInputStream(file)) {
-            readFully(input, header, 0, header.length);
-            ByteBuffer h = ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN);
-            if (header[0] != 'R' || header[1] != 'I' || header[2] != 'F' || header[3] != 'F'
-                    || header[8] != 'W' || header[9] != 'A' || header[10] != 'V' || header[11] != 'E'
-                    || h.getShort(20) != 1 || h.getShort(22) != 1
-                    || h.getInt(24) != 16000 || h.getShort(34) != 16) {
-                throw new IOException("ASR_UNSUPPORTED_WAV_FORMAT");
-            }
-            float[] audio = new float[(int) sampleCount];
-            byte[] chunk = new byte[32768];
-            int index = 0;
-            int remaining = (int) payloadBytes;
-            while (remaining > 0) {
-                int wanted = Math.min(chunk.length, remaining);
-                int read = input.read(chunk, 0, wanted);
-                if (read < 0) throw new IOException("ASR_TRUNCATED_WAV");
-                if ((read & 1) != 0) throw new IOException("ASR_MISALIGNED_PCM16");
-                ByteBuffer pcm = ByteBuffer.wrap(chunk, 0, read).order(ByteOrder.LITTLE_ENDIAN);
-                while (pcm.remaining() >= 2) audio[index++] = pcm.getShort() / 32768.0f;
-                remaining -= read;
-            }
-            if (index != audio.length) throw new IOException("ASR_SAMPLE_COUNT_MISMATCH");
-            return audio;
+        try (RandomAccessFile input = new RandomAccessFile(file, "r")) {
+            input.readFully(header);
         }
+        ByteBuffer h = ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN);
+        if (header[0] != 'R' || header[1] != 'I' || header[2] != 'F' || header[3] != 'F'
+                || header[8] != 'W' || header[9] != 'A' || header[10] != 'V' || header[11] != 'E'
+                || h.getShort(20) != 1 || h.getShort(22) != 1
+                || h.getInt(24) != SAMPLE_RATE || h.getShort(34) != 16
+                || h.getInt(40) != payloadBytes) {
+            throw new IOException("ASR_UNSUPPORTED_WAV_FORMAT");
+        }
+        return payloadBytes / 2;
     }
 
-    private static void readFully(FileInputStream input, byte[] target, int offset, int length)
+    private static float[] readSamples(RandomAccessFile input, long startSample, long count)
             throws IOException {
-        int total = 0;
-        while (total < length) {
-            int read = input.read(target, offset + total, length - total);
-            if (read < 0) throw new IOException("ASR_TRUNCATED_WAV_HEADER");
-            total += read;
+        if (count <= 0 || count > Integer.MAX_VALUE) throw new IOException("ASR_INVALID_CHUNK_SIZE");
+        float[] samples = new float[(int) count];
+        byte[] bytes = new byte[32768];
+        input.seek(WAV_HEADER_BYTES + startSample * 2);
+        int index = 0;
+        int remaining = (int) count;
+        while (remaining > 0) {
+            int wanted = Math.min(bytes.length, remaining * 2);
+            input.readFully(bytes, 0, wanted);
+            ByteBuffer pcm = ByteBuffer.wrap(bytes, 0, wanted).order(ByteOrder.LITTLE_ENDIAN);
+            while (pcm.remaining() >= 2) samples[index++] = pcm.getShort() / 32768.0f;
+            remaining -= wanted / 2;
+        }
+        if (index != samples.length) throw new IOException("ASR_SAMPLE_COUNT_MISMATCH");
+        return samples;
+    }
+
+    private static void appendCoreSegments(StringBuilder output, String chunkResult,
+                                           long windowStartSamples, long coreStartSamples,
+                                           long coreEndSamples) throws IOException {
+        long windowStartMs = windowStartSamples * 1000L / SAMPLE_RATE;
+        long coreStartMs = coreStartSamples * 1000L / SAMPLE_RATE;
+        long coreEndMs = coreEndSamples * 1000L / SAMPLE_RATE;
+        for (String line : chunkResult.split("\\r?\\n")) {
+            Matcher matcher = SEGMENT.matcher(line);
+            if (!matcher.matches()) continue;
+            try {
+                long localStart = Long.parseLong(matcher.group(1));
+                long localEnd = Long.parseLong(matcher.group(2));
+                if (localEnd <= localStart) continue;
+                long absoluteStart = windowStartMs + localStart;
+                long absoluteEnd = windowStartMs + localEnd;
+                long midpoint = absoluteStart + (absoluteEnd - absoluteStart) / 2;
+                // Each overlapping segment is emitted by exactly one core window.
+                if (midpoint < coreStartMs || midpoint >= coreEndMs) continue;
+                output.append('[').append(absoluteStart).append('-').append(absoluteEnd)
+                        .append("] ").append(matcher.group(3).trim()).append('\n');
+            } catch (NumberFormatException ignored) {
+                // Ignore malformed individual segment metadata, not the whole recording.
+            }
         }
     }
 
