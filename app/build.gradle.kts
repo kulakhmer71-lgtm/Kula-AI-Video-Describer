@@ -17,8 +17,8 @@ android {
         buildConfigField("String", "KULA_FUNCTIONS_BASE_URL", "\"$cloudFunctionsBaseUrl\"")
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "0.1.7"
+        versionCode = 9
+        versionName = "0.1.8"
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         }
@@ -62,6 +62,11 @@ dependencies {
     implementation("com.google.firebase:firebase-auth")
     debugImplementation("com.google.firebase:firebase-appcheck-debug")
     releaseImplementation("com.google.firebase:firebase-appcheck-playintegrity")
+
+    // Offline speaker segmentation + embedding/clustering. Model files are
+    // downloaded separately on demand; they are not bundled in the APK.
+    implementation("com.github.k2-fsa.sherpa-onnx:sherpa-onnx:v1.13.5")
+    implementation("org.jetbrains.kotlin:kotlin-stdlib:2.2.20")
 
     testImplementation("junit:junit:4.13.2")
 }
