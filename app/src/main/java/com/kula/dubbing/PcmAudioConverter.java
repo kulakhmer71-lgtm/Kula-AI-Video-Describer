@@ -149,17 +149,19 @@ public final class PcmAudioConverter {
         private int inputRate;
         private int channels;
         private int encoding;
-        private long phase;
+        private LinearPcmResampler resampler;
         private final WavWriter writer;
 
         Resampler(int rate, int channelCount, int pcmEncoding, WavWriter wavWriter) {
             validateFormat(rate, channelCount, pcmEncoding);
             inputRate = rate; channels = channelCount; encoding = pcmEncoding; writer = wavWriter;
+            resampler = new LinearPcmResampler(inputRate, TARGET_RATE);
         }
 
         void updateFormat(int rate, int channelCount, int pcmEncoding) {
             validateFormat(rate, channelCount, pcmEncoding);
-            inputRate = rate; channels = channelCount; encoding = pcmEncoding; phase = 0;
+            inputRate = rate; channels = channelCount; encoding = pcmEncoding;
+            resampler = new LinearPcmResampler(inputRate, TARGET_RATE);
         }
 
         private static void validateFormat(int rate, int channelCount, int pcmEncoding) {
@@ -204,11 +206,7 @@ public final class PcmAudioConverter {
                     sum += sample;
                 }
                 short mono = (short) (sum / channels);
-                phase += TARGET_RATE;
-                while (phase >= inputRate) {
-                    writer.writeSample(mono);
-                    phase -= inputRate;
-                }
+                resampler.write(mono, writer::writeSample);
             }
         }
     }
