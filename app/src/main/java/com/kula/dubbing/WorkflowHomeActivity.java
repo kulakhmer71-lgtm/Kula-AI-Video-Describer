@@ -58,8 +58,11 @@ public final class WorkflowHomeActivity extends Activity {
                 showStatus("Dub Website", "មុខងារនេះកំពុងរង់ចាំការអនុវត្តផ្នែក Browser និងសំឡេងផ្ទាល់។"));
 
         addWorkflow(content, "DubTheater — កែសម្រួលពេលវេលា និងសំឡេង",
-                "កម្មវិធីកែសម្រួល Timeline និងការកំណត់ពេលសំឡេងមិនទាន់រួចរាល់។", () ->
-                showStatus("DubTheater", "មុខងារនេះមិនទាន់រួចរាល់ទេ។ ជំហានបន្ទាប់គឺបង្កើត Timeline កែសម្រួលពេលចាប់ផ្ដើម និងសំឡេងតាមអ្នកនិយាយ។"));
+                "បើកការងារវីដេអូ រួចស្គាល់សំឡេង ដើម្បីកែអត្ថបទ ពេលវេលា និងអ្នកនិយាយតាម Timeline។", () -> {
+                    Intent theater = new Intent(this, MainActivity.class);
+                    theater.putExtra(MainActivity.EXTRA_OPEN_DUB_THEATER, true);
+                    startActivity(theater);
+                });
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
