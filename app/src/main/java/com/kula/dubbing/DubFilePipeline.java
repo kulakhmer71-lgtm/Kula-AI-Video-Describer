@@ -4,8 +4,6 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /** Segment-preserving file dubbing: translate each ASR timestamp, synthesize Khmer, then mix. */
 public final class DubFilePipeline {
@@ -22,7 +20,7 @@ public final class DubFilePipeline {
                        File output, String[] speakerVoices, double speakingRate,
                        float originalGain, float voiceGain, CloudDubbingClient translator,
                        TtsEngine ttsEngine, Progress progress) throws Exception {
-        List<Segment> segments = parse(transcript);
+        List<TimestampedTranscriptParser.Segment> segments = parse(transcript);
         if (segments.isEmpty()) throw new Exception("DUB_NO_TIMESTAMPED_SEGMENTS");
         if (translator == null || !translator.isConfigured()) {
             throw new Exception("CLOUD_BACKEND_NOT_CONFIGURED");
@@ -38,7 +36,7 @@ public final class DubFilePipeline {
         if (!Double.isFinite(speakingRate) || speakingRate < 0.5 || speakingRate > 2.0) {
             throw new Exception("DUB_SPEAKING_RATE_OUT_OF_RANGE");
         }
-        for (Segment segment : segments) {
+        for (TimestampedTranscriptParser.Segment segment : segments) {
             if (segment.endMs > sourceDurationMs + 250L) {
                 throw new Exception("DUB_SEGMENT_OUTSIDE_SOURCE_AUDIO");
             }
@@ -57,7 +55,7 @@ public final class DubFilePipeline {
                 "Speak naturally in Khmer. Match the emotional tone of the source without adding words.";
         int total = segments.size();
         for (int i = 0; i < total; i++) {
-            Segment segment = segments.get(i);
+            TimestampedTranscriptParser.Segment segment = segments.get(i);
             if (progress != null) progress.update(i + 1, total, "TRANSLATING");
             String khmer = requestCache.getTranslation(segment.text, sourceLanguage);
             if (khmer == null) {
@@ -88,21 +86,8 @@ public final class DubFilePipeline {
         return WavTimelineMixer.mix(originalPcm16k, clips, output, originalGain, voiceGain);
     }
 
-    private static List<Segment> parse(String transcript) {
-        List<Segment> result = new ArrayList<>();
-        if (transcript == null) return result;
-        for (String line : transcript.split("\\r?\\n")) {
-            Matcher matcher = SEGMENT.matcher(line);
-            if (!matcher.matches()) continue;
-            try {
-                int start = Integer.parseInt(matcher.group(1));
-                int end = Integer.parseInt(matcher.group(2));
-                String speaker = matcher.group(3) == null ? "A" : matcher.group(3);
-                String text = matcher.group(4).trim();
-                if (end > start && !text.isEmpty()) result.add(new Segment(start, end, speaker, text));
-            } catch (NumberFormatException ignored) {}
-        }
-        return result;
+    private static List<TimestampedTranscriptParser.Segment> parse(String transcript) {
+        return TimestampedTranscriptParser.parse(transcript);
     }
 
     private static String selectedVoice(String[] speakerVoices, String speakerId) {
@@ -119,11 +104,4 @@ public final class DubFilePipeline {
         return 0;
     }
 
-    private static final class Segment {
-        final int startMs, endMs;
-        final String speakerId, text;
-        Segment(int start, int end, String speaker, String value) {
-            startMs = start; endMs = end; speakerId = speaker; text = value;
-        }
-    }
 }
