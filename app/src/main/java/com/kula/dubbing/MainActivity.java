@@ -55,6 +55,14 @@ public class MainActivity extends Activity {
     // Invalidates background work when the selected file or source language changes.
     private long workflowGeneration;
     private volatile boolean systemKhmerTtsReady;
+    private static final String[] REFERENCE_TTS_VOICES = new String[]{
+            "Kore","Achernar","Achird","Algenib","Algieba","Alnilam","Aoede","Autonoe",
+            "Callirrhoe","Charon","Despina","Enceladus","Erinome","Fenrir","Gacrux",
+            "Iapetus","Laomedeia","Leda","Orus","Puck","Pulcherrima","Rasalgethi",
+            "Sadachbia","Sadaltager","Schedar","Sulafat","Umbriel","Vindemiatrix",
+            "Zephyr","Zubenelgenubi"
+    };
+
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -242,38 +250,39 @@ public class MainActivity extends Activity {
 
     private void loadSystemKhmerVoices() {
         new Thread(() -> {
-            List<String> voices = java.util.Collections.emptyList();
-            String failure = null;
+            List<String> localVoices = java.util.Collections.emptyList();
             try (AndroidSystemTtsEngine engine = new AndroidSystemTtsEngine(getApplicationContext())) {
-                voices = engine.getAvailableKhmerVoices();
-            } catch (Exception error) {
-                failure = error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage();
-            }
-            final List<String> available = voices;
-            final String reason = failure;
+                localVoices = engine.getAvailableKhmerVoices();
+            } catch (Exception ignored) {}
+            final List<String> installedKhmerVoices = localVoices;
+            CloudDubbingClient cloud = new CloudDubbingClient();
+            final boolean cloudConfigured = cloud.isConfigured();
             runOnUiThread(() -> {
-                if (available.isEmpty()) {
-                    systemKhmerTtsReady = false;
-                    String unavailable = "មិនមានសំឡេងខ្មែរ km-KH ដែលអាចប្រើបានក្នុង Android TTS";
+                List<String> choices = cloudConfigured
+                        ? java.util.Arrays.asList(REFERENCE_TTS_VOICES)
+                        : installedKhmerVoices;
+                systemKhmerTtsReady = cloudConfigured || !installedKhmerVoices.isEmpty();
+                if (choices.isEmpty()) {
+                    String unavailable = "មិនមានម៉ាស៊ីន TTS ខ្មែរដែលអាចប្រើបាន";
                     setVoiceOptions(voiceSelector, java.util.Collections.singletonList(unavailable));
                     setVoiceOptions(speakerBVoiceSelector, java.util.Collections.singletonList(unavailable));
                     setVoiceOptions(speakerCVoiceSelector, java.util.Collections.singletonList(unavailable));
                     createDubbingButton.setEnabled(false);
-                    String message = reason == null ? unavailable : unavailable + " (" + reason + ")";
-                    status.setText(message);
-                    status.announceForAccessibility(message);
-                } else {
-                    systemKhmerTtsReady = true;
-                    setVoiceOptions(voiceSelector, available);
-                    setVoiceOptions(speakerBVoiceSelector, available);
-                    setVoiceOptions(speakerCVoiceSelector, available);
-                    if (available.size() > 1) speakerBVoiceSelector.setSelection(1);
-                    if (available.size() > 2) speakerCVoiceSelector.setSelection(2);
-                    createDubbingButton.setEnabled(transcriptText != null && !transcriptText.isEmpty());
-                    String message = "រកឃើញសំឡេងខ្មែរ Android TTS ចំនួន " + available.size() + " សំឡេង";
-                    status.setText(message);
-                    status.announceForAccessibility(message);
+                    status.setText(unavailable + "។ Cloud TTS នឹងដំណើរការបន្ទាប់ពីភ្ជាប់ Firebase។");
+                    status.announceForAccessibility(status.getText());
+                    return;
                 }
+                setVoiceOptions(voiceSelector, choices);
+                setVoiceOptions(speakerBVoiceSelector, choices);
+                setVoiceOptions(speakerCVoiceSelector, choices);
+                if (choices.size() > 1) speakerBVoiceSelector.setSelection(1);
+                if (choices.size() > 2) speakerCVoiceSelector.setSelection(2);
+                createDubbingButton.setEnabled(transcriptText != null && !transcriptText.isEmpty());
+                String message = cloudConfigured
+                        ? "បានត្រៀម Cloud proxyTTS និងសំឡេង DubMog reference ចំនួន " + choices.size() + " ជម្រើស"
+                        : "រកឃើញសំឡេងខ្មែរ Android TTS ចំនួន " + choices.size() + " សំឡេង។ Cloud proxyTTS នៅរង់ចាំការកំណត់ Firebase។";
+                status.setText(message);
+                status.announceForAccessibility(message);
             });
         }, "KulaKhmerTtsDiscovery").start();
     }
@@ -560,7 +569,10 @@ public class MainActivity extends Activity {
                 if (!directory.exists() && !directory.mkdirs()) throw new java.io.IOException("DUB_OUTPUT_DIR_FAILED");
                 java.io.File output = new java.io.File(directory, "Kula-Dubbing-" + System.currentTimeMillis() + ".wav");
                 java.io.File result;
-                try (AndroidSystemTtsEngine ttsEngine = new AndroidSystemTtsEngine(getApplicationContext())) {
+                AndroidSystemTtsEngine localTts = null;
+                try { localTts = new AndroidSystemTtsEngine(getApplicationContext()); }
+                catch (Exception ignored) {}
+                try (TtsEngine ttsEngine = new PreferredTtsEngine(cloud, localTts)) {
                     result = DubFilePipeline.create(source, transcript, language, output,
                         new String[]{voice, (String) speakerBVoiceSelector.getSelectedItem(), (String) speakerCVoiceSelector.getSelectedItem()},
                         rate, originalGain, voiceGain, cloud, ttsEngine,

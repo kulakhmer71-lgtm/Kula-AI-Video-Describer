@@ -14,7 +14,7 @@ import java.util.Map;
  * reference app's observable callable route without using its private backend.
  * Always invoke network methods from a worker thread.
  */
-public final class CloudDubbingClient {
+public final class CloudDubbingClient implements TtsEngine {
     private final String baseUrl;
 
     public CloudDubbingClient() {
@@ -36,6 +36,42 @@ public final class CloudDubbingClient {
         String translated = result.optString("translation", "");
         if (translated.trim().isEmpty()) throw new Exception("TRANSLATION_EMPTY");
         return translated.trim();
+    }
+
+    @Override
+    public byte[] synthesizeKhmer(String text, String voiceName, String style,
+                                  double speakingRate) throws Exception {
+        if (text == null || text.trim().isEmpty()) throw new Exception("TTS_TEXT_EMPTY");
+        if (!Double.isFinite(speakingRate) || speakingRate < 0.5 || speakingRate > 2.0) {
+            throw new Exception("TTS_SPEAKING_RATE_OUT_OF_RANGE");
+        }
+        JSONObject data = new JSONObject();
+        data.put("text", text.trim());
+        data.put("languageCode", "km-KH");
+        data.put("voiceName", voiceName == null ? "" : voiceName.trim());
+        data.put("speakingRate", speakingRate);
+        data.put("style", style == null ? "" : style);
+        JSONObject result = call("proxyTTS", data);
+        String mime = result.optString("mimeType", "");
+        String encoding = result.optString("audioEncoding", "WAV");
+        if (!mime.toLowerCase(java.util.Locale.ROOT).contains("wav")
+                || !"WAV".equalsIgnoreCase(encoding)) {
+            throw new Exception("TTS_AUDIO_NOT_WAV: " + mime);
+        }
+        String encoded = result.optString("audioContent", "");
+        if (encoded.isEmpty()) throw new Exception("TTS_AUDIO_EMPTY");
+        byte[] wav;
+        try {
+            wav = android.util.Base64.decode(encoded, android.util.Base64.DEFAULT);
+        } catch (IllegalArgumentException invalidBase64) {
+            throw new Exception("TTS_AUDIO_INVALID_BASE64", invalidBase64);
+        }
+        if (wav.length < 44 || wav[0] != 'R' || wav[1] != 'I'
+                || wav[2] != 'F' || wav[3] != 'F'
+                || wav[8] != 'W' || wav[9] != 'A' || wav[10] != 'V' || wav[11] != 'E') {
+            throw new Exception("TTS_INVALID_WAV");
+        }
+        return wav;
     }
 
     private JSONObject call(String function, JSONObject data) throws Exception {
