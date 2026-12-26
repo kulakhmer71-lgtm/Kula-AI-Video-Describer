@@ -43,6 +43,8 @@ jobs:
             https://github.com/ggml-org/whisper.cpp/archive/96ec4d9823e9d0211944172da35f9f29134af990.tar.gz \
             | tar -xz --strip-components=1 -C app/src/main/cpp/third_party/whisper.cpp
       - name: Build debug APK
+        env:
+          ORG_GRADLE_PROJECT_KULA_FUNCTIONS_BASE_URL: ${{ secrets.KULA_FUNCTIONS_BASE_URL }}
         run: gradle --no-daemon --stacktrace :app:assembleDebug
       - name: Rename APK
         run: cp app/build/outputs/apk/debug/app-debug.apk Kula-Dubbing-v0.1.1-debug.apk
