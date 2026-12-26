@@ -7,6 +7,14 @@
 <string name="source_language_selected">ភាសាដើម៖ %1$s</string>
 <string name="source_language_changed">បានជ្រើសរើសភាសាដើម %1$s។ លទ្ធភាពស្គាល់សំឡេង និងបកប្រែ អាស្រ័យលើម៉ាស៊ីនដែលបានភ្ជាប់។</string>
 <string name="choose_video">ជ្រើសរើសវីដេអូ</string>
+<string name="choose_media">ជ្រើសរើសវីដេអូ ឬឯកសារសំឡេង</string>
+<string name="dub_step_1">ជំហានទី ១៖ ជ្រើសរើសភាសាដើម និងឯកសារ</string>
+<string name="dub_step_2">ជំហានទី ២៖ ដកស្រង់សំឡេង</string>
+<string name="dub_step_3">ជំហានទី ៣៖ រៀបចំម៉ូដែល និងស្គាល់សំឡេង Offline</string>
+<string name="dub_step_4">ជំហានទី ៤៖ ពិនិត្យអត្ថបទដែលបានស្គាល់</string>
+<string name="dub_step_5">ជំហានទី ៥៖ ពិនិត្យអត្ថបទបកប្រែជាខ្មែរ</string>
+<string name="dub_step_6">ជំហានទី ៦៖ កំណត់សំឡេង និងការលាយសំឡេង</string>
+<string name="dub_step_7">ជំហានទី ៧៖ បង្កើត និងរក្សាទុកសំឡេងបកប្រែ</string>
 <string name="extract_audio">ដកស្រង់សំឡេងចេញពីវីដេអូ</string>
 <string name="download_asr_model">ទាញយកម៉ូដែលស្គាល់សំឡេង Offline</string>
 <string name="transcribe_audio">ស្គាល់សំឡេង និងបង្ហាញអត្ថបទ</string>
@@ -28,6 +36,7 @@
 <string name="audio_extract_failed">មិនអាចដកស្រង់សំឡេងបានទេ។ សូមសាកល្បងឯកសារផ្សេង។</string>
 <string name="no_video_selected">មិនទាន់បានជ្រើសរើសវីដេអូទេ។</string>
 <string name="selected_video">វីដេអូដែលបានជ្រើស៖ %1$s\nរយៈពេល៖ %2$s</string>
+<string name="selected_media">ឯកសារដែលបានជ្រើស៖ %1$s\nរយៈពេល៖ %2$s</string>
 <string name="unknown_file">ឯកសារមិនស្គាល់ឈ្មោះ</string>
 <string name="duration_unknown">មិនស្គាល់រយៈពេល</string>
 <string name="duration_unavailable">មិនអាចអានរយៈពេលបាន</string>
