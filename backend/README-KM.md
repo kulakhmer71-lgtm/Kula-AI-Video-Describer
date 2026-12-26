@@ -9,6 +9,13 @@
 - **`proxyTTS`** ហៅ Vertex AI Gemini 3.8 Flash TTS ហើយត្រឡប់សំឡេង WAV (24 kHz, mono)។
 - Google Cloud credentials ទទួលតាម Application Default Credentials របស់ service account របស់ Cloud Function។ គ្មាន API Key ត្រូវដាក់ក្នុង APK ឬ GitHub។
 
+## API Key និងការរក្សាសម្ងាត់
+
+- កម្មវិធី Android របស់ Kula មិនត្រូវមាន Google Cloud API Key ឬ Service Account JSON ទេ។ វាហៅ Firebase Callable endpoint របស់ Kula ប៉ុណ្ណោះ។
+- `proxyTTS` និង `proxyTranslate` ប្រើ `GoogleAuth` នៅខាង Cloud Function ដើម្បីទទួល OAuth access token ពី Application Default Credentials របស់ runtime service account។ នេះជាការផ្ទៀងផ្ទាត់ខាង Server មិនមែន API Key ដែលបង្កប់ក្នុង APK ទេ។
+- Firebase project ID, function URL និង client configuration (បើមាន) គឺព័ត៌មានកំណត់ទីតាំង/សម្គាល់គម្រោង មិនមែនជំនួស credentials របស់ Google Cloud service account ទេ។
+- ការត្រួតពិនិត្យ APK ដែលបានវិភាគរបស់ DubMog រកឃើញការហៅ `proxyTTS` ប៉ុន្តែមិនបានបញ្ជាក់ API Key សម្ងាត់របស់ TTS នៅក្នុង APK ឡើយ។ Backend របស់ DubMog មិនមាននៅក្នុង APK ដូច្នេះមិនអាចដឹងថា credentials របស់វាត្រូវបានរក្សាទុកនៅទីណា។
+- មិនត្រូវដាក់ key, token ឬ service-account file ក្នុង source code, GitHub ឬ APK ឡើយ។
 ## ភាសាដែលបានកំណត់សម្រាប់ជំហានដំបូង
 
 Thai (`th`), Chinese (`zh`, `zh-CN`, `zh-TW`), Korean (`ko`), Japanese (`ja`), English (`en`, `en-US`) និង Lao (`lo`) ទៅ Khmer (`km`)។ ប្រសិនបើមិនផ្ញើ `sourceLanguage` នោះ Cloud Translation អាចរកឃើញភាសាប្រភពដោយស្វ័យប្រវត្តិ។
