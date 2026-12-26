@@ -34,12 +34,12 @@ public final class CloudDubbingClient {
         return translated.trim();
     }
 
-    public byte[] synthesizeKhmer(String text, String voiceName, String style) throws Exception {
+    public byte[] synthesizeKhmer(String text, String voiceName, String style, double speakingRate) throws Exception {
         JSONObject data = new JSONObject();
         data.put("text", text);
         data.put("languageCode", "km-KH");
         data.put("voiceName", voiceName == null ? "Kore" : voiceName);
-        data.put("speakingRate", 1.05);
+        data.put("speakingRate", speakingRate);
         data.put("style", style == null ? "Speak clearly and naturally in Khmer." : style);
         JSONObject result = call("proxyTTS", data);
         String mime = result.optString("mimeType", "");
