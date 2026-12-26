@@ -28,7 +28,10 @@ The reference APK analysis confirms a file path with speech recognition, transla
 | Timestamped segment transcription | Implemented in native adapter | Real audio accuracy test pending |
 | Cloud segment translation | Client and callable adapter implemented | Firebase deployment and live API test pending |
 | Khmer TTS WAV generation | Client and callable adapter implemented | Firebase deployment and actual Khmer audio test pending |
-| Timeline placement and original-audio mixing | Implemented in source | Audio listening/synchronization test pending |
+| Timeline placement and original-audio mixing | Implemented in source; source audio is reduced to 20% and Khmer narration mixed at 92% | Audio listening/synchronization test pending |
+| Khmer voice selection | 30 prebuilt voice choices exposed in UI | Khmer pronunciation/voice quality test pending |
+| Speaking-rate control | UI slider (50%-200%, default 105%) passed to backend style instruction | Perceived rate control needs audio test |
+| Translated Khmer text display | Implemented per segment | UI/TalkBack device test pending |
 | Playback and WAV export | Implemented in source | Device test pending |
 | Live Voice | Not implemented yet | Requires a separate live session/streaming pipeline |
 | Speaker diarization and automatic per-speaker voice assignment | Not implemented | Requires a dedicated diarization/validation stage |
@@ -52,6 +55,6 @@ The backend is currently source-only and has not been deployed because no Fireba
 - A visible 81-language choice is not proof that offline ASR supports all 81 languages. Entries without a recognizer code remain unavailable to the offline ASR path.
 - The multilingual Whisper model and Khmer-specialized model have different intended roles; both require real-device accuracy and performance checks.
 - Segment timing is preserved at the ASR start timestamp. Current mixing does not time-stretch long translated speech to force it inside the original segment duration; later speech can overlap. A duration-aware alignment pass is still required.
-- The current mixer uses one generic Khmer voice for all segments. It does not yet identify individual speakers or maintain different voices per person.
+- The current mixer uses the user's selected single Khmer voice for all segments. It does not yet identify individual speakers or maintain different voices per person.
 - The current output is a dubbed WAV track with original audio mixed underneath. It is not yet muxed back into the original video container.
 - No feature should be described as device-verified until tested on physical Android hardware with TalkBack.
