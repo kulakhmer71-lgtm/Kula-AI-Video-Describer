@@ -279,8 +279,14 @@ public class MainActivity extends Activity {
                 playDubbingButton.setEnabled(false);
                 saveDubbingButton.setEnabled(false);
                 saveDubVideoButton.setEnabled(false);
-                status.setText(getString(R.string.source_language_changed,selectedLanguage.displayName()));
                 refreshAsrControls();
+                if (selectedLanguage.recognizerCode == null) {
+                    status.setText(R.string.asr_language_not_supported);
+                    status.announceForAccessibility(getString(R.string.asr_language_not_supported));
+                } else {
+                    status.setText(getString(R.string.source_language_changed,selectedLanguage.displayName()));
+                    status.announceForAccessibility(status.getText());
+                }
                 dialog.dismiss();
             }).setNegativeButton(android.R.string.cancel,null).show();
     }
