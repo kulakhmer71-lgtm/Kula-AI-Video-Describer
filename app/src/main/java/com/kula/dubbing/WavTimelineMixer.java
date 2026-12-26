@@ -12,7 +12,8 @@ import java.util.List;
 public final class WavTimelineMixer {
     private WavTimelineMixer() {}
 
-    public static File mix(File source16k, List<Clip> clips, File output24k) throws IOException {
+    public static File mix(File source16k, List<Clip> clips, File output24k,
+                          float originalGain, float voiceGain) throws IOException {
         short[] source = readPcm16Mono(source16k, 16000);
         int sourceFrames24k = (int) Math.ceil(source.length * 1.5);
         int totalFrames = sourceFrames24k;
@@ -32,12 +33,12 @@ public final class WavTimelineMixer {
             int right = Math.min(source.length - 1, left + 1);
             double fraction = sourcePosition - left;
             float sample = (float) ((source[left] * (1.0 - fraction) + source[right] * fraction) / 32768.0);
-            mix[i] = sample * 0.20f;
+            mix[i] = sample * Math.max(0f, Math.min(1f, originalGain));
         }
         for (Clip clip : clips) {
             int start = Math.max(0, clip.startMs * 24);
             for (int i = 0; i < clip.samples.length && start + i < mix.length; i++) {
-                mix[start + i] += clip.samples[i] / 32768.0f * 0.92f;
+                mix[start + i] += clip.samples[i] / 32768.0f * Math.max(0f, Math.min(1f, voiceGain));
             }
         }
         writeWav(output24k, mix, 24000);
