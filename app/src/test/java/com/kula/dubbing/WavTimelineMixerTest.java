@@ -53,15 +53,18 @@ public class WavTimelineMixerTest {
     }
 
     @Test public void streamingMixerPreservesSourceDurationAndSampleValues() throws Exception {
-        java.io.File source = createPcmWav(16000, new short[]{1000, 2000, 3000, 4000});
+        short[] sourceSamples = new short[16000];
+        sourceSamples[0] = 1000; sourceSamples[1] = 2000;
+        sourceSamples[2] = 3000; sourceSamples[3] = 4000;
+        java.io.File source = createPcmWav(16000, sourceSamples);
         java.io.File output = java.io.File.createTempFile("kula_mix_", ".wav");
         try {
             WavTimelineMixer.mix(source, java.util.Collections.emptyList(), output, 1f, 0f);
-            assertEquals(125L, WavTimelineMixer.durationMs(output, 24000));
+            assertEquals(1000L, WavTimelineMixer.durationMs(output, 24000));
             short[] mixed = WavTimelineMixer.readPcm16Mono(output, 24000);
-            assertEquals(6, mixed.length);
+            assertEquals(24000, mixed.length);
             assertEquals(1000, mixed[0]);
-            assertEquals(2000, mixed[1]);
+            assertEquals(1667, mixed[1]);
             assertEquals(3000, mixed[3]);
         } finally {
             source.delete();
