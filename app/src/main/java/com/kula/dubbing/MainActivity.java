@@ -52,6 +52,8 @@ public class MainActivity extends Activity {
     private volatile long lastModelProgressMb = -1;
     private LanguageCatalog.LanguageOption selectedLanguage;
     private boolean selectedMediaIsVideo;
+    // Invalidates background work when the selected file or source language changes.
+    private long workflowGeneration;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -268,7 +270,7 @@ public class MainActivity extends Activity {
         }
         new AlertDialog.Builder(this).setTitle(R.string.source_language_title)
             .setSingleChoiceItems(labels,selected,(dialog,which)->{
-                selectedLanguage=languages.get(which); updateLanguageButton();
+                selectedLanguage=languages.get(which); workflowGeneration++; updateLanguageButton();
                 transcriptText = "";
                 transcriptResult.setText(R.string.transcript_empty);
                 translatedResult.setText(R.string.translated_text_empty);
@@ -314,6 +316,7 @@ public class MainActivity extends Activity {
         }
         if(requestCode!=REQUEST_VIDEO||resultCode!=RESULT_OK||data==null||data.getData()==null)return;
         Uri uri=data.getData();
+        workflowGeneration++;
         selectedVideoUri = uri;
         String selectedMime = getContentResolver().getType(uri);
         selectedMediaIsVideo = selectedMime != null && selectedMime.toLowerCase(Locale.ROOT).startsWith("video/");
@@ -339,6 +342,7 @@ public class MainActivity extends Activity {
     private void extractSelectedAudio() {
         if (selectedVideoUri == null) return;
         final Uri source = selectedVideoUri;
+        final long generation = workflowGeneration;
         extractAudioButton.setEnabled(false);
         status.setText(R.string.audio_extracting);
         status.announceForAccessibility(getString(R.string.audio_extracting));
@@ -347,6 +351,7 @@ public class MainActivity extends Activity {
                 String outputName = "audio_" + System.currentTimeMillis();
                 java.io.File audio = PcmAudioConverter.convertTo16kMonoWav(this, source, outputName);
                 runOnUiThread(() -> {
+                    if (generation != workflowGeneration || !source.equals(selectedVideoUri)) return;
                     normalizedAudioFile = audio;
                     String message = getString(R.string.audio_pcm_ready, audio.length());
                     status.setText(message);
@@ -357,6 +362,7 @@ public class MainActivity extends Activity {
             } catch (java.io.IOException e) {
                 final boolean noTrack = e.getMessage() != null && e.getMessage().contains("NO_AUDIO_TRACK");
                 runOnUiThread(() -> {
+                    if (generation != workflowGeneration || !source.equals(selectedVideoUri)) return;
                     status.setText(noTrack ? R.string.audio_extract_no_track : R.string.audio_extract_failed);
                     status.announceForAccessibility(status.getText());
                     extractAudioButton.setEnabled(true);
@@ -428,6 +434,7 @@ public class MainActivity extends Activity {
         transcribeButton.setEnabled(false);
         status.setText(R.string.asr_transcribing);
         status.announceForAccessibility(getString(R.string.asr_transcribing));
+        final long generation = workflowGeneration;
         final String language = selectedLanguage.recognizerCode;
         final java.io.File wav = normalizedAudioFile;
         final java.io.File model = selectedAsrModel;
@@ -435,6 +442,8 @@ public class MainActivity extends Activity {
             try {
                 String transcript = OfflineWhisperEngine.transcribeWav(wav, model, language);
                 runOnUiThread(() -> {
+                    if (generation != workflowGeneration || wav != normalizedAudioFile
+                            || !language.equals(selectedLanguage.recognizerCode)) return;
                     transcriptText = transcript.trim();
                     editTimelineButton.setEnabled(!transcriptText.isEmpty());
                     translatedResult.setText(R.string.translated_text_empty);
@@ -451,6 +460,8 @@ public class MainActivity extends Activity {
                 });
             } catch (java.io.IOException | UnsatisfiedLinkError e) {
                 runOnUiThread(() -> {
+                    if (generation != workflowGeneration || wav != normalizedAudioFile
+                            || !language.equals(selectedLanguage.recognizerCode)) return;
                     status.setText(getString(R.string.asr_transcription_failed, e.getMessage()));
                     status.announceForAccessibility(status.getText());
                     refreshAsrControls();
