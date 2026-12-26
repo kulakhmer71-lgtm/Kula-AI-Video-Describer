@@ -8,6 +8,11 @@
 <string name="source_language_changed">បានជ្រើសរើសភាសាដើម %1$s។ លទ្ធភាពស្គាល់សំឡេង និងបកប្រែ អាស្រ័យលើម៉ាស៊ីនដែលបានភ្ជាប់។</string>
 <string name="choose_video">ជ្រើសរើសវីដេអូ</string>
 <string name="choose_media">ជ្រើសរើសវីដេអូ ឬឯកសារសំឡេង</string>
+<string name="video_preview_heading">មើល និងចាក់វីដេអូដើម</string>
+<string name="video_preview_description">ផ្ទាំងបង្ហាញវីដេអូដើម</string>
+<string name="play_source_video">ចាក់វីដេអូ</string>
+<string name="pause_source_video">ផ្អាកវីដេអូ</string>
+<string name="video_playback_failed">មិនអាចចាក់វីដេអូនេះបានទេ។ សូមពិនិត្យទម្រង់ឯកសារ ឬសាកល្បងវីដេអូផ្សេង។</string>
 <string name="dub_step_1">ជំហានទី ១៖ ជ្រើសរើសភាសាដើម និងឯកសារ</string>
 <string name="dub_step_2">ជំហានទី ២៖ ដកស្រង់សំឡេង</string>
 <string name="dub_step_3">ជំហានទី ៣៖ រៀបចំម៉ូដែល និងស្គាល់សំឡេង Offline</string>
