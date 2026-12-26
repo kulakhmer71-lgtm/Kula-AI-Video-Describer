@@ -48,11 +48,15 @@ jobs:
         env:
           ORG_GRADLE_PROJECT_KULA_FUNCTIONS_BASE_URL: ${{ secrets.KULA_FUNCTIONS_BASE_URL }}
         run: gradle --no-daemon --stacktrace :app:assembleDebug
-      - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk Kula-Dubbing-v0.1.1-debug.apk
+      - name: Rename APK using app version
+        run: |
+          VERSION_NAME="$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n 1)"
+          test -n "$VERSION_NAME"
+          echo "APP_VERSION=$VERSION_NAME" >> "$GITHUB_ENV"
+          cp app/build/outputs/apk/debug/app-debug.apk "Kula-Dubbing-v${VERSION_NAME}-debug.apk"
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: Kula-Dubbing-v0.1.1-debug
-          path: Kula-Dubbing-v0.1.1-debug.apk
+          name: Kula-Dubbing-v${{ env.APP_VERSION }}-debug
+          path: Kula-Dubbing-v${{ env.APP_VERSION }}-debug.apk
           if-no-files-found: error
