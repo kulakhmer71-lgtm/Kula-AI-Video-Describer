@@ -40,6 +40,11 @@
 <string name="web_not_ready">មុខងារបកប្រែគេហទំព័រកំពុងរៀបចំ។</string>
 <string name="live_not_ready">មុខងារបកប្រែសំឡេងប្រព័ន្ធត្រូវការការអនុញ្ញាត និងការសាកល្បងលើទូរស័ព្ទ។</string>
 <string name="status_scaffold">បច្ចុប្បន្នអាចជ្រើសរើសភាសាដើមក្នុងចំណោម ៨១ ជម្រើស និងជ្រើសរើសវីដេអូបាន។ ម៉ាស៊ីនស្ដាប់ បកប្រែ និងបង្កើតសំឡេងខ្មែរនៅមិនទាន់ភ្ជាប់ពេញលេញទេ។</string>
+<string name="khmer_translation_heading">អត្ថបទបកប្រែជាភាសាខ្មែរ</string>
+<string name="translated_text_empty">មិនទាន់មានអត្ថបទបកប្រែទេ។</string>
+<string name="khmer_voice_label">ជ្រើសរើសសំឡេងខ្មែរ</string>
+<string name="speaking_rate_label">ល្បឿននិយាយ</string>
+<string name="speaking_rate_value">ល្បឿននិយាយ៖ %1$d%%</string>
 <string name="create_khmer_dub">បង្កើតសំឡេងបកប្រែជាខ្មែរ</string>
 <string name="play_khmer_dub">ស្តាប់សំឡេងបកប្រែខ្មែរ</string>
 <string name="save_khmer_dub">រក្សាទុកឯកសារសំឡេងខ្មែរ</string>
