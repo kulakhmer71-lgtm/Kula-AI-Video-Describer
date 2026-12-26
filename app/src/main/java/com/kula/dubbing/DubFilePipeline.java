@@ -17,24 +17,43 @@ public final class DubFilePipeline {
 
     private DubFilePipeline() {}
 
+    /** Default route: Kula's own cloud callable adapter matching the reference proxyTTS flow. */
     public static File create(File originalPcm16k, String transcript, String sourceLanguage,
-                              File output, String[] speakerVoices, double speakingRate, float originalGain, float voiceGain, Progress progress) throws Exception {
+                              File output, String[] speakerVoices, double speakingRate,
+                              float originalGain, float voiceGain, Progress progress) throws Exception {
+        CloudDubbingClient cloud = new CloudDubbingClient();
+        return create(originalPcm16k, transcript, sourceLanguage, output, speakerVoices,
+                speakingRate, originalGain, voiceGain, cloud, cloud, progress);
+    }
+
+    /**
+     * Injectable TTS boundary. This lets Kula change the synthesis provider or
+     * add a licensed offline engine without changing transcript/timeline/mixer logic.
+     */
+    static File create(File originalPcm16k, String transcript, String sourceLanguage,
+                       File output, String[] speakerVoices, double speakingRate,
+                       float originalGain, float voiceGain, CloudDubbingClient translator,
+                       TtsEngine ttsEngine, Progress progress) throws Exception {
         List<Segment> segments = parse(transcript);
         if (segments.isEmpty()) throw new Exception("DUB_NO_TIMESTAMPED_SEGMENTS");
-        CloudDubbingClient cloud = new CloudDubbingClient();
-        if (!cloud.isConfigured()) throw new Exception("CLOUD_BACKEND_NOT_CONFIGURED");
+        if (translator == null || !translator.isConfigured()) {
+            throw new Exception("CLOUD_BACKEND_NOT_CONFIGURED");
+        }
+        if (ttsEngine == null) throw new Exception("TTS_ENGINE_NOT_AVAILABLE");
         List<WavTimelineMixer.Clip> clips = new ArrayList<>();
         int total = segments.size();
         for (int i = 0; i < total; i++) {
             Segment segment = segments.get(i);
             if (progress != null) progress.update(i + 1, total, "TRANSLATING");
-            String khmer = cloud.translate(segment.text, sourceLanguage);
+            String khmer = translator.translate(segment.text, sourceLanguage);
             if (progress != null) progress.onTranslated(segment.text, khmer);
             if (progress != null) progress.update(i + 1, total, "SYNTHESIZING");
             String voiceName = speakerVoices != null && speakerVoices.length > speakerIndex(segment.speakerId)
-                    ? speakerVoices[speakerIndex(segment.speakerId)] : (speakerVoices == null || speakerVoices.length == 0 ? "Kore" : speakerVoices[0]);
-            byte[] wav = cloud.synthesizeKhmer(khmer, voiceName, 
-                    "Speak naturally in Khmer. Match the emotional tone of the source without adding words.", speakingRate);
+                    ? speakerVoices[speakerIndex(segment.speakerId)]
+                    : (speakerVoices == null || speakerVoices.length == 0 ? "Kore" : speakerVoices[0]);
+            byte[] wav = ttsEngine.synthesizeKhmer(khmer, voiceName,
+                    "Speak naturally in Khmer. Match the emotional tone of the source without adding words.",
+                    speakingRate);
             File clipFile = File.createTempFile("kula_tts_", ".wav", output.getParentFile());
             try {
                 try (FileOutputStream stream = new FileOutputStream(clipFile)) { stream.write(wav); }
