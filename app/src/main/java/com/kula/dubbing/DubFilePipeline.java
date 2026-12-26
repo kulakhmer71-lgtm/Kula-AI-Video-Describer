@@ -18,7 +18,7 @@ public final class DubFilePipeline {
     private DubFilePipeline() {}
 
     public static File create(File originalPcm16k, String transcript, String sourceLanguage,
-                              File output, String voiceName, double speakingRate, Progress progress) throws Exception {
+                              File output, String voiceName, double speakingRate, float originalGain, float voiceGain, Progress progress) throws Exception {
         List<Segment> segments = parse(transcript);
         if (segments.isEmpty()) throw new Exception("DUB_NO_TIMESTAMPED_SEGMENTS");
         CloudDubbingClient cloud = new CloudDubbingClient();
@@ -43,7 +43,7 @@ public final class DubFilePipeline {
             }
         }
         if (progress != null) progress.update(total, total, "MIXING");
-        return WavTimelineMixer.mix(originalPcm16k, clips, output);
+        return WavTimelineMixer.mix(originalPcm16k, clips, output, originalGain, voiceGain);
     }
 
     private static List<Segment> parse(String transcript) {
