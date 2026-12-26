@@ -446,7 +446,7 @@ public class MainActivity extends Activity {
                     refreshAsrControls();
                     if (openTimelineWhenReady && !transcriptText.isEmpty()) {
                         openTimelineWhenReady = false;
-                        runOnUiThread(this::openDubTimelineEditor);
+                        openDubTimelineEditor();
                     }
                 });
             } catch (java.io.IOException | UnsatisfiedLinkError e) {
