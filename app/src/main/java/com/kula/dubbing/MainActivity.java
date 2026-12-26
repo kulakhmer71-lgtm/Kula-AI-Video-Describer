@@ -22,6 +22,7 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     private static final int REQUEST_VIDEO = 4101;
     private static final int REQUEST_SAVE_AUDIO = 4102;
+    private static final int REQUEST_SAVE_VIDEO = 4103;
     private TextView status;
     private TextView selectedFile;
     private Button sourceLanguageButton;
@@ -32,6 +33,7 @@ public class MainActivity extends Activity {
     private Button createDubbingButton;
     private Button playDubbingButton;
     private Button saveDubbingButton;
+    private Button saveDubVideoButton;
     private TextView translatedResult;
     private Spinner voiceSelector;
     private Spinner originalAudioMixSelector;
@@ -184,6 +186,12 @@ public class MainActivity extends Activity {
         saveDubbingButton.setOnClickListener(v -> saveKhmerDub());
         root.addView(saveDubbingButton);
 
+        saveDubVideoButton = new Button(this);
+        saveDubVideoButton.setText(R.string.save_dubbed_video);
+        saveDubVideoButton.setEnabled(false);
+        saveDubVideoButton.setOnClickListener(v -> saveDubbedVideo());
+        root.addView(saveDubVideoButton);
+
         ScrollView scroll = new ScrollView(this);
         scroll.addView(root);
         setContentView(scroll);
@@ -212,6 +220,7 @@ public class MainActivity extends Activity {
                 createDubbingButton.setEnabled(false);
                 playDubbingButton.setEnabled(false);
                 saveDubbingButton.setEnabled(false);
+                saveDubVideoButton.setEnabled(false);
                 status.setText(getString(R.string.source_language_changed,selectedLanguage.displayName()));
                 refreshAsrControls();
                 dialog.dismiss();
@@ -234,6 +243,12 @@ public class MainActivity extends Activity {
             }
             return;
         }
+        if (requestCode == REQUEST_SAVE_VIDEO) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                exportDubbedVideo(data.getData());
+            }
+            return;
+        }
         if(requestCode!=REQUEST_VIDEO||resultCode!=RESULT_OK||data==null||data.getData()==null)return;
         Uri uri=data.getData();
         selectedVideoUri = uri;
@@ -244,6 +259,7 @@ public class MainActivity extends Activity {
         translatedResult.setText(R.string.translated_text_empty);
         playDubbingButton.setEnabled(false);
         saveDubbingButton.setEnabled(false);
+        saveDubVideoButton.setEnabled(false);
         createDubbingButton.setEnabled(false);
         extractAudioButton.setEnabled(true);
         try{getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);}
@@ -387,6 +403,7 @@ public class MainActivity extends Activity {
         createDubbingButton.setEnabled(false);
         playDubbingButton.setEnabled(false);
         saveDubbingButton.setEnabled(false);
+        saveDubVideoButton.setEnabled(false);
         status.setText(R.string.dub_pipeline_starting);
         status.announceForAccessibility(getString(R.string.dub_pipeline_starting));
         java.io.File source = normalizedAudioFile;
@@ -429,6 +446,7 @@ public class MainActivity extends Activity {
                     status.announceForAccessibility(getString(R.string.dub_pipeline_complete));
                     playDubbingButton.setEnabled(true);
                     saveDubbingButton.setEnabled(true);
+                    saveDubVideoButton.setEnabled(selectedVideoUri != null);
                     createDubbingButton.setEnabled(true);
                 });
             } catch (Exception e) {
