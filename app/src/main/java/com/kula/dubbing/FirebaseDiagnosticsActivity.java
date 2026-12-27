@@ -6,6 +6,8 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.media.MediaPlayer;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -27,6 +29,9 @@ public final class FirebaseDiagnosticsActivity extends Activity {
     private Button getTokenButton;
     private Button copyTokenButton;
     private MediaPlayer player;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private int testGeneration = 0;
+    private boolean testRunning = false;
 
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
@@ -207,15 +212,34 @@ public final class FirebaseDiagnosticsActivity extends Activity {
             return;
         }
         testButton.setEnabled(false);
+        testRunning = true;
+        final int runId = ++testGeneration;
         translation.setText("កំពុងរង់ចាំលទ្ធផល...");
         status.setText("ជំហានទី១៖ កំពុងសាកល្បងការបកប្រែតាម Gemini...");
         status.announceForAccessibility(status.getText());
+
+        // A UI watchdog makes sure the diagnostics screen never stays on the
+        // translation spinner forever, even if SDK/model initialization stalls
+        // before the bounded network future wait begins.
+        Runnable translationWatchdog = () -> {
+            if (testRunning && testGeneration == runId) {
+                testRunning = false;
+                status.setText("តេស្តបរាជ័យ៖ GEMINI_TRANSLATION_UI_TIMEOUT។ "
+                        + "Gemini មិនបានផ្តល់លទ្ធផលក្នុងរយៈពេល 110 វិនាទីទេ។ "
+                        + "សូមពិនិត្យអ៊ីនធឺណិត និង App Check ហើយសាកល្បងម្ដងទៀត។");
+                status.announceForAccessibility(status.getText());
+                testButton.setEnabled(true);
+            }
+        };
+        mainHandler.postDelayed(translationWatchdog, 110000);
 
         new Thread(() -> {
             try {
                 CloudDubbingClient client = new CloudDubbingClient();
                 String khmer = client.translate("Hello, how are you today?", "en");
                 runOnUiThread(() -> {
+                    if (!testRunning || testGeneration != runId) return;
+                    mainHandler.removeCallbacks(translationWatchdog);
                     translation.setText(khmer);
                     status.setText("ការបកប្រែជោគជ័យ។ ជំហានទី២៖ កំពុងបង្កើតសំឡេងខ្មែរ...");
                     status.announceForAccessibility(status.getText());
@@ -230,11 +254,17 @@ public final class FirebaseDiagnosticsActivity extends Activity {
                     stream.write(wav);
                     stream.flush();
                 }
-                runOnUiThread(() -> playTestAudio(output));
+                runOnUiThread(() -> {
+                    if (!testRunning || testGeneration != runId) return;
+                    playTestAudio(output);
+                });
             } catch (Exception error) {
                 String reason = error.getMessage() == null
                         ? error.getClass().getSimpleName() : error.getMessage();
                 runOnUiThread(() -> {
+                    if (!testRunning || testGeneration != runId) return;
+                    mainHandler.removeCallbacks(translationWatchdog);
+                    testRunning = false;
                     status.setText("តេស្តបរាជ័យ៖ " + reason
                             + "\nសូមរក្សាទុកសារកំហុសនេះ ដើម្បីឱ្យយើងអាចកែតម្រូវបានត្រឹមត្រូវ។");
                     status.announceForAccessibility(status.getText());
@@ -256,6 +286,7 @@ public final class FirebaseDiagnosticsActivity extends Activity {
             });
             player.setOnCompletionListener(mp -> {
                 status.setText("តេស្តបានបញ្ចប់ដោយជោគជ័យ។");
+                testRunning = false;
                 status.announceForAccessibility(status.getText());
                 testButton.setEnabled(true);
                 releasePlayer();
@@ -264,6 +295,7 @@ public final class FirebaseDiagnosticsActivity extends Activity {
                 status.setText("បង្កើតសំឡេងបាន ប៉ុន្តែចាក់សំឡេងមិនបាន។ កំហុស MediaPlayer: "
                         + what + "/" + extra);
                 status.announceForAccessibility(status.getText());
+                testRunning = false;
                 testButton.setEnabled(true);
                 releasePlayer();
                 return true;
@@ -272,6 +304,7 @@ public final class FirebaseDiagnosticsActivity extends Activity {
         } catch (Exception error) {
             status.setText("បង្កើតសំឡេងបាន ប៉ុន្តែចាក់មិនបាន៖ " + error.getMessage());
             status.announceForAccessibility(status.getText());
+            testRunning = false;
             testButton.setEnabled(true);
             releasePlayer();
         }
@@ -285,6 +318,9 @@ public final class FirebaseDiagnosticsActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        testGeneration++;
+        testRunning = false;
+        mainHandler.removeCallbacksAndMessages(null);
         releasePlayer();
         super.onDestroy();
     }
