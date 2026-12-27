@@ -1,6 +1,9 @@
 package com.kula.dubbing;
 
 import com.google.firebase.FirebaseApp;
+import com.google.firebase.appcheck.FirebaseAppCheck;
+import com.google.firebase.appcheck.AppCheckToken;
+import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.ai.FirebaseAI;
 import com.google.firebase.ai.type.GenerativeBackend;
 import com.google.firebase.ai.GenerativeModel;
@@ -41,6 +44,7 @@ public final class CloudDubbingClient implements TtsEngine {
     public String translate(String text, String sourceLanguage) throws Exception {
         if (text == null || text.trim().isEmpty()) throw new Exception("TRANSLATION_TEXT_EMPTY");
         requireFirebase();
+        refreshAndVerifyAppCheck();
         String source = sourceLanguage == null || sourceLanguage.trim().isEmpty()
                 || "auto".equalsIgnoreCase(sourceLanguage.trim())
                 ? "the automatically detected source language"
@@ -73,6 +77,7 @@ public final class CloudDubbingClient implements TtsEngine {
             throw new Exception("TTS_SPEAKING_RATE_OUT_OF_RANGE");
         }
         requireFirebase();
+        refreshAndVerifyAppCheck();
 
         String selectedVoice = voiceName == null || voiceName.trim().isEmpty()
                 ? "Kore" : voiceName.trim();
@@ -111,6 +116,33 @@ public final class CloudDubbingClient implements TtsEngine {
             }
         }
         throw new Exception("TTS_AUDIO_EMPTY");
+    }
+
+
+    /**
+     * Force-refresh App Check before Firebase AI Logic requests. This avoids
+     * reusing a previously cached token that may have been issued before the
+     * device debug secret was allow-listed in Firebase Console.
+     *
+     * Never expose or log the returned token: it is a bearer credential.
+     */
+    private static void refreshAndVerifyAppCheck() throws Exception {
+        try {
+            FirebaseApp app = FirebaseApp.getInstance();
+            AppCheckToken token = Tasks.await(
+                    FirebaseAppCheck.getInstance(app).getAppCheckToken(true),
+                    30, TimeUnit.SECONDS);
+            if (token == null || token.getToken() == null
+                    || token.getToken().trim().isEmpty()) {
+                throw new Exception("APPCHECK_PREFLIGHT_EMPTY_TOKEN");
+            }
+        } catch (Exception error) {
+            Throwable cause = error instanceof java.util.concurrent.ExecutionException
+                    && error.getCause() != null ? error.getCause() : error;
+            String detail = cause.getMessage() == null
+                    ? cause.getClass().getSimpleName() : cause.getMessage();
+            throw new Exception("APPCHECK_PREFLIGHT_FAILED: " + detail, cause);
+        }
     }
 
     private static void requireFirebase() throws Exception {
