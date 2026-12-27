@@ -134,35 +134,57 @@ public final class FirebaseDiagnosticsActivity extends Activity {
             return;
         }
         getTokenButton.setEnabled(false);
-        debugToken.setText("កំពុងស្នើសុំ Debug Token ពី Firebase App Check...");
+        copyTokenButton.setEnabled(false);
+        debugToken.setText("កំពុងបង្កើត Debug Token នៅលើទូរស័ព្ទ...");
         debugToken.announceForAccessibility(debugToken.getText());
         try {
             FirebaseApp app = FirebaseApp.getInstance();
+            // Requesting an App Check token initializes the Debug provider. The
+            // provider persists its locally generated debug secret before trying
+            // to exchange it with Firebase. The exchange can return 403 until
+            // that secret is allow-listed, so do NOT display the exchange error
+            // as if it meant that no local debug secret exists.
             FirebaseAppCheck.getInstance(app).getAppCheckToken(false)
-                    .addOnSuccessListener(this, (AppCheckToken token) -> {
-                        String value = token == null ? null : token.getToken();
-                        if (value == null || value.trim().isEmpty()) {
-                            debugToken.setText("Firebase បានឆ្លើយតប ប៉ុន្តែ Token ទទេ។");
-                            copyTokenButton.setEnabled(false);
-                        } else {
-                            debugToken.setText(value);
-                            copyTokenButton.setEnabled(true);
-                            debugToken.announceForAccessibility("បានទទួល Debug Token។ អ្នកអាចចុចប៊ូតុងចម្លង Token។");
-                        }
-                        getTokenButton.setEnabled(true);
-                    })
+                    .addOnSuccessListener(this, token -> showStoredDebugSecret(app, null))
                     .addOnFailureListener(this, error -> {
-                        String message = error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage();
-                        debugToken.setText("មិនអាចទទួល Debug Token បានទេ៖ " + message);
-                        debugToken.announceForAccessibility(debugToken.getText());
-                        copyTokenButton.setEnabled(false);
-                        getTokenButton.setEnabled(true);
+                        String message = error.getMessage() == null
+                                ? error.getClass().getSimpleName() : error.getMessage();
+                        showStoredDebugSecret(app, message);
                     });
         } catch (Exception error) {
-            String message = error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage();
-            debugToken.setText("មិនអាចទទួល Debug Token បានទេ៖ " + message);
-            getTokenButton.setEnabled(true);
+            String message = error.getMessage() == null
+                    ? error.getClass().getSimpleName() : error.getMessage();
+            showStoredDebugSecret(FirebaseApp.getInstance(), message);
         }
+    }
+
+    private void showStoredDebugSecret(FirebaseApp app, String exchangeError) {
+        // Firebase Android App Check Debug SDK currently stores its generated
+        // secret in this private preferences entry. This is read locally only;
+        // the secret is never sent to logs, network services, or GitHub.
+        String preferencesName =
+                "com.google.firebase.appcheck.debug.store." + app.getPersistenceKey();
+        android.content.SharedPreferences preferences =
+                getSharedPreferences(preferencesName, Context.MODE_PRIVATE);
+        String secret = preferences.getString(
+                "com.google.firebase.appcheck.debug.DEBUG_SECRET", null);
+
+        runOnUiThread(() -> {
+            if (secret != null && !secret.trim().isEmpty()) {
+                debugToken.setText(secret.trim());
+                copyTokenButton.setEnabled(true);
+                debugToken.announceForAccessibility(
+                        "បានរកឃើញ Debug Token នៅលើទូរស័ព្ទ។ ចុចប៊ូតុង ចម្លង Debug Token ដើម្បីចម្លងទៅ Firebase Console។");
+            } else {
+                String detail = exchangeError == null ? "" : "\nព័ត៌មានកំហុស៖ " + exchangeError;
+                debugToken.setText(
+                        "មិនទាន់រកឃើញ Debug Token ក្នុងទូរស័ព្ទទេ។ សូមពិនិត្យថា Debug Provider បានដំឡើងត្រឹមត្រូវ។"
+                                + detail);
+                copyTokenButton.setEnabled(false);
+                debugToken.announceForAccessibility(debugToken.getText());
+            }
+            getTokenButton.setEnabled(true);
+        });
     }
 
     private void copyDebugToken() {
