@@ -45,7 +45,9 @@ class AudioPlayerManager(private val context: Context) {
         Log.d(TAG, "Active voice persona set to: $persona")
     }
 
+    @Synchronized
     fun start() {
+        if (playbackJob?.isActive == true) return
         audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         
         try {
@@ -207,6 +209,7 @@ class AudioPlayerManager(private val context: Context) {
         }
     }
 
+    @Synchronized
     fun stop() {
         // Restore original system music volume
         if (initialMusicVolume >= 0) {
