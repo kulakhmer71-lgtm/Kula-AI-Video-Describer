@@ -79,4 +79,7 @@
     <string name="widget_close">Close floating controls</string>
     <string name="widget_hide_subtitles_overlay">Hide subtitle window</string>
     <string name="subtitles_heading">Subtitles</string>
+    <string name="app_tagline">AI live audio translation</string>
+    <string name="muted_state">Muted</string>
+    <string name="volume_percent">%1$d percent</string>
 </resources>
