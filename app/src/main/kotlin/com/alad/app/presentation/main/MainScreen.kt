@@ -171,7 +171,7 @@ fun MainScreen(
                                 liveSubtitleText,
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                                modifier = Modifier
                             )
                         }
                     }
