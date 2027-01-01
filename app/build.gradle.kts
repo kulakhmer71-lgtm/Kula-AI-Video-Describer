@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.alad.app"
+    namespace = "com.kula.audiodubbing"
     compileSdk = 34
 
     defaultConfig {
