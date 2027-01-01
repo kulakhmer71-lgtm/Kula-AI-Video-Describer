@@ -1,4 +1,4 @@
-package com.alad.app.presentation.main
+package com.kula.audiodubbing.presentation.main
 
 val supportedLanguages = listOf(
     "af" to "🇿🇦 Afrikaans", "sq" to "🇦🇱 Albanian", "am" to "🇪🇹 Amharic", "ar" to "🇸🇦 Arabic",
