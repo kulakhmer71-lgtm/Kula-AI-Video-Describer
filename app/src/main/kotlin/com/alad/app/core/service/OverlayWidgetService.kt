@@ -90,7 +90,7 @@ class OverlayWidgetService : LifecycleService() {
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             layoutFlag,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.TOP or Gravity.START
@@ -103,7 +103,7 @@ class OverlayWidgetService : LifecycleService() {
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             layoutFlag,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
@@ -191,10 +191,10 @@ class OverlayWidgetService : LifecycleService() {
                 if (!isSubtitleViewAttached) return@collect
                 subtitleParams?.let { params ->
                     if (shouldShowSubtitles) {
-                        params.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                        params.flags = WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
                         subtitleComposeView.visibility = View.VISIBLE
                     } else {
-                        params.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                        params.flags = WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
                         subtitleComposeView.visibility = View.GONE
                     }
                     try {
@@ -250,8 +250,8 @@ fun FloatingControllerCapsule(
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        Color(0xEE090E1A),
-                        Color(0xF504060C)
+                        Color(0xFFFFFFFF),
+                        Color(0xFFF2F6F8)
                     )
                 )
             )
@@ -308,13 +308,13 @@ fun FloatingControllerCapsule(
                     Box(
                         modifier = Modifier
                             .size(10.dp)
-                            .background(Color.White, shape = RoundedCornerShape(2.dp))
+                            .background(TextPrimary, shape = RoundedCornerShape(2.dp))
                     )
                 } else {
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
-                        contentDescription = "Start Dubbing",
-                        tint = Color.White,
+                        contentDescription = stringResource(if (isRunning) R.string.widget_stop else R.string.widget_start),
+                        tint = TextPrimary,
                         modifier = Modifier.size(17.dp)
                     )
                 }
@@ -365,7 +365,7 @@ fun FloatingControllerCapsule(
                     .size(26.dp)
                     .clip(CircleShape)
                     .background(
-                        if (isDubbingMuted) NeonCoral.copy(alpha = 0.25f) else Color.White.copy(alpha = 0.08f)
+                        if (isDubbingMuted) NeonCoral.copy(alpha = 0.25f) else TextMuted.copy(alpha = 0.12f)
                     )
                     .clickable {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -374,7 +374,7 @@ fun FloatingControllerCapsule(
             ) {
                 Icon(
                     imageVector = if (isDubbingMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
-                    contentDescription = "Toggle Mute",
+                    contentDescription = stringResource(if (isDubbingMuted) R.string.widget_unmute else R.string.widget_mute),
                     tint = if (isDubbingMuted) NeonCoral else Color.White.copy(alpha = 0.85f),
                     modifier = Modifier.size(14.dp)
                 )
@@ -398,7 +398,7 @@ fun FloatingControllerCapsule(
             ) {
                 Icon(
                     imageVector = if (isSubtitleVisible) Icons.Default.Subtitles else Icons.Default.VisibilityOff,
-                    contentDescription = "Toggle Subtitles",
+                    contentDescription = stringResource(if (isSubtitleVisible) R.string.widget_hide_subtitles else R.string.widget_show_subtitles),
                     tint = if (isSubtitleVisible) NeonCyan else Color.White.copy(alpha = 0.5f),
                     modifier = Modifier.size(14.dp)
                 )
@@ -421,8 +421,8 @@ fun FloatingControllerCapsule(
         ) {
             Icon(
                 imageVector = Icons.Default.Close,
-                contentDescription = "Close Widget",
-                tint = Color.White.copy(alpha = 0.75f),
+                contentDescription = stringResource(R.string.widget_close),
+                tint = TextPrimary.copy(alpha = 0.75f),
                 modifier = Modifier.size(13.dp)
             )
         }
@@ -458,8 +458,8 @@ fun FloatingCinemaSubtitles(
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        Color(0xF0080D1A),
-                        Color(0xF7040710)
+                        Color(0xFFFFFFFF),
+                        Color(0xFFF4F8FA)
                     )
                 )
             )
@@ -501,7 +501,7 @@ fun FloatingCinemaSubtitles(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "ALAD SUBTITLES",
+                        text = stringResource(R.string.subtitles_heading),
                         color = NeonCyan,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.ExtraBold,
@@ -515,7 +515,7 @@ fun FloatingCinemaSubtitles(
                         .width(28.dp)
                         .height(3.dp)
                         .clip(RoundedCornerShape(1.5.dp))
-                        .background(Color.White.copy(alpha = 0.20f))
+                        .background(TextMuted.copy(alpha = 0.35f))
                 )
 
                 // Minimize icon
@@ -528,7 +528,7 @@ fun FloatingCinemaSubtitles(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Hide Subtitles",
+                        contentDescription = stringResource(R.string.widget_hide_subtitles_overlay),
                         tint = TextSecondary,
                         modifier = Modifier.size(12.dp)
                     )
@@ -551,7 +551,7 @@ fun FloatingCinemaSubtitles(
                 if (liveSubtitleText.isNotEmpty()) {
                     Text(
                         text = liveSubtitleText,
-                        color = Color.White,
+                        color = TextPrimary,
                         fontSize = 15.sp,
                         lineHeight = 22.sp,
                         fontWeight = FontWeight.SemiBold,
