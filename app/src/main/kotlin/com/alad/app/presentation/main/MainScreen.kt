@@ -9,6 +9,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material3.*
@@ -129,16 +131,16 @@ fun MainScreen(
                         modifier = Modifier.semantics { heading() }
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        AssistChip(
-                            onClick = {},
-                            label = { Text(if (isConnected) stringResource(R.string.status_live) else stringResource(R.string.status_idle)) },
-                            leadingIcon = {
-                                Icon(
-                                    if (isConnected) Icons.Default.VolumeUp else Icons.Default.VolumeOff,
-                                    contentDescription = null
-                                )
-                            }
-                        )
+                        Surface(
+                            color = if (isConnected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                            shape = MaterialTheme.shapes.small
+                        ) {
+                            Text(
+                                if (isConnected) stringResource(R.string.status_live) else stringResource(R.string.status_idle),
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                         Spacer(Modifier.width(10.dp))
                         Text(
                             if (isConnected) stringResource(R.string.status_connected)
@@ -371,6 +373,7 @@ private fun VolumeControl(
     onValueChange: (Float) -> Unit,
     onMute: () -> Unit
 ) {
+    val accessibleState = if (muted) stringResource(R.string.muted_state) else stringResource(R.string.volume_percent, (value * 100).toInt())
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(
             Modifier.fillMaxWidth(),
@@ -396,7 +399,7 @@ private fun VolumeControl(
             valueRange = 0f..1f,
             modifier = Modifier.fillMaxWidth().semantics {
                 contentDescription = label
-                stateDescription = if (muted) "Muted" else "${(value * 100).toInt()} percent"
+                stateDescription = accessibleState
             }
         )
     }
