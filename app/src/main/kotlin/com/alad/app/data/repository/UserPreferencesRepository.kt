@@ -7,8 +7,16 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "alad_settings")
+
+data class InitialMixerSettings(
+    val dubbingVolume: Float,
+    val dubbingMuted: Boolean,
+    val originalVolume: Float,
+    val originalMuted: Boolean
+)
 
 class UserPreferencesRepository(private val context: Context) {
 
@@ -48,6 +56,16 @@ class UserPreferencesRepository(private val context: Context) {
         if (preferences[TARGET_LANG_DEFAULTED] != true) "km"
         else preferences[TARGET_LANG] ?: "km"
     }.distinctUntilChanged()
+
+    suspend fun readInitialMixerSettings(): InitialMixerSettings {
+        val preferences = context.dataStore.data.first()
+        return InitialMixerSettings(
+            dubbingVolume = preferences[VOLUME_RATIO] ?: 1.0f,
+            dubbingMuted = preferences[IS_DUBBING_MUTED] ?: false,
+            originalVolume = preferences[ORIGINAL_VOLUME] ?: 0.30f,
+            originalMuted = preferences[IS_ORIGINAL_MUTED] ?: false
+        )
+    }
 
     suspend fun ensureKhmerTargetLanguageDefault() {
         context.dataStore.edit { preferences ->
