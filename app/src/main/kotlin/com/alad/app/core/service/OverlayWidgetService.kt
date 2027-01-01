@@ -292,7 +292,7 @@ fun FloatingControllerCapsule(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(30.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
                     .background(
                         Brush.linearGradient(
@@ -362,7 +362,7 @@ fun FloatingControllerCapsule(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(26.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
                     .background(
                         if (isDubbingMuted) NeonCoral.copy(alpha = 0.25f) else TextMuted.copy(alpha = 0.12f)
@@ -411,7 +411,7 @@ fun FloatingControllerCapsule(
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(24.dp)
+                .size(48.dp)
                 .clip(CircleShape)
                 .background(Color.White.copy(alpha = 0.08f))
                 .clickable {
@@ -522,7 +522,7 @@ fun FloatingCinemaSubtitles(
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
-                        .size(18.dp)
+                        .size(48.dp)
                         .clip(CircleShape)
                         .clickable { onDismiss() }
                 ) {
