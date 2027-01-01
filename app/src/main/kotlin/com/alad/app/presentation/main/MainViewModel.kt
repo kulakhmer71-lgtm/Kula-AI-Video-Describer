@@ -9,7 +9,6 @@ import android.util.Log
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -51,21 +50,15 @@ class MainViewModel(private val repository: UserPreferencesRepository) : ViewMod
     init {
         viewModelScope.launch(exceptionHandler) {
             try {
-                // Set Khmer as the initial target language once; preserve later user selections.
+                // Initialize first-run language and mixer state off the main thread.
                 repository.ensureKhmerTargetLanguageDefault()
+                val mixer = repository.readInitialMixerSettings()
+                DubbingSessionRepository.setDubbingVolume(mixer.dubbingVolume)
+                DubbingSessionRepository.setDubbingMuted(mixer.dubbingMuted)
+                DubbingSessionRepository.setOriginalVolumeRatio(mixer.originalVolume)
+                DubbingSessionRepository.setOriginalMuted(mixer.originalMuted)
             } catch (e: Exception) {
-                Log.e("MainViewModel", "Failed to initialize Khmer target language", e)
-            }
-        }
-        viewModelScope.launch(exceptionHandler) {
-            try {
-                // Initialize session repository once with saved mixer preferences
-                DubbingSessionRepository.setDubbingVolume(repository.volumeRatioFlow.first())
-                DubbingSessionRepository.setDubbingMuted(repository.isDubbingMutedFlow.first())
-                DubbingSessionRepository.setOriginalVolumeRatio(repository.originalVolumeFlow.first())
-                DubbingSessionRepository.setOriginalMuted(repository.isOriginalMutedFlow.first())
-            } catch (e: Exception) {
-                Log.e("MainViewModel", "Error reading initial mixer settings", e)
+                Log.e("MainViewModel", "Failed to initialize app preferences", e)
             }
         }
         viewModelScope.launch(exceptionHandler) {
