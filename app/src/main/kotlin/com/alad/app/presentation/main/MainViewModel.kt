@@ -1,10 +1,10 @@
-package com.alad.app.presentation.main
+package com.kula.audiodubbing.presentation.main
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.alad.app.data.repository.DubbingSessionRepository
-import com.alad.app.data.repository.UserPreferencesRepository
+import com.kula.audiodubbing.data.repository.DubbingSessionRepository
+import com.kula.audiodubbing.data.repository.UserPreferencesRepository
 import android.util.Log
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.flow.SharingStarted
