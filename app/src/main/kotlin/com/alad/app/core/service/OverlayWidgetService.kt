@@ -39,6 +39,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
@@ -233,6 +234,7 @@ fun FloatingControllerCapsule(
     val amplitude by DubbingSessionRepository.audioAmplitude.collectAsState()
 
     val haptic = LocalHapticFeedback.current
+    val startStopLabel = stringResource(if (isRunning) R.string.widget_stop else R.string.widget_start)
 
     val infiniteTransition = rememberInfiniteTransition(label = "pulse")
     val pulseScale by infiniteTransition.animateFloat(
@@ -301,10 +303,11 @@ fun FloatingControllerCapsule(
                             if (isRunning) listOf(NeonRose, NeonCoral) else listOf(NeonCyan, NeonBlue)
                         )
                     )
-                    .clickable {
+                    .clickable(role = Role.Button) {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         onToggle(isRunning)
                     }
+                    .semantics { contentDescription = startStopLabel }
             ) {
                 if (isRunning) {
                     Box(
@@ -315,8 +318,8 @@ fun FloatingControllerCapsule(
                 } else {
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
-                        contentDescription = stringResource(if (isRunning) R.string.widget_stop else R.string.widget_start),
-                        tint = TextPrimary,
+                        contentDescription = null,
+                        tint = Color.White,
                         modifier = Modifier.size(17.dp)
                     )
                 }
@@ -369,7 +372,7 @@ fun FloatingControllerCapsule(
                     .background(
                         if (isDubbingMuted) NeonCoral.copy(alpha = 0.25f) else TextMuted.copy(alpha = 0.12f)
                     )
-                    .clickable {
+                    .clickable(role = Role.Button) {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         DubbingSessionRepository.toggleDubbingMute()
                     }
@@ -377,7 +380,7 @@ fun FloatingControllerCapsule(
                 Icon(
                     imageVector = if (isDubbingMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
                     contentDescription = stringResource(if (isDubbingMuted) R.string.widget_unmute else R.string.widget_mute),
-                    tint = if (isDubbingMuted) NeonCoral else Color.White.copy(alpha = 0.85f),
+                    tint = if (isDubbingMuted) NeonCoral else TextPrimary,
                     modifier = Modifier.size(14.dp)
                 )
             }
@@ -388,12 +391,12 @@ fun FloatingControllerCapsule(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(26.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
                     .background(
-                        if (isSubtitleVisible) NeonCyan.copy(alpha = 0.20f) else Color.White.copy(alpha = 0.08f)
+                        if (isSubtitleVisible) NeonCyan.copy(alpha = 0.20f) else TextMuted.copy(alpha = 0.12f)
                     )
-                    .clickable {
+                    .clickable(role = Role.Button) {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         DubbingSessionRepository.toggleSubtitleOverlayVisibility()
                     }
@@ -401,7 +404,7 @@ fun FloatingControllerCapsule(
                 Icon(
                     imageVector = if (isSubtitleVisible) Icons.Default.Subtitles else Icons.Default.VisibilityOff,
                     contentDescription = stringResource(if (isSubtitleVisible) R.string.widget_hide_subtitles else R.string.widget_show_subtitles),
-                    tint = if (isSubtitleVisible) NeonCyan else Color.White.copy(alpha = 0.5f),
+                    tint = if (isSubtitleVisible) Color.White else TextPrimary,
                     modifier = Modifier.size(14.dp)
                 )
             }
@@ -415,8 +418,8 @@ fun FloatingControllerCapsule(
             modifier = Modifier
                 .size(48.dp)
                 .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.08f))
-                .clickable {
+                .background(TextMuted.copy(alpha = 0.12f))
+                .clickable(role = Role.Button) {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onClose()
                 }
@@ -526,7 +529,7 @@ fun FloatingCinemaSubtitles(
                     modifier = Modifier
                         .size(48.dp)
                         .clip(CircleShape)
-                        .clickable { onDismiss() }
+                        .clickable(role = Role.Button) { onDismiss() }
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
