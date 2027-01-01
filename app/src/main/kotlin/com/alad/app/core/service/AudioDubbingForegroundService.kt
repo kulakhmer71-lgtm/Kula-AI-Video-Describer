@@ -1,7 +1,7 @@
-package com.alad.app.core.service
+package com.kula.audiodubbing.core.service
 
 import android.app.Notification
-import com.alad.app.R
+import com.kula.audiodubbing.R
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
@@ -16,12 +16,12 @@ import android.os.IBinder
 import android.os.Looper
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import com.alad.app.core.audio.AudioCaptureManager
-import com.alad.app.core.audio.AudioPlayerManager
-import com.alad.app.core.audio.AudioUtils
-import com.alad.app.core.network.ALADWebSocketManager
-import com.alad.app.data.repository.DubbingSessionRepository
-import com.alad.app.data.repository.UserPreferencesRepository
+import com.kula.audiodubbing.core.audio.AudioCaptureManager
+import com.kula.audiodubbing.core.audio.AudioPlayerManager
+import com.kula.audiodubbing.core.audio.AudioUtils
+import com.kula.audiodubbing.core.network.ALADWebSocketManager
+import com.kula.audiodubbing.data.repository.DubbingSessionRepository
+import com.kula.audiodubbing.data.repository.UserPreferencesRepository
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -334,7 +334,7 @@ class AudioDubbingForegroundService : Service() {
     }
 
     private fun createNotification(): Notification {
-        val intent = Intent(this, com.alad.app.MainActivity::class.java).apply {
+        val intent = Intent(this, com.kula.audiodubbing.MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         val pendingIntent = android.app.PendingIntent.getActivity(
