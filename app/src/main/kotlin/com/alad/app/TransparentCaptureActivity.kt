@@ -1,4 +1,4 @@
-package com.alad.app
+package com.kula.audiodubbing
 
 import android.Manifest
 import android.app.Activity
@@ -13,7 +13,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
-import com.alad.app.core.service.AudioDubbingForegroundService
+import com.kula.audiodubbing.core.service.AudioDubbingForegroundService
 
 class TransparentCaptureActivity : ComponentActivity() {
 
