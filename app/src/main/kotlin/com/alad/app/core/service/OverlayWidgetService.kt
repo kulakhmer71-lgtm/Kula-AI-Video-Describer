@@ -567,7 +567,7 @@ fun FloatingCinemaSubtitles(
                                 blurRadius = 3f
                             )
                         ),
-                        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             } else {
