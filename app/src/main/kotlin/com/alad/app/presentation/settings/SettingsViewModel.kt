@@ -1,9 +1,9 @@
-package com.alad.app.presentation.settings
+package com.kula.audiodubbing.presentation.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.alad.app.data.repository.UserPreferencesRepository
+import com.kula.audiodubbing.data.repository.UserPreferencesRepository
 import android.util.Log
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -75,7 +75,7 @@ class SettingsViewModel(private val repository: UserPreferencesRepository) : Vie
         _showDualSubtitles.value = show
         viewModelScope.launch(exceptionHandler) {
             repository.updateShowDualSubtitles(show)
-            com.alad.app.data.repository.DubbingSessionRepository.setShowDualSubtitles(show)
+            com.kula.audiodubbing.data.repository.DubbingSessionRepository.setShowDualSubtitles(show)
         }
     }
 
