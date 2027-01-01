@@ -35,6 +35,11 @@ fun SettingsScreen(
     onBack: () -> Unit = {}
 ) {
     val uriHandler = LocalUriHandler.current
+    val savedMessage = stringResource(R.string.settings_saved)
+    val backLabel = stringResource(R.string.back)
+    val showKeyLabel = stringResource(R.string.show)
+    val hideKeyLabel = stringResource(R.string.hide)
+    val dualSubtitleLabel = stringResource(R.string.dual_subtitles)
     val apiKey by viewModel.userApiKey.collectAsState()
     val selectedVoice by viewModel.voicePersona.collectAsState()
     val selectedMode by viewModel.dubbingMode.collectAsState()
@@ -51,7 +56,7 @@ fun SettingsScreen(
                     IconButton(
                         onClick = onBack,
                         modifier = Modifier.semantics {
-                            androidx.compose.ui.semantics.contentDescription = "Back"
+                            androidx.compose.ui.semantics.contentDescription = backLabel
                         }
                     ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -112,7 +117,7 @@ fun SettingsScreen(
                                 onClick = { apiKeyVisible = !apiKeyVisible },
                                 modifier = Modifier.semantics {
                                     androidx.compose.ui.semantics.contentDescription =
-                                        if (apiKeyVisible) "Hide API key" else "Show API key"
+                                        if (apiKeyVisible) hideKeyLabel else showKeyLabel
                                 }
                             ) {
                                 Icon(
@@ -207,7 +212,7 @@ fun SettingsScreen(
             Button(
                 onClick = {
                     viewModel.saveSettings()
-                    scope.launch { snackbarHostState.showSnackbar(stringResource(R.string.settings_saved)) }
+                    scope.launch { snackbarHostState.showSnackbar(savedMessage) }
                 },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
             ) {
