@@ -225,7 +225,7 @@ class ALADWebSocketManager(private val client: OkHttpClient) {
     }
 
     private fun parseTimeLeftMillis(value: String): Long {
-        val match = Regex("""(\\d+(?:\\.\\d+)?)(ms|s|m)""", RegexOption.IGNORE_CASE)
+        val match = Regex("""(\d+(?:\.\d+)?)(ms|s|m)""", RegexOption.IGNORE_CASE)
             .find(value.trim()) ?: return 0L
         val amount = match.groupValues[1].toDoubleOrNull() ?: return 0L
         return when (match.groupValues[2].lowercase()) {
