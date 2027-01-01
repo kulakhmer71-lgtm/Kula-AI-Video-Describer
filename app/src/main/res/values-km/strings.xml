@@ -53,7 +53,9 @@
     <string name="unmute_dubbing">បើកសំឡេងបកប្រែ</string>
     <string name="mute_original">បិទសំឡេងដើម</string>
     <string name="unmute_original">បើកសំឡេងដើម</string>
-    <string name="app_language">ភាសាផ្ទៃកម្មវិធី</string>
+    <string name="app_language">ភាសាកម្មវិធី</string>
+    <string name="app_language_desc">ជ្រើសរើសភាសាបង្ហាញក្នុងកម្មវិធី ឬកំណត់ឱ្យតាមភាសាទូរស័ព្ទដោយស្វ័យប្រវត្តិ។</string>
+    <string name="language_system">ប្រើភាសាតាមប្រព័ន្ធទូរស័ព្ទ (ស្វ័យប្រវត្តិ)</string>
     <string name="language_english">English (អង់គ្លេស)</string>
     <string name="language_khmer">ភាសាខ្មែរ</string>
     <string name="help">ជំនួយ</string>
