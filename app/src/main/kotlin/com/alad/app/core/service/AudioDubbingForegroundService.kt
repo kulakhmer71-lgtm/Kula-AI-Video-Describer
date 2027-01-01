@@ -288,7 +288,11 @@ class AudioDubbingForegroundService : Service() {
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Error during dubbing session startup", e)
+                // Do not leave a failed initialization marked as an active session.
+                stopDubbing()
                 DubbingSessionRepository.setConnectionStatus("Error: ${e.message}")
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopSelf()
             }
         }
     }
