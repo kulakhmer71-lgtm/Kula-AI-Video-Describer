@@ -79,4 +79,7 @@
     <string name="widget_close">បិទប៊ូតុងគ្រប់គ្រងអណ្តែត</string>
     <string name="widget_hide_subtitles_overlay">លាក់ផ្ទាំងអក្សរបកប្រែ</string>
     <string name="subtitles_heading">អក្សរបកប្រែ</string>
+    <string name="app_tagline">ការបកប្រែសំឡេង AI ផ្ទាល់</string>
+    <string name="muted_state">បានបិទសំឡេង</string>
+    <string name="volume_percent">%1$d ភាគរយ</string>
 </resources>
