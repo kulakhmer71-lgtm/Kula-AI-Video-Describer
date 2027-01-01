@@ -1,6 +1,7 @@
 package com.alad.app.core.service
 
 import android.app.Notification
+import com.alad.app.R
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
