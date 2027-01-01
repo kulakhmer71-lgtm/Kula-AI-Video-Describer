@@ -51,6 +51,14 @@ class MainViewModel(private val repository: UserPreferencesRepository) : ViewMod
     init {
         viewModelScope.launch(exceptionHandler) {
             try {
+                // Set Khmer as the initial target language once; preserve later user selections.
+                repository.ensureKhmerTargetLanguageDefault()
+            } catch (e: Exception) {
+                Log.e("MainViewModel", "Failed to initialize Khmer target language", e)
+            }
+        }
+        viewModelScope.launch(exceptionHandler) {
+            try {
                 // Initialize session repository once with saved mixer preferences
                 DubbingSessionRepository.setDubbingVolume(repository.volumeRatioFlow.first())
                 DubbingSessionRepository.setDubbingMuted(repository.isDubbingMutedFlow.first())
