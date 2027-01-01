@@ -17,6 +17,7 @@ class UserPreferencesRepository(private val context: Context) {
         val API_KEY = stringPreferencesKey("api_key")
         val SOURCE_LANG = stringPreferencesKey("source_lang")
         val TARGET_LANG = stringPreferencesKey("target_lang")
+        val TARGET_LANG_DEFAULTED = booleanPreferencesKey("target_lang_defaulted")
         val TARGET_DIALECT = stringPreferencesKey("target_dialect")
         val VOLUME_RATIO = floatPreferencesKey("volume_ratio") // Dubbing volume
         val IS_DUBBING_MUTED = booleanPreferencesKey("is_dubbing_muted")
@@ -42,10 +43,21 @@ class UserPreferencesRepository(private val context: Context) {
     val wsUrlFlow: Flow<String> = context.dataStore.data.map { it[WS_URL] ?: "ws://192.168.1.100:8000/ws/dub" }.distinctUntilChanged()
     val apiKeyFlow: Flow<String> = context.dataStore.data.map { it[API_KEY] ?: "" }.distinctUntilChanged()
     val sourceLangFlow: Flow<String> = context.dataStore.data.map { it[SOURCE_LANG] ?: "en" }.distinctUntilChanged()
+    // Khmer is the first-run target language. Once the user changes it, keep their choice.
     val targetLangFlow: Flow<String> = context.dataStore.data.map { preferences ->
-        val savedLanguage = preferences[TARGET_LANG] ?: "km"
-        if (savedLanguage == "fa") "km" else savedLanguage
+        if (preferences[TARGET_LANG_DEFAULTED] != true) "km"
+        else preferences[TARGET_LANG] ?: "km"
     }.distinctUntilChanged()
+
+    suspend fun ensureKhmerTargetLanguageDefault() {
+        context.dataStore.edit { preferences ->
+            if (preferences[TARGET_LANG_DEFAULTED] != true) {
+                preferences[TARGET_LANG] = "km"
+                preferences[TARGET_DIALECT] = ""
+                preferences[TARGET_LANG_DEFAULTED] = true
+            }
+        }
+    }
     val targetDialectFlow: Flow<String> = context.dataStore.data.map { it[TARGET_DIALECT] ?: "" }.distinctUntilChanged()
     val volumeRatioFlow: Flow<Float> = context.dataStore.data.map { it[VOLUME_RATIO] ?: 1.0f }.distinctUntilChanged()
     val isDubbingMutedFlow: Flow<Boolean> = context.dataStore.data.map { it[IS_DUBBING_MUTED] ?: false }.distinctUntilChanged()
@@ -58,7 +70,7 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun updateWsUrl(url: String) { context.dataStore.edit { it[WS_URL] = url } }
     suspend fun updateApiKey(key: String) { context.dataStore.edit { it[API_KEY] = key } }
     suspend fun updateSourceLang(lang: String) { context.dataStore.edit { it[SOURCE_LANG] = lang } }
-    suspend fun updateTargetLang(lang: String) { context.dataStore.edit { it[TARGET_LANG] = lang } }
+    suspend fun updateTargetLang(lang: String) { context.dataStore.edit { it[TARGET_LANG] = lang; it[TARGET_LANG_DEFAULTED] = true } }
     suspend fun updateTargetDialect(dialect: String) { context.dataStore.edit { it[TARGET_DIALECT] = dialect } }
     suspend fun updateVolumeRatio(ratio: Float) { context.dataStore.edit { it[VOLUME_RATIO] = ratio } }
     suspend fun updateDubbingMuted(muted: Boolean) { context.dataStore.edit { it[IS_DUBBING_MUTED] = muted } }
