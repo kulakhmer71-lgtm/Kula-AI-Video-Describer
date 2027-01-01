@@ -37,7 +37,7 @@ jobs:
     - name: Upload APK artifacts
       uses: actions/upload-artifact@v4
       with:
-        name: alad-apks
+        name: Kula-Audio-Dubbing-apks
         path: app/build/outputs/apk/**/*.apk
 
   release:
