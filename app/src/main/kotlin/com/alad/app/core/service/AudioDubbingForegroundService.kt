@@ -102,6 +102,10 @@ class AudioDubbingForegroundService : Service() {
     }
 
     private fun startDubbing(resultCode: Int, data: Intent) {
+        if (DubbingSessionRepository.isDubbingRunning.value) {
+            Log.w(TAG, "Ignoring duplicate start request; a dubbing session is already active")
+            return
+        }
         DubbingSessionRepository.setDubbingRunning(true)
         DubbingSessionRepository.setConnectionStatus("Initializing...")
         DubbingSessionRepository.clearSubtitle()
