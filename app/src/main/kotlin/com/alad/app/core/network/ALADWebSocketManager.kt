@@ -26,6 +26,7 @@ class ALADWebSocketManager(private val client: OkHttpClient) {
 
     private data class ConnectionConfig(
         val apiKey: String,
+        val sourceLang: String,
         val targetLang: String,
         val voicePersona: String,
         val dubbingMode: String,
@@ -74,7 +75,7 @@ class ALADWebSocketManager(private val client: OkHttpClient) {
         reconnectJob = null
         retryAttempt = 0
         sessionResumptionHandle = null
-        connectionConfig = ConnectionConfig(apiKey, targetLang, voicePersona, dubbingMode, targetDialect)
+        connectionConfig = ConnectionConfig(apiKey, sourceLang, targetLang, voicePersona, dubbingMode, targetDialect)
         synchronized(audioLock) { pendingAudio.clear() }
         openSocket(resumeHandle = null)
     }
@@ -274,6 +275,26 @@ class ALADWebSocketManager(private val client: OkHttpClient) {
                 "Speak and translate in ${config.targetDialect} dialect"
             } else ""
 
+        val sourceLanguageInstruction = if (config.sourceLang.isBlank() || config.sourceLang.equals("auto", ignoreCase = true)) {
+            "Automatically identify the spoken source language for each utterance."
+        } else {
+            "The spoken source language is ${config.sourceLang}. Do not mistake it for another language."
+        }
+        val translationQualityInstruction = """
+            You are a precise, low-latency live speech translator and voice dubber.
+            $sourceLanguageInstruction
+            Translate all audible speech into the requested target language: $targetLangCode.
+            Preserve the speaker's exact meaning and intent. Do not summarize, paraphrase freely,
+            omit words, invent details, or add explanations. Keep names, places, numbers, dates,
+            amounts, negation, questions, and important technical terms accurate.
+            Use natural, grammatically correct spoken language and the correct writing system
+            for the target language. Keep each phrase faithful to the source and avoid mixing
+            unrelated languages. If a short phrase is unclear, use the most likely meaning from
+            the immediate context without fabricating content. Start translating as soon as a
+            coherent phrase is available; do not wait for the speaker to finish a long passage.
+            Speak clearly at a natural pace. $dialectInstruction
+        """.trimIndent()
+
         val setup = JSONObject().apply {
             put("model", "models/gemini-3.5-live-translate-preview")
             put("generationConfig", JSONObject().apply {
@@ -290,14 +311,9 @@ class ALADWebSocketManager(private val client: OkHttpClient) {
                     put("echoTargetLanguage", true)
                 })
             })
-            if (dialectInstruction.isNotEmpty()) {
-                put("systemInstruction", JSONObject().apply {
-                    put("parts", JSONArray().put(JSONObject().put(
-                        "text",
-                        "You are an expert real-time AI live audio dubber. $dialectInstruction. Maintain natural pacing and high clarity."
-                    )))
-                })
-            }
+            put("systemInstruction", JSONObject().apply {
+                put("parts", JSONArray().put(JSONObject().put("text", translationQualityInstruction)))
+            })
             put("inputAudioTranscription", JSONObject())
             put("outputAudioTranscription", JSONObject())
             // Empty object enables resumption on a new session; a handle resumes the previous one.
