@@ -203,7 +203,7 @@ fun SettingsScreen(
                         checked = showDualSubtitles,
                         onCheckedChange = viewModel::updateShowDualSubtitles,
                         modifier = Modifier.semantics {
-                            androidx.compose.ui.semantics.contentDescription = stringResource(R.string.dual_subtitles)
+                            androidx.compose.ui.semantics.contentDescription = dualSubtitleLabel
                         }
                     )
                 }
