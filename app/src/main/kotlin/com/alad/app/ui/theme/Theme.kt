@@ -1,4 +1,4 @@
-package com.alad.app.ui.theme
+package com.kula.audiodubbing.ui.theme
 
 import android.app.Activity
 import androidx.compose.material3.MaterialTheme
