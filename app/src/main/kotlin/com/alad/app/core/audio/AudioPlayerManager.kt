@@ -14,6 +14,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.launch
 
 class AudioPlayerManager(private val context: Context) {
@@ -22,7 +23,7 @@ class AudioPlayerManager(private val context: Context) {
     private var focusRequest: AudioFocusRequest? = null
 
     private val playerScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-    private val audioChannel = Channel<ByteArray>(Channel.UNLIMITED)
+    // Bound queued PCM so a slow device cannot accumulate unbounded audio and memory.\n    // Dropping the oldest queued frames keeps playback close to live audio.\n    private val audioChannel = Channel<ByteArray>(capacity = 12, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     private var playbackJob: Job? = null
 
     private var initialMusicVolume: Int = -1
@@ -156,7 +157,20 @@ class AudioPlayerManager(private val context: Context) {
                         processedChunk[byteIndex + 1] = ((scaled shr 8) and 0xFF).toByte()
                     }
 
-                    audioTrack?.write(processedChunk, 0, processedChunk.size)
+                    var offset = 0
+                    while (offset < processedChunk.size) {
+                        val written = audioTrack?.write(
+                            processedChunk,
+                            offset,
+                            processedChunk.size - offset,
+                            AudioTrack.WRITE_BLOCKING
+                        ) ?: 0
+                        if (written <= 0) {
+                            Log.w(TAG, "AudioTrack stopped accepting PCM (write=$written)")
+                            break
+                        }
+                        offset += written
+                    }
                 } catch (e: Exception) {
                     Log.e(TAG, "Error writing audio chunk", e)
                 }
