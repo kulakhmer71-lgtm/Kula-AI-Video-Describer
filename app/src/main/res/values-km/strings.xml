@@ -82,4 +82,6 @@
     <string name="app_tagline">ការបកប្រែសំឡេង AI ផ្ទាល់</string>
     <string name="muted_state">បានបិទសំឡេង</string>
     <string name="volume_percent">%1$d ភាគរយ</string>
+    <string name="notification_channel_description">ចាប់យក និងបកប្រែសំឡេង ខណៈពេលកម្មវិធីកំពុងដំណើរការ។</string>
+    <string name="notification_disconnect">បញ្ឈប់ការបកប្រែសំឡេង</string>
 </resources>
