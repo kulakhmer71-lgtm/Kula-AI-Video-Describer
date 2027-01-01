@@ -1,4 +1,4 @@
-package com.alad.app
+package com.kula.audiodubbing
 
 import android.Manifest
 import android.app.Activity
@@ -22,14 +22,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.alad.app.core.service.AudioDubbingForegroundService
-import com.alad.app.data.repository.UserPreferencesRepository
-import com.alad.app.presentation.main.MainScreen
-import com.alad.app.presentation.main.MainViewModel
-import com.alad.app.presentation.main.MainViewModelFactory
-import com.alad.app.presentation.settings.SettingsScreen
-import com.alad.app.presentation.settings.SettingsViewModel
-import com.alad.app.presentation.settings.SettingsViewModelFactory
+import com.kula.audiodubbing.core.service.AudioDubbingForegroundService
+import com.kula.audiodubbing.data.repository.UserPreferencesRepository
+import com.kula.audiodubbing.presentation.main.MainScreen
+import com.kula.audiodubbing.presentation.main.MainViewModel
+import com.kula.audiodubbing.presentation.main.MainViewModelFactory
+import com.kula.audiodubbing.presentation.settings.SettingsScreen
+import com.kula.audiodubbing.presentation.settings.SettingsViewModel
+import com.kula.audiodubbing.presentation.settings.SettingsViewModelFactory
 
 class MainActivity : AppCompatActivity() {
 
@@ -65,7 +65,7 @@ class MainActivity : AppCompatActivity() {
         val repository = UserPreferencesRepository(applicationContext)
         
         setContent {
-            com.alad.app.ui.theme.ALADTheme {
+            com.kula.audiodubbing.ui.theme.ALADTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
