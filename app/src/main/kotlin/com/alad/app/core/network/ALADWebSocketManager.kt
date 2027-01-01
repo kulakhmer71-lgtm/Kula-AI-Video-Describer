@@ -114,9 +114,9 @@ class ALADWebSocketManager(private val client: OkHttpClient) {
             override fun onClosed(socket: WebSocket, code: Int, reason: String) {
                 if (!isCurrent(socket)) return
                 Log.w(TAG, "WebSocket closed: code=$code reason=$reason")
+                // If a resume handle is rejected, retry with a clean session.
+                if (code == 1007) sessionResumptionHandle = null
                 webSocket = null
-                isSetupComplete = false
-                synchronized(audioLock) { pendingAudio.clear() }
                 if (!manualDisconnect) scheduleReconnect("server closed: $code $reason")
             }
 
@@ -146,11 +146,15 @@ class ALADWebSocketManager(private val client: OkHttpClient) {
                     "newHandle",
                     resumptionUpdate.optString("new_handle", "")
                 )
-                if (newHandle.isNotBlank()) {
+                val resumable = resumptionUpdate.optBoolean("resumable", true)
+                if (!resumable) {
+                    sessionResumptionHandle = null
+                    Log.w(TAG, "Gemini marked this session as non-resumable")
+                } else if (newHandle.isNotBlank()) {
                     sessionResumptionHandle = newHandle
                     Log.d(TAG, "Updated session resumption handle")
                 }
-                Log.d(TAG, "Session resumption update: resumable=${resumptionUpdate.optBoolean("resumable", false)}")
+                Log.d(TAG, "Session resumption update: resumable=$resumable")
             }
 
             // Reconnect shortly before the server's announced shutdown.
@@ -324,7 +328,7 @@ class ALADWebSocketManager(private val client: OkHttpClient) {
                 return
             }
         }
-        sendAudioNow(socketToUse, encoded)
+        socketToUse?.let { sendAudioNow(it, encoded) }
     }
 
     private fun sendAudioNow(socket: WebSocket, encodedAudio: String) {
