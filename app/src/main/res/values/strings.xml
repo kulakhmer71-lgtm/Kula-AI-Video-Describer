@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ALAD</string>
-    <string name="app_name_full">ALAD — AI Live Audio Dubbing</string>
+    <string name="app_name">Kula Audio Dubbing</string>
+    <string name="app_name_full">Kula Audio Dubbing</string>
     <string name="system_status">System status</string>
     <string name="status_connected">Live dubbing is active</string>
     <string name="status_disconnected">Ready to start</string>
@@ -24,7 +24,7 @@
     <string name="show">Show</string>
     <string name="get_api_key">Get an API key from Google AI Studio</string>
     <string name="api_key_guide">A Gemini API key and an internet connection are required for live dubbing.</string>
-    <string name="help_title">How to use ALAD</string>
+    <string name="help_title">How to use Kula Audio Dubbing</string>
     <string name="help_content">1. Open Settings and enter your Gemini API key. 2. Choose the language you want to hear. 3. Adjust the translated voice and original audio volumes. 4. Play audio in another app and tap Start dubbing. Android will ask you to approve audio capture.</string>
     <string name="close">Close</string>
     <string name="voice_persona">AI voice</string>
@@ -57,10 +57,10 @@
     <string name="language_english">English</string>
     <string name="language_khmer">Khmer (ភាសាខ្មែរ)</string>
     <string name="help">Help</string>
-    <string name="app_logo_description">ALAD speech translation logo</string>
+    <string name="app_logo_description">Kula Audio Dubbing logo</string>
     <string name="permission_audio_required">Microphone permission is required to start dubbing.</string>
     <string name="permission_capture_denied">Audio capture permission was not granted.</string>
-    <string name="notification_dubbing_active">ALAD is translating audio.</string>
+    <string name="notification_dubbing_active">Kula Audio Dubbing is translating audio.</string>
     <string name="notification_channel_name">Live dubbing</string>
     <string name="status_live">LIVE</string>
     <string name="status_idle">READY</string>
@@ -79,7 +79,7 @@
     <string name="widget_close">Close floating controls</string>
     <string name="widget_hide_subtitles_overlay">Hide subtitle window</string>
     <string name="subtitles_heading">Subtitles</string>
-    <string name="app_tagline">AI live audio translation</string>
+    <string name="app_tagline">AI live audio dubbing</string>
     <string name="muted_state">Muted</string>
     <string name="volume_percent">%1$d percent</string>
     <string name="notification_channel_description">Captures and translates audio while the app is running.</string>
