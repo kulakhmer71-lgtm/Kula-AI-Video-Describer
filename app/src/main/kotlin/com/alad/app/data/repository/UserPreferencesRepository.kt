@@ -1,4 +1,4 @@
-package com.alad.app.data.repository
+package com.kula.audiodubbing.data.repository
 
 import android.content.Context
 import androidx.datastore.core.DataStore
