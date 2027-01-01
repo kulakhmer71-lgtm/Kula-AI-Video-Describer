@@ -17,7 +17,7 @@
         android:roundIcon="@drawable/ic_alad_logo"
         android:allowBackup="true"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+        android:theme="@style/Theme.AppCompat.Light.NoActionBar"
         tools:targetApi="31">
         <activity
             android:name=".MainActivity"
