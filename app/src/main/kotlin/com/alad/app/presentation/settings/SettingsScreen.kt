@@ -33,7 +33,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
-    onBack: () -> Unit = {}
+    onBack: () -> Unit = {},
+    onNavigateToAbout: () -> Unit = {}
 ) {
     val uriHandler = LocalUriHandler.current
     val savedMessage = stringResource(R.string.settings_saved)
@@ -76,6 +77,7 @@ fun SettingsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            SettingsGroupTitle(stringResource(R.string.settings_group_general))
             ElevatedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
@@ -114,22 +116,7 @@ fun SettingsScreen(
                 }
             }
 
-            ElevatedCard(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        stringResource(R.string.help_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.semantics { heading() }
-                    )
-                    Text(
-                        stringResource(R.string.help_content),
-                        style = MaterialTheme.typography.bodyMedium,
-                        lineHeight = 24.sp
-                    )
-                }
-            }
-
+            SettingsGroupTitle(stringResource(R.string.settings_group_connection))
             ElevatedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
@@ -171,6 +158,7 @@ fun SettingsScreen(
                 }
             }
 
+            SettingsGroupTitle(stringResource(R.string.settings_group_audio))
             ElevatedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
@@ -197,6 +185,7 @@ fun SettingsScreen(
                 }
             }
 
+            SettingsGroupTitle(stringResource(R.string.settings_group_translation))
             ElevatedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
@@ -220,6 +209,7 @@ fun SettingsScreen(
                 }
             }
 
+            SettingsGroupTitle(stringResource(R.string.settings_group_subtitles))
             ElevatedCard(Modifier.fillMaxWidth()) {
                 Row(
                     Modifier.fillMaxWidth().padding(18.dp),
@@ -243,6 +233,13 @@ fun SettingsScreen(
                 }
             }
 
+            SettingsGroupTitle(stringResource(R.string.settings_group_about))
+            OutlinedButton(
+                onClick = onNavigateToAbout,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+            ) {
+                Text(stringResource(R.string.about_app))
+            }
             Button(
                 onClick = {
                     viewModel.saveSettings()
@@ -255,6 +252,17 @@ fun SettingsScreen(
             Spacer(Modifier.height(12.dp))
         }
     }
+}
+
+
+@Composable
+private fun SettingsGroupTitle(title: String) {
+    Text(
+        title,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.semantics { heading() }
+    )
 }
 
 @Composable
