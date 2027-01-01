@@ -1,4 +1,4 @@
-package com.alad.app.core.network
+package com.kula.audiodubbing.core.network
 
 import android.util.Base64
 import android.util.Log
@@ -152,7 +152,7 @@ class ALADWebSocketManager(private val client: OkHttpClient) {
     private fun sendGeminiSetup(targetLang: String, voicePersona: String, dubbingMode: String, targetDialect: String) {
         val targetLangCode = targetLang.split("-")[0]
 
-        val dialectInstruction = com.alad.app.presentation.main.supportedDialects[targetLangCode]
+        val dialectInstruction = com.kula.audiodubbing.presentation.main.supportedDialects[targetLangCode]
             ?.find { it.code.equals(targetDialect, ignoreCase = true) }
             ?.promptInstruction ?: if (targetDialect.isNotEmpty()) "Speak and translate in $targetDialect dialect" else ""
 
