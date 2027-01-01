@@ -1,4 +1,4 @@
-package com.alad.app.presentation.main
+package com.kula.audiodubbing.presentation.main
 
 import android.content.Intent
 import android.net.Uri
@@ -24,9 +24,9 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.alad.app.R
-import com.alad.app.core.service.OverlayWidgetService
-import com.alad.app.ui.theme.*
+import com.kula.audiodubbing.R
+import com.kula.audiodubbing.core.service.OverlayWidgetService
+import com.kula.audiodubbing.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
