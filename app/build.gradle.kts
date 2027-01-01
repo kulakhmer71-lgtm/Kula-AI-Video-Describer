@@ -5,12 +5,12 @@ plugins {
 
 android {
     namespace = "com.kula.audiodubbing"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.kula.audiodubbing"
         minSdk = 29
-        targetSdk = 34
+        targetSdk = 36
         versionCode = 4
         versionName = "1.2.0"
 
