@@ -33,11 +33,14 @@ jobs:
       run: chmod +x gradlew
 
     - name: Prepare private release signing key
-      if: ${{ secrets.KULA_RELEASE_KEYSTORE_BASE64 != '' }}
       env:
         KULA_RELEASE_KEYSTORE_BASE64: ${{ secrets.KULA_RELEASE_KEYSTORE_BASE64 }}
       run: |
-        echo "$KULA_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/kula-release.jks"
+        if [ -n "$KULA_RELEASE_KEYSTORE_BASE64" ]; then
+          echo "$KULA_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/kula-release.jks"
+        else
+          echo "No private release keystore configured; building an unsigned Release APK for testing."
+        fi
 
     - name: Build with Gradle
       env:
@@ -65,8 +68,23 @@ jobs:
       with:
         name: Kula-Audio-Dubbing-apks
 
+    - name: Check private release signing configuration
+      id: signing_check
+      env:
+        KULA_RELEASE_KEYSTORE_BASE64: ${{ secrets.KULA_RELEASE_KEYSTORE_BASE64 }}
+        KULA_RELEASE_STORE_PASSWORD: ${{ secrets.KULA_RELEASE_STORE_PASSWORD }}
+        KULA_RELEASE_KEY_ALIAS: ${{ secrets.KULA_RELEASE_KEY_ALIAS }}
+        KULA_RELEASE_KEY_PASSWORD: ${{ secrets.KULA_RELEASE_KEY_PASSWORD }}
+      run: |
+        if [ -n "$KULA_RELEASE_KEYSTORE_BASE64" ] && [ -n "$KULA_RELEASE_STORE_PASSWORD" ] && [ -n "$KULA_RELEASE_KEY_ALIAS" ] && [ -n "$KULA_RELEASE_KEY_PASSWORD" ]; then
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "ready=false" >> "$GITHUB_OUTPUT"
+          echo "Release publishing skipped: Kula private signing secrets are not configured."
+        fi
+
     - name: Release APK
-      if: ${{ secrets.KULA_RELEASE_KEYSTORE_BASE64 != '' && secrets.KULA_RELEASE_STORE_PASSWORD != '' && secrets.KULA_RELEASE_KEY_ALIAS != '' && secrets.KULA_RELEASE_KEY_PASSWORD != '' }}
+      if: ${{ steps.signing_check.outputs.ready == 'true' }}
       uses: softprops/action-gh-release@v2
       with:
         files: |
