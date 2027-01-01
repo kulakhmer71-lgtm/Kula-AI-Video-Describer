@@ -1,4 +1,4 @@
-package com.alad.app.core.audio
+package com.kula.audiodubbing.core.audio
 
 import android.content.Context
 import android.media.AudioAttributes
