@@ -109,9 +109,6 @@ dependencies {
     // OkHttp for WebSocket
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
-    // Accompanist for Permissions (if needed)
-    implementation("com.google.accompanist:accompanist-permissions:0.34.0")
-
     // Testing
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
