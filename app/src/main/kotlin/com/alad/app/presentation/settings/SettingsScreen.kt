@@ -14,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -56,7 +57,7 @@ fun SettingsScreen(
                     IconButton(
                         onClick = onBack,
                         modifier = Modifier.semantics {
-                            androidx.compose.ui.semantics.contentDescription = backLabel
+                            contentDescription = backLabel
                         }
                     ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -116,7 +117,7 @@ fun SettingsScreen(
                             IconButton(
                                 onClick = { apiKeyVisible = !apiKeyVisible },
                                 modifier = Modifier.semantics {
-                                    androidx.compose.ui.semantics.contentDescription =
+                                    contentDescription =
                                         if (apiKeyVisible) hideKeyLabel else showKeyLabel
                                 }
                             ) {
@@ -203,7 +204,7 @@ fun SettingsScreen(
                         checked = showDualSubtitles,
                         onCheckedChange = viewModel::updateShowDualSubtitles,
                         modifier = Modifier.semantics {
-                            androidx.compose.ui.semantics.contentDescription = dualSubtitleLabel
+                            contentDescription = dualSubtitleLabel
                         }
                     )
                 }
