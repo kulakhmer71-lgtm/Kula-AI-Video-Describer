@@ -20,27 +20,26 @@ android {
         }
     }
 
+    val releaseStoreFilePath = providers.gradleProperty("KULA_RELEASE_STORE_FILE").orNull
+        ?: System.getenv("KULA_RELEASE_STORE_FILE")
+    val releaseStorePasswordValue = providers.gradleProperty("KULA_RELEASE_STORE_PASSWORD").orNull
+        ?: System.getenv("KULA_RELEASE_STORE_PASSWORD")
+    val releaseKeyAliasValue = providers.gradleProperty("KULA_RELEASE_KEY_ALIAS").orNull
+        ?: System.getenv("KULA_RELEASE_KEY_ALIAS")
+    val releaseKeyPasswordValue = providers.gradleProperty("KULA_RELEASE_KEY_PASSWORD").orNull
+        ?: System.getenv("KULA_RELEASE_KEY_PASSWORD")
+    val hasReleaseSigning = !releaseStoreFilePath.isNullOrBlank()
+        && !releaseStorePasswordValue.isNullOrBlank()
+        && !releaseKeyAliasValue.isNullOrBlank()
+        && !releaseKeyPasswordValue.isNullOrBlank()
+
     signingConfigs {
-        create("release") {
-            val releaseKeystore = rootProject.file("alad-release.jks")
-            val legacyKeystore = rootProject.file("alad-key.jks")
-            if (releaseKeystore.exists()) {
-                storeFile = releaseKeystore
-                storePassword = "alad123456"
-                keyAlias = "alad"
-                keyPassword = "alad123456"
-                enableV1Signing = true
-                enableV2Signing = true
-                enableV3Signing = true
-                enableV4Signing = true
-            } else if (legacyKeystore.exists()) {
-                storeFile = legacyKeystore
-                storePassword = project.findProperty("ALAD_STORE_PASSWORD")?.toString()
-                    ?: System.getenv("ALAD_STORE_PASSWORD") ?: ""
-                keyAlias = project.findProperty("ALAD_KEY_ALIAS")?.toString()
-                    ?: System.getenv("ALAD_KEY_ALIAS") ?: "key0"
-                keyPassword = project.findProperty("ALAD_KEY_PASSWORD")?.toString()
-                    ?: System.getenv("ALAD_KEY_PASSWORD") ?: ""
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseStoreFilePath!!)
+                storePassword = releaseStorePasswordValue
+                keyAlias = releaseKeyAliasValue
+                keyPassword = releaseKeyPasswordValue
                 enableV1Signing = true
                 enableV2Signing = true
                 enableV3Signing = true
@@ -53,8 +52,7 @@ android {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            val releaseKeystore = rootProject.file("alad-release.jks")
-            if (releaseKeystore.exists()) {
+            if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
