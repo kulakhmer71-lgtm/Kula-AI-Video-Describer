@@ -41,9 +41,9 @@ fun AmbientBackground(
 ) {
     val bgBrush = Brush.verticalGradient(
         colors = listOf(
-            Color(0xFF060911),
-            Color(0xFF0A101D),
-            Color(0xFF070B14)
+            Color(0xFFF7F9FB),
+            Color(0xFFEDF3F6),
+            Color(0xFFF4F7FA)
         )
     )
 
@@ -191,7 +191,7 @@ fun GlassIconButton(
 ) {
     Box(
         modifier = modifier
-            .size(size)
+            .size(size.coerceAtLeast(48.dp))
             .clip(CircleShape)
             .background(
                 Brush.verticalGradient(
@@ -250,7 +250,7 @@ fun StatusBadge(
     GlassCard(
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
-        backgroundColor = if (isConnected) Color(0x700B1A2F) else Color(0x550F172A),
+        backgroundColor = if (isConnected) Color(0xFFE5F3F4) else Color(0xFFF1F4F6),
         borderColor = if (isConnected) NeonCyan else Color.White,
         borderAlpha = if (isConnected) 0.40f else 0.12f
     ) {
@@ -298,7 +298,7 @@ fun StatusBadge(
                         text = statusText,
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Bold,
-                            color = if (isConnected) Color.White else TextSecondary,
+                            color = if (isConnected) TextPrimary else TextSecondary,
                             fontSize = 15.sp
                         )
                     )
@@ -320,7 +320,7 @@ fun StatusBadge(
                     .padding(horizontal = 10.dp, vertical = 4.dp)
             ) {
                 Text(
-                    text = if (isConnected) "LIVE" else "IDLE",
+                    text = if (isConnected) "LIVE" else "READY",
                     color = if (isConnected) NeonCyan else TextSecondary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.ExtraBold,
