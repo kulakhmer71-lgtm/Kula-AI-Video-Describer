@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -67,7 +68,11 @@ class MainActivity : AppCompatActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    var currentScreen by remember { mutableStateOf("MAIN") }
+                    val backStack = remember { mutableStateListOf("MAIN") }
+                    val currentScreen = backStack.last()
+                    BackHandler(enabled = backStack.size > 1) {
+                        backStack.removeAt(backStack.lastIndex)
+                    }
                     
                     when (currentScreen) {
                         "MAIN" -> {
@@ -76,7 +81,7 @@ class MainActivity : AppCompatActivity() {
                             )
                             MainScreen(
                                 viewModel = mainViewModel,
-                                onNavigateToSettings = { currentScreen = "SETTINGS" },
+                                onNavigateToSettings = { if (backStack.lastOrNull() != "SETTINGS") backStack.add("SETTINGS") },
                                 onConnectClicked = { checkPermissionsAndConnect() },
                                 onDisconnectClicked = { stopDubbingService() }
                             )
@@ -87,7 +92,7 @@ class MainActivity : AppCompatActivity() {
                             )
                             SettingsScreen(
                                 viewModel = settingsViewModel,
-                                onBack = { currentScreen = "MAIN" }
+                                onBack = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) }
                             )
                         }
                     }

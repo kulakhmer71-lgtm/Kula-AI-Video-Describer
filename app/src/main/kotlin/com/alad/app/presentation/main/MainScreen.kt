@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
@@ -49,7 +48,6 @@ fun MainScreen(
     val widgetActive by OverlayWidgetService.isWidgetActive.collectAsState()
 
     val context = LocalContext.current
-    var showHelp by remember { mutableStateOf(false) }
     var languageExpanded by remember { mutableStateOf(false) }
     var dialectExpanded by remember { mutableStateOf(false) }
     var languageSearch by remember { mutableStateOf("") }
@@ -58,19 +56,6 @@ fun MainScreen(
     val dialects = supportedDialects[targetLang.substringBefore("-")] ?: emptyList()
     val dialectName = dialects.firstOrNull { it.code.equals(targetDialect, true) }?.displayName
         ?: stringResource(R.string.standard_dialect)
-
-    if (showHelp) {
-        AlertDialog(
-            onDismissRequest = { showHelp = false },
-            title = { Text(stringResource(R.string.help_title)) },
-            text = { Text(stringResource(R.string.help_content), lineHeight = 24.sp) },
-            confirmButton = {
-                TextButton(onClick = { showHelp = false }) {
-                    Text(stringResource(R.string.close))
-                }
-            }
-        )
-    }
 
     Scaffold(
         topBar = {
@@ -94,12 +79,6 @@ fun MainScreen(
                     }
                 },
                 actions = {
-                    IconButton(
-                        onClick = { showHelp = true },
-                        modifier = Modifier.semantics { contentDescription = context.getString(R.string.help) }
-                    ) {
-                        Icon(Icons.Default.HelpOutline, contentDescription = null)
-                    }
                     IconButton(
                         onClick = onNavigateToSettings,
                         modifier = Modifier.semantics { contentDescription = context.getString(R.string.settings) }
