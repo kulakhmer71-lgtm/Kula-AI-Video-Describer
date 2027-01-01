@@ -100,4 +100,8 @@
     <string name="about_usage_button">How to use this app</string>
     <string name="usage_guide_title">How to use Kula Audio Dubbing</string>
     <string name="usage_guide_content">1. Open Settings and enter your Gemini API key. Keep the key private. 2. Return to the Home screen. Choose the language you want to hear. Khmer is selected by default the first time. 3. Open the app or video that is playing the audio you want to translate. 4. Return to Kula Audio Dubbing and tap Start dubbing. Android will show an audio-capture permission screen. Review it and approve only if you want to share that app's audio for translation. 5. Wait for the connection status to show that dubbing is active. Translated speech and subtitles will appear according to your selected playback mode. 6. In Settings, choose an AI voice, select spoken audio, subtitles, or both, and enable original plus translated subtitles if desired. 7. Adjust the translated voice and original audio levels independently. You can mute either track. 8. When finished, tap Stop dubbing. If translation stops unexpectedly, check your internet connection and API key, then start a new session. Note: This app translates audio; it does not currently provide automatic visual scene description of what appears in a video.</string>
+    <string name="about_contact_heading">Contact and community</string>
+    <string name="about_creator_telegram">Contact the app creator — @Kulaorgan</string>
+    <string name="about_group_telegram">Join CBTA Team Community — Telegram Group</string>
+    <string name="about_channel_telegram">Follow Cambodian Blind Tech Access — Telegram Channel</string>
 </resources>
