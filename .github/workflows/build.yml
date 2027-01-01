@@ -66,6 +66,7 @@ jobs:
         name: Kula-Audio-Dubbing-apks
 
     - name: Release APK
+      if: ${{ secrets.KULA_RELEASE_KEYSTORE_BASE64 != '' && secrets.KULA_RELEASE_STORE_PASSWORD != '' && secrets.KULA_RELEASE_KEY_ALIAS != '' && secrets.KULA_RELEASE_KEY_PASSWORD != '' }}
       uses: softprops/action-gh-release@v2
       with:
         files: |
