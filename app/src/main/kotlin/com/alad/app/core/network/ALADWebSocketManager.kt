@@ -117,6 +117,8 @@ class ALADWebSocketManager(private val client: OkHttpClient) {
                 // If a resume handle is rejected, retry with a clean session.
                 if (code == 1007) sessionResumptionHandle = null
                 webSocket = null
+                isSetupComplete = false
+                synchronized(audioLock) { pendingAudio.clear() }
                 if (!manualDisconnect) scheduleReconnect("server closed: $code $reason")
             }
 
