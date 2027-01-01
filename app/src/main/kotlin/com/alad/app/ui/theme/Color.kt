@@ -1,4 +1,4 @@
-package com.alad.app.ui.theme
+package com.kula.audiodubbing.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
