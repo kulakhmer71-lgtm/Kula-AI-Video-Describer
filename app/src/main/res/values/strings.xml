@@ -82,4 +82,6 @@
     <string name="app_tagline">AI live audio translation</string>
     <string name="muted_state">Muted</string>
     <string name="volume_percent">%1$d percent</string>
+    <string name="notification_channel_description">Captures and translates audio while the app is running.</string>
+    <string name="notification_disconnect">Stop dubbing</string>
 </resources>
