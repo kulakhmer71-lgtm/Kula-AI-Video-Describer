@@ -21,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -32,6 +33,7 @@ import com.kula.audiodubbing.R
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun AboutScreen(onBack: () -> Unit, onOpenGuide: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
     Scaffold(
         topBar = {
             TopAppBar(
@@ -53,6 +55,16 @@ fun AboutScreen(onBack: () -> Unit, onOpenGuide: () -> Unit) {
             Text(stringResource(R.string.about_description), style = MaterialTheme.typography.bodyLarge, lineHeight = 26.sp)
             Button(onClick = onOpenGuide, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                 Text(stringResource(R.string.about_usage_button), fontWeight = FontWeight.Bold)
+            }
+            Text(stringResource(R.string.about_contact_heading), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+            Button(onClick = { uriHandler.openUri("https://t.me/Kulaorgan") }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                Text(stringResource(R.string.about_creator_telegram))
+            }
+            Button(onClick = { uriHandler.openUri("https://t.me/Team_CBTA") }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                Text(stringResource(R.string.about_group_telegram))
+            }
+            Button(onClick = { uriHandler.openUri("https://t.me/CambodianBlindTechAccess") }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                Text(stringResource(R.string.about_channel_telegram))
             }
             Spacer(Modifier.height(4.dp))
             Text(stringResource(R.string.about_made_in), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
