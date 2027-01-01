@@ -54,6 +54,8 @@
     <string name="mute_original">Mute original audio</string>
     <string name="unmute_original">Unmute original audio</string>
     <string name="app_language">App language</string>
+    <string name="app_language_desc">Choose the app display language, or follow your device language automatically.</string>
+    <string name="language_system">Use device language (System default)</string>
     <string name="language_english">English</string>
     <string name="language_khmer">Khmer (ភាសាខ្មែរ)</string>
     <string name="help">Help</string>
