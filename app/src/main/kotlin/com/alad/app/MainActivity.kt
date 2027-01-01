@@ -9,7 +9,10 @@ import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
-import androidx.activity.ComponentActivity
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
+import java.util.Locale
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,7 +31,7 @@ import com.alad.app.presentation.settings.SettingsScreen
 import com.alad.app.presentation.settings.SettingsViewModel
 import com.alad.app.presentation.settings.SettingsViewModelFactory
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
 
     private lateinit var mainViewModel: MainViewModel
     
@@ -39,7 +42,7 @@ class MainActivity : ComponentActivity() {
             startDubbingService(result.resultCode, result.data!!)
             mainViewModel.updateStatus("Connected")
         } else {
-            Toast.makeText(this, "Screen capture permission denied", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.permission_capture_denied), Toast.LENGTH_SHORT).show()
             mainViewModel.updateStatus("Disconnected")
         }
     }
@@ -51,7 +54,7 @@ class MainActivity : ComponentActivity() {
         if (audioGranted) {
             launchScreenCapture()
         } else {
-            Toast.makeText(this, "Audio permission is required", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.permission_audio_required), Toast.LENGTH_SHORT).show()
             mainViewModel.updateStatus("Disconnected")
         }
     }
@@ -85,8 +88,19 @@ class MainActivity : ComponentActivity() {
                             val settingsViewModel: SettingsViewModel = viewModel(
                                 factory = SettingsViewModelFactory(repository)
                             )
+                            val localeTag = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+                                .substringBefore(",").substringBefore("-")
+                            val currentLanguage = localeTag.ifBlank {
+                                if (Locale.getDefault().language == "km") "km" else "en"
+                            }
                             SettingsScreen(
                                 viewModel = settingsViewModel,
+                                appLanguage = currentLanguage,
+                                onAppLanguageChange = { language ->
+                                    AppCompatDelegate.setApplicationLocales(
+                                        LocaleListCompat.forLanguageTags(language)
+                                    )
+                                },
                                 onBack = { currentScreen = "MAIN" }
                             )
                         }
