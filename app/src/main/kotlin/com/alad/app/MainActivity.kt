@@ -28,6 +28,8 @@ import com.kula.audiodubbing.presentation.main.MainViewModelFactory
 import com.kula.audiodubbing.presentation.settings.SettingsScreen
 import com.kula.audiodubbing.presentation.settings.SettingsViewModel
 import com.kula.audiodubbing.presentation.settings.SettingsViewModelFactory
+import com.kula.audiodubbing.presentation.about.AboutScreen
+import com.kula.audiodubbing.presentation.about.UsageGuideScreen
 
 class MainActivity : AppCompatActivity() {
 
@@ -92,9 +94,17 @@ class MainActivity : AppCompatActivity() {
                             )
                             SettingsScreen(
                                 viewModel = settingsViewModel,
-                                onBack = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) }
+                                onBack = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) },
+                                onNavigateToAbout = { if (backStack.lastOrNull() != "ABOUT") backStack.add("ABOUT") }
                             )
                         }
+                        "ABOUT" -> AboutScreen(
+                            onBack = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) },
+                            onOpenGuide = { if (backStack.lastOrNull() != "GUIDE") backStack.add("GUIDE") }
+                        )
+                        "GUIDE" -> UsageGuideScreen(
+                            onBack = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) }
+                        )
                     }
                 }
             }
