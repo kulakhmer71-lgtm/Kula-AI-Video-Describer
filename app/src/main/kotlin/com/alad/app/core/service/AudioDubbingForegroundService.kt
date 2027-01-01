@@ -142,7 +142,6 @@ class AudioDubbingForegroundService : Service() {
                 val repository = UserPreferencesRepository(applicationContext)
 
                 val apiKey = repository.apiKeyFlow.first()
-                val sourceLang = repository.sourceLangFlow.first()
                 val targetLang = repository.targetLangFlow.first()
                 val targetDialect = repository.targetDialectFlow.first()
                 val volumeRatio = repository.volumeRatioFlow.first()
@@ -202,7 +201,7 @@ class AudioDubbingForegroundService : Service() {
 
                 webSocketManager?.connect(
                     apiKey = apiKey,
-                    sourceLang = sourceLang,
+                    sourceLang = "",
                     targetLang = targetLang,
                     voicePersona = voicePersona,
                     dubbingMode = dubbingMode,
@@ -263,7 +262,7 @@ class AudioDubbingForegroundService : Service() {
                                 webSocketManager?.disconnect()
                                 webSocketManager?.connect(
                                     apiKey = currentKey,
-                                    sourceLang = sourceLang,
+                                    sourceLang = "",
                                     targetLang = newLang,
                                     voicePersona = currentVoice,
                                     dubbingMode = currentMode,
