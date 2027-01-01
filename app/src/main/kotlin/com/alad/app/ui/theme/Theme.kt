@@ -2,47 +2,48 @@ package com.alad.app.ui.theme
 
 import android.app.Activity
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-private val DarkColorScheme = darkColorScheme(
-    primary = NeonCyan,
-    secondary = NeonPurple,
-    tertiary = AccentTeal,
+private val AccessibleLightScheme = lightColorScheme(
+    primary = PrimaryBlue,
+    onPrimary = androidx.compose.ui.graphics.Color.White,
+    secondary = AccentTeal,
+    onSecondary = androidx.compose.ui.graphics.Color.White,
+    tertiary = NeonPurple,
     background = DeepSpace,
-    surface = GlassSurfaceDark,
-    onPrimary = Color.Black,
-    onSecondary = TextPrimary,
-    onTertiary = TextPrimary,
     onBackground = TextPrimary,
+    surface = SurfaceDark,
     onSurface = TextPrimary,
-    error = NeonCoral
+    surfaceVariant = SurfaceElevated,
+    onSurfaceVariant = TextSecondary,
+    error = ErrorRed,
+    onError = androidx.compose.ui.graphics.Color.White
 )
 
 @Composable
-fun ALADTheme(
-    content: @Composable () -> Unit
-) {
-    val colorScheme = DarkColorScheme
+fun ALADTheme(content: @Composable () -> Unit) {
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
             val context = view.context
             if (context is Activity) {
                 val window = context.window
-                window.statusBarColor = colorScheme.background.toArgb()
-                WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
+                window.statusBarColor = DeepSpace.toArgb()
+                window.navigationBarColor = DeepSpace.toArgb()
+                WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = true
+                WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = true
             }
         }
     }
-
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = AccessibleLightScheme,
+        typography = Typography(),
         content = content
     )
 }
