@@ -69,7 +69,7 @@ fun MainScreen(
                         )
                         Spacer(Modifier.width(10.dp))
                         Column {
-                            Text("ALAD", fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.app_name), fontWeight = FontWeight.Bold)
                             Text(
                                 stringResource(R.string.app_tagline),
                                 style = MaterialTheme.typography.labelSmall,
