@@ -1,4 +1,4 @@
-package com.alad.app.core.audio
+package com.kula.audiodubbing.core.audio
 
 import kotlin.math.sqrt
 
