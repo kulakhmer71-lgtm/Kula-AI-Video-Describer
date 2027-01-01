@@ -1,4 +1,4 @@
-package com.alad.app.data.repository
+package com.kula.audiodubbing.data.repository
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
