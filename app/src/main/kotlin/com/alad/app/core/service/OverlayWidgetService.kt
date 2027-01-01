@@ -282,7 +282,7 @@ fun FloatingControllerCapsule(
         // 1. Play / Stop Button with Pulsing Halo
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(34.dp)
+            modifier = Modifier.size(48.dp)
         ) {
             if (isRunning) {
                 Box(
@@ -573,7 +573,7 @@ fun FloatingCinemaSubtitles(
             } else {
                 Text(
                     text = stringResource(R.string.subtitles_waiting),
-                    color = TextSecondary.copy(alpha = listeningAlpha),
+                    color = TextSecondary,
                     fontSize = 12.5.sp,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.fillMaxWidth()
