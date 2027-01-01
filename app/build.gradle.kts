@@ -29,6 +29,7 @@ android {
     val releaseKeyPasswordValue = providers.gradleProperty("KULA_RELEASE_KEY_PASSWORD").orNull
         ?: System.getenv("KULA_RELEASE_KEY_PASSWORD")
     val hasReleaseSigning = !releaseStoreFilePath.isNullOrBlank()
+        && file(releaseStoreFilePath).exists()
         && !releaseStorePasswordValue.isNullOrBlank()
         && !releaseKeyAliasValue.isNullOrBlank()
         && !releaseKeyPasswordValue.isNullOrBlank()
