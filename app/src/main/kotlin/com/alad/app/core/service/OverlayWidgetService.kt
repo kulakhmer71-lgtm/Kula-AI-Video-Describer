@@ -1,4 +1,4 @@
-package com.alad.app.core.service
+package com.kula.audiodubbing.core.service
 
 import android.content.Context
 import android.content.Intent
@@ -53,9 +53,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import com.alad.app.R
-import com.alad.app.data.repository.DubbingSessionRepository
-import com.alad.app.ui.theme.*
+import com.kula.audiodubbing.R
+import com.kula.audiodubbing.data.repository.DubbingSessionRepository
+import com.kula.audiodubbing.ui.theme.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -136,7 +136,7 @@ class OverlayWidgetService : LifecycleService() {
                                 }
                                 startService(intent)
                             } else {
-                                val intent = Intent(this@OverlayWidgetService, com.alad.app.TransparentCaptureActivity::class.java).apply {
+                                val intent = Intent(this@OverlayWidgetService, com.kula.audiodubbing.TransparentCaptureActivity::class.java).apply {
                                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 }
                                 startActivity(intent)
