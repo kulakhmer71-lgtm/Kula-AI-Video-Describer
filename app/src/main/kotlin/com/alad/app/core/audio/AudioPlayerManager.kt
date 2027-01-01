@@ -23,7 +23,8 @@ class AudioPlayerManager(private val context: Context) {
     private var focusRequest: AudioFocusRequest? = null
 
     private val playerScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-    // Bound queued PCM so a slow device cannot accumulate unbounded audio and memory.\n    // Dropping the oldest queued frames keeps playback close to live audio.\n    private val audioChannel = Channel<ByteArray>(capacity = 12, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    // Bound queued PCM so a slow device cannot accumulate unbounded audio and memory.
+    // Dropping the oldest queued frames keeps playback close to live audio.\n    private val audioChannel = Channel<ByteArray>(capacity = 12, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     private var playbackJob: Job? = null
 
     private var initialMusicVolume: Int = -1
