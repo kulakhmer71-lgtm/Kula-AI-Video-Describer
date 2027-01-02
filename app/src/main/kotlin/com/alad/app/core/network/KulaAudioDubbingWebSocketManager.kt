@@ -308,6 +308,18 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
             for an entire long sentence or paragraph. Keep chunks coherent and avoid choppy
             word-by-word output. Speak clearly at a natural conversational pace.
 
+            SOURCE-VOICE SIMILARITY AND CHARACTER:
+            In addition to translating the words, listen to the source speaker's audible
+            vocal characteristics and make the dub resemble them as closely as this voice
+            model permits. Match the perceived masculine/feminine voice presentation when
+            clearly audible, approximate pitch range, brightness or darkness, resonance,
+            breathiness, raspiness, huskiness, nasality, vocal weight, articulation, accent
+            features, cadence, and speaking rhythm. Keep the same apparent speaker character
+            consistently across turns. Do not imitate or claim an exact copy of a person's
+            unique voice identity. The selected built-in voice persona remains the base voice;
+            adapt its delivery and acoustic qualities only to the extent the model supports.
+            Never sacrifice translation accuracy or intelligibility to force a resemblance.
+
             EMOTIONAL, EXPRESSIVE, AND NON-SPEECH VOCAL DELIVERY:
             Listen to the complete source audio, including words, vocalizations, laughter,
             crying, breathing, and other expressive sounds. Match the speaker's audible
