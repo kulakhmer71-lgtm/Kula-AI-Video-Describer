@@ -52,6 +52,7 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
     private var connectionConfig: ConnectionConfig? = null
     private var sessionResumptionHandle: String? = null
     private var reconnectJob: Job? = null
+    private var setupWatchdogJob: Job? = null
     private var retryAttempt = 0
 
     var onBinaryMessageReceived: ((ByteArray) -> Unit)? = null
@@ -73,6 +74,8 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
         manualDisconnect = false
         reconnectJob?.cancel()
         reconnectJob = null
+        setupWatchdogJob?.cancel()
+        setupWatchdogJob = null
         retryAttempt = 0
         sessionResumptionHandle = null
         connectionConfig = ConnectionConfig(apiKey, sourceLang, targetLang, voicePersona, dubbingMode, targetDialect)
@@ -115,6 +118,8 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
             override fun onClosed(socket: WebSocket, code: Int, reason: String) {
                 if (!isCurrent(socket)) return
                 Log.w(TAG, "WebSocket closed: code=$code reason=$reason")
+                setupWatchdogJob?.cancel()
+                setupWatchdogJob = null
                 // If a resume handle is rejected, retry with a clean session.
                 if (code == 1007) sessionResumptionHandle = null
                 webSocket = null
@@ -125,20 +130,33 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
             override fun onFailure(socket: WebSocket, t: Throwable, response: Response?) {
                 if (!isCurrent(socket)) return
                 Log.e(TAG, "WebSocket failure", t)
+                setupWatchdogJob?.cancel()
+                setupWatchdogJob = null
                 webSocket = null
                 isSetupComplete = false
                 val httpCode = response?.code ?: -1
-                if (httpCode in 400..499) {
-                    // Invalid credentials, unsupported model, and quota/client errors will not
-                    // recover by retrying the same request. Wait for the user to correct settings.
-                    manualDisconnect = true
-                    onStatusChanged?.invoke("Gemini API request rejected (HTTP $httpCode). Check API key, model access, and quota.")
-                } else if (!manualDisconnect) {
-                    scheduleReconnect("network failure: ${t.message}")
+                when {
+                    httpCode == 401 || httpCode == 403 || httpCode == 400 -> {
+                        // Authentication and invalid-request failures need user/configuration action.
+                        manualDisconnect = true
+                        onStatusChanged?.invoke("Gemini API rejected the request (HTTP $httpCode). Check the API key and model access.")
+                    }
+                    !manualDisconnect -> {
+                        // Retry transient network, quota throttling, and server failures.
+                        scheduleReconnect("transient WebSocket failure (HTTP $httpCode): ${t.message}")
+                    }
                 }
             }
         })
         webSocket = newSocket
+        setupWatchdogJob?.cancel()
+        setupWatchdogJob = reconnectScope.launch {
+            delay(20_000L)
+            if (isCurrent(newSocket) && !isSetupComplete && !manualDisconnect) {
+                Log.w(TAG, "Gemini setup timed out after 20 seconds")
+                scheduleReconnect("Gemini setup timeout")
+            }
+        }
     }
 
     private fun isCurrent(socket: WebSocket): Boolean = webSocket === socket
@@ -178,6 +196,8 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
             if (json.has("setupComplete") || json.has("setup_complete")) {
                 isSetupComplete = true
                 retryAttempt = 0
+                setupWatchdogJob?.cancel()
+                setupWatchdogJob = null
                 Log.d(TAG, "Gemini setup complete; audio streaming is ready")
                 onStatusChanged?.invoke("Gemini Ready")
                 val queued = synchronized(audioLock) {
@@ -229,8 +249,25 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
             if (json.has("error")) {
                 val error = json.optJSONObject("error")
                 val message = error?.optString("message", "Unknown API error") ?: "Unknown API error"
-                Log.e(TAG, "Gemini API error: $message")
-                onStatusChanged?.invoke("Error: $message")
+                val code = error?.optInt("code", -1) ?: -1
+                Log.e(TAG, "Gemini API error (HTTP/code=$code): $message")
+                val lowerMessage = message.lowercase()
+                val rejectedResume = !sessionResumptionHandle.isNullOrBlank() &&
+                    (lowerMessage.contains("resume") || lowerMessage.contains("session handle") || lowerMessage.contains("resumption"))
+                when {
+                    rejectedResume -> {
+                        Log.w(TAG, "Gemini rejected the resume handle; retrying with a fresh session")
+                        sessionResumptionHandle = null
+                        scheduleReconnect("session resume rejected; starting a fresh session", 0L)
+                    }
+                    code == 429 || code == 408 || code == 425 || code >= 500 -> {
+                        scheduleReconnect("temporary Gemini API error $code: $message")
+                    }
+                    else -> {
+                        manualDisconnect = true
+                        onStatusChanged?.invoke("Gemini API error ($code): $message")
+                    }
+                }
             }
         } catch (e: Exception) {
             Log.e(TAG, "Failed to parse Gemini Live message", e)
@@ -262,6 +299,8 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
             val oldSocket = webSocket
             webSocket = null
             isSetupComplete = false
+            setupWatchdogJob?.cancel()
+            setupWatchdogJob = null
             oldSocket?.close(1000, "Reconnecting Live session")
             openSocket(sessionResumptionHandle)
         }
@@ -392,7 +431,7 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
         """.trimIndent()
 
         val setup = JSONObject().apply {
-            put("model", "models/gemini-3.5-live-translate-preview")
+            put("model", "models/gemini-4-live-translate")
             put("generationConfig", JSONObject().apply {
                 put("responseModalities", JSONArray().put("AUDIO"))
                 put("speechConfig", JSONObject().apply {
@@ -452,6 +491,7 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
         )
         if (!socket.send(payload.toString())) {
             Log.w(TAG, "WebSocket rejected an audio frame")
+            if (isCurrent(socket) && !manualDisconnect) scheduleReconnect("WebSocket rejected an audio frame")
         }
     }
 
@@ -459,6 +499,8 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
         manualDisconnect = true
         reconnectJob?.cancel()
         reconnectJob = null
+        setupWatchdogJob?.cancel()
+        setupWatchdogJob = null
         isSetupComplete = false
         sessionResumptionHandle = null
         synchronized(audioLock) { pendingAudio.clear() }
