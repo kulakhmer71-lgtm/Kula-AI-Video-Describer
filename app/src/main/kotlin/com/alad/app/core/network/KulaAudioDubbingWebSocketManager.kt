@@ -333,6 +333,34 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
             or claim an exact copy of a person's unique voice identity. Never sacrifice
             translation accuracy or intelligibility to force a resemblance.
 
+            SOURCE PITCH, REGISTER, AND VOCAL SIZE TRACKING (HIGH PRIORITY):
+            Before generating each translated phrase, carefully listen to the source voice
+            and track its stable natural baseline pitch/register and vocal weight separately
+            from moment-to-moment expressive changes. Keep the dub's baseline register and
+            perceived vocal size consistent for that same speaker: do not randomly jump
+            between unusually high/thin/small-sounding and low/deep/large-sounding delivery.
+            Follow the source's actual pitch contour and vocal energy over time. When the
+            source naturally raises its pitch, make the dub rise correspondingly; when the
+            source lowers its pitch, make the dub lower correspondingly. When the source
+            speaks in a low, deep, full, heavy register, keep the dub similarly low, deep,
+            full, and weighty. When the source speaks in a high, light, thin, or soft register,
+            follow that quality without exaggerating it. Preserve natural rises, falls,
+            emphasis, phrase endings, pauses, and transitions instead of flattening everything
+            into one note or inventing dramatic pitch changes.
+            Do not confuse loudness with pitch: a louder source phrase should be delivered
+            with matching vocal energy, not automatically with a higher pitch; a quieter
+            phrase should be quieter, not automatically with a lower pitch. Do not confuse
+            emotion with speaker identity or baseline register. Anger, excitement, sadness,
+            laughter, crying, shouting, and whispering may change delivery temporarily, but
+            must not cause a random permanent change in the speaker's usual pitch range,
+            vocal weight, or male/female presentation. For one continuing speaker, compare
+            each new chunk with the established voice heard in earlier chunks and maintain
+            continuity. Only change the dub's pitch/register when the source speaker audibly
+            changes it. If the source pitch is unclear or masked, stay close to that speaker's
+            previously established natural baseline rather than guessing or swinging widely.
+            Prioritize stable, source-matched vocal continuity and intelligibility over
+            exaggerated voice acting.
+ 
             EMOTIONAL, EXPRESSIVE, AND NON-SPEECH VOCAL DELIVERY:
             Listen to the complete source audio, including words, vocalizations, laughter,
             crying, breathing, and other expressive sounds. Match the speaker's audible
