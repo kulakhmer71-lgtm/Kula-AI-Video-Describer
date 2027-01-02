@@ -66,9 +66,6 @@ fun AboutScreen(onBack: () -> Unit, onOpenGuide: () -> Unit) {
             Button(onClick = { uriHandler.openUri("https://t.me/CambodianBlindTechAccess") }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                 Text(stringResource(R.string.about_channel_telegram))
             }
-            Spacer(Modifier.height(4.dp))
-            Text(stringResource(R.string.about_made_in), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-            Text(stringResource(R.string.about_copyright), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
