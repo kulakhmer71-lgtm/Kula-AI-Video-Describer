@@ -28,7 +28,6 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
         val apiKey: String,
         val sourceLang: String,
         val targetLang: String,
-        val voicePersona: String,
         val dubbingMode: String,
         val targetDialect: String
     )
@@ -64,7 +63,6 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
         apiKey: String,
         sourceLang: String,
         targetLang: String,
-        voicePersona: String = "Puck",
         dubbingMode: String = "HYBRID",
         targetDialect: String = ""
     ) {
@@ -75,7 +73,7 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
         reconnectJob = null
         retryAttempt = 0
         sessionResumptionHandle = null
-        connectionConfig = ConnectionConfig(apiKey, sourceLang, targetLang, voicePersona, dubbingMode, targetDialect)
+        connectionConfig = ConnectionConfig(apiKey, sourceLang, targetLang, dubbingMode, targetDialect)
         synchronized(audioLock) { pendingAudio.clear() }
         openSocket(resumeHandle = null)
     }
@@ -289,6 +287,12 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
             unrelated languages. If a short phrase is unclear, use the most likely meaning from
             the immediate context without fabricating content. Start translating as soon as a
             coherent phrase is available; do not wait for the speaker to finish a long passage.
+            Preserve the perceived gender and distinct vocal identity of every original speaker.
+            Use a naturally feminine-sounding translated voice for a female speaker and a
+            naturally masculine-sounding translated voice for a male speaker. When the source
+            speaker changes, follow the new speaker instead of continuing the previous voice.
+            Do not switch speaker identity because of emotion, loudness, pitch emphasis, or noise.
+            Keep the same speaker's vocal identity consistent across consecutive phrases.
             Speak clearly at a natural pace. $dialectInstruction
         """.trimIndent()
 
@@ -296,13 +300,6 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
             put("model", "models/gemini-3.5-live-translate-preview")
             put("generationConfig", JSONObject().apply {
                 put("responseModalities", JSONArray().put("AUDIO"))
-                put("speechConfig", JSONObject().apply {
-                    put("voiceConfig", JSONObject().apply {
-                        put("prebuiltVoiceConfig", JSONObject().apply {
-                            put("voiceName", config.voicePersona)
-                        })
-                    })
-                })
                 put("translationConfig", JSONObject().apply {
                     put("targetLanguageCode", targetLangCode)
                     put("echoTargetLanguage", true)
