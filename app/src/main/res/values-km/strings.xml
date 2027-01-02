@@ -60,7 +60,7 @@
     <string name="language_khmer">ភាសាខ្មែរ</string>
     <string name="help">ជំនួយ</string>
     <string name="app_logo_description">រូបសញ្ញាកម្មវិធី កូឡា បញ្ចូលសំឡេង</string>
-    <string name="permission_audio_required">ត្រូវអនុញ្ញាតសិទ្ធិមីក្រូហ្វូន ដើម្បីចាប់ផ្តើមបកប្រែសំឡេង។</string>
+    <string name="permission_audio_required">ត្រូវអនុញ្ញាតសិទ្ធិចាប់យកសំឡេងរបស់ Android។ កម្មវិធីនេះចាប់យកតែសំឡេងដែលកំពុងចាក់ក្នុងកម្មវិធីដែលគាំទ្រប៉ុណ្ណោះ មិនថតសំឡេងតាមមីក្រូហ្វូនទេ។</string>
     <string name="permission_capture_denied">មិនទាន់បានអនុញ្ញាតសិទ្ធិចាប់យកសំឡេងទេ។</string>
     <string name="notification_dubbing_active">កូឡា បញ្ចូលសំឡេង កំពុងដំណើរការ។</string>
     <string name="notification_channel_name">ការបកប្រែសំឡេងផ្ទាល់</string>
@@ -123,4 +123,8 @@
     <string name="about_creator_telegram">ទាក់ទងអ្នកបង្កើតកម្មវិធី — @Kulaorgan</string>
     <string name="about_group_telegram">ចូលរួមសហគមន៍ក្រុម CBTA — Telegram Group</string>
     <string name="about_channel_telegram">តាមដានព័ត៌មាន Cambodian Blind Tech Access — Telegram Channel</string>
+    <string name="capture_waiting_audio">កំពុងរង់ចាំសំឡេងពីកម្មវិធីដែលបានជ្រើសរើស…</string>
+    <string name="capture_receiving_audio">កំពុងទទួលសំឡេងពីកម្មវិធីដែលបានជ្រើសរើស</string>
+    <string name="capture_no_audio">មិនទាន់រកឃើញសំឡេងចាក់ចេញទេ។ សូមពិនិត្យថាមានការចាក់មេឌៀ និងកម្មវិធីប្រភពអនុញ្ញាតឱ្យចាប់យកសំឡេង។</string>
+    <string name="capture_error">ការចាប់យកសំឡេងពីកម្មវិធីផ្សេងបានឈប់។ សូមចាប់ផ្តើមបកប្រែម្ដងទៀត។</string>
 </resources>
