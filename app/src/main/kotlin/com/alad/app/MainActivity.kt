@@ -36,6 +36,8 @@ import com.kula.audiodubbing.presentation.settings.SettingsViewModel
 import com.kula.audiodubbing.presentation.settings.SettingsViewModelFactory
 import com.kula.audiodubbing.presentation.about.AboutScreen
 import com.kula.audiodubbing.presentation.about.UsageGuideScreen
+import com.kula.audiodubbing.presentation.about.DiagnosticLogScreen
+import com.kula.audiodubbing.core.logging.AppLogRepository
 import com.kula.audiodubbing.ui.theme.LocalTimePalette
 
 class MainActivity : AppCompatActivity() {
@@ -68,6 +70,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AppLogRepository.record(applicationContext, "APP", "APP_LAUNCH", "App started")
         
         val repository = UserPreferencesRepository(applicationContext)
         
@@ -152,7 +155,11 @@ class MainActivity : AppCompatActivity() {
                         }
                         "ABOUT" -> AboutScreen(
                             onBack = { if (backStack.size > 1) screenPath = screenPath.substringBeforeLast("|") },
-                            onOpenGuide = { if (backStack.lastOrNull() != "GUIDE") screenPath = "$screenPath|GUIDE" }
+                            onOpenGuide = { if (backStack.lastOrNull() != "GUIDE") screenPath = "$screenPath|GUIDE" },
+                            onOpenLogs = { if (backStack.lastOrNull() != "LOGS") screenPath = "$screenPath|LOGS" }
+                        )
+                        "LOGS" -> DiagnosticLogScreen(
+                            onBack = { if (backStack.size > 1) screenPath = screenPath.substringBeforeLast("|") }
                         )
                         "GUIDE" -> UsageGuideScreen(
                             onBack = { if (backStack.size > 1) screenPath = screenPath.substringBeforeLast("|") }
