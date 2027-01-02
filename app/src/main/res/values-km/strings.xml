@@ -128,4 +128,10 @@
     <string name="capture_no_audio">មិនទាន់រកឃើញសំឡេងចាក់ចេញទេ។ សូមពិនិត្យថាមានការចាក់មេឌៀ និងកម្មវិធីប្រភពអនុញ្ញាតឱ្យចាប់យកសំឡេង។</string>
     <string name="capture_error">ការចាប់យកសំឡេងពីកម្មវិធីផ្សេងបានឈប់។ សូមចាប់ផ្តើមបកប្រែម្ដងទៀត។</string>
     <string name="audio_input_level">កម្រិតសំឡេងដែលចាប់បាន៖ %1$d ភាគរយ</string>
+    <string name="settings_group_model">ម៉ូដែល AI</string>
+    <string name="settings_model_summary">ជ្រើសរើសម៉ូដែល Gemini សម្រាប់បកប្រែសំឡេងផ្ទាល់។</string>
+    <string name="ai_model">ម៉ូដែល Gemini សម្រាប់បកប្រែសំឡេង</string>
+    <string name="ai_model_desc">ការប្រើប្រាស់ឥតគិតថ្លៃមានកូតាកំណត់ ហើយអាចមិនមានសិទ្ធិសម្រាប់គម្រោង API ខ្លះៗ។ Google អាចប្រើខ្លឹមសារដែលបានផ្ញើតាមកម្រិតឥតគិតថ្លៃ ដើម្បីកែលម្អផលិតផលរបស់ខ្លួន។ ការប្រើ API ដែលមានការគិតថ្លៃ នឹងគិតតាមរយៈពេលសំឡេង។</string>
+    <string name="ai_model_legacy">Gemini 3.5 Live Translate — ម៉ូដែលចាស់</string>
+    <string name="ai_model_latest">Gemini 4 Live Translate — ម៉ូដែលថ្មី</string>
 </resources>
