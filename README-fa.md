@@ -10,12 +10,12 @@
 <p><strong>دوبله همزمان و زیرنویس دوزبانه زنده برای تمامی اپلیکیشن‌های اندروید، با قدرت Gemini 3.5 Live Translate گوگل.</strong></p>
 
 <p>
-  <a href="https://github.com/navidseyedain/Kula Audio Dubbing-Mobile/stargazers"><img src="https://img.shields.io/github/stars/navidseyedain/Kula Audio Dubbing-Mobile?style=for-the-badge&color=FFD700" alt="Stars"></a>
-  <a href="https://github.com/navidseyedain/Kula Audio Dubbing-Mobile/releases/latest"><img src="https://img.shields.io/github/v/release/navidseyedain/Kula Audio Dubbing-Mobile?style=for-the-badge&color=blue" alt="Latest Release"></a>
+  <a href="https://github.com/kulakhmer71-lgtm/Kula-AI-Video-Describer/stargazers"><img src="https://img.shields.io/github/stars/navidseyedain/Kula Audio Dubbing-Mobile?style=for-the-badge&color=FFD700" alt="Stars"></a>
+  <a href="https://github.com/kulakhmer71-lgtm/Kula-AI-Video-Describer/releases/latest"><img src="https://img.shields.io/github/v/release/navidseyedain/Kula Audio Dubbing-Mobile?style=for-the-badge&color=blue" alt="Latest Release"></a>
   <a href="https://developer.android.com/"><img src="https://img.shields.io/badge/Android-10%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android"></a>
   <a href="https://kotlinlang.org/"><img src="https://img.shields.io/badge/Kotlin-1.9%2B-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin"></a>
   <a href="https://aistudio.google.com/"><img src="https://img.shields.io/badge/Powered%20By-Gemini%203.5%20Live-00C896?style=for-the-badge&logo=google&logoColor=white" alt="Gemini"></a>
-  <a href="https://github.com/navidseyedain/Kula Audio Dubbing-Mobile?tab=readme-ov-file#%EF%B8%8F-%D9%BE%D8%B4%D8%AA%DB%8C%D8%A8%D8%A7%D9%86%DB%8C-%D8%A7%D8%B2-%DB%B7%DB%B8-%D8%B2%D8%A8%D8%A7%D9%86"><img src="https://img.shields.io/badge/%D8%B2%D8%A8%D8%A7%D9%86%E2%80%8C%D9%87%D8%A7-78-blueviolet?style=for-the-badge" alt="78 Languages"></a>
+  <a href="https://github.com/kulakhmer71-lgtm/Kula-AI-Video-Describer?tab=readme-ov-file#%EF%B8%8F-%D9%BE%D8%B4%D8%AA%DB%8C%D8%A8%D8%A7%D9%86%DB%8C-%D8%A7%D8%B2-%DB%B7%DB%B8-%D8%B2%D8%A8%D8%A7%D9%86"><img src="https://img.shields.io/badge/%D8%B2%D8%A8%D8%A7%D9%86%E2%80%8C%D9%87%D8%A7-78-blueviolet?style=for-the-badge" alt="78 Languages"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT License"></a>
 </p>
 
@@ -25,9 +25,9 @@
 </p>
 
 <p>
-  <a href="https://github.com/navidseyedain/Kula Audio Dubbing-Mobile/releases/latest"><img src="https://img.shields.io/badge/%D8%AF%D8%A7%D9%86%D9%84%D9%88%D8%AF_APK-v1.2.0_%D9%86%D8%B3%D8%AE%D9%87_%D9%86%D9%87%D8%A7%DB%8C%DB%8C-FF5722?style=for-the-badge&logo=android&logoColor=white" alt="دانلود APK" /></a>
+  <a href="https://github.com/kulakhmer71-lgtm/Kula-AI-Video-Describer/releases/latest"><img src="https://img.shields.io/badge/%D8%AF%D8%A7%D9%86%D9%84%D9%88%D8%AF_APK-v1.2.0_%D9%86%D8%B3%D8%AE%D9%87_%D9%86%D9%87%D8%A7%DB%8C%DB%8C-FF5722?style=for-the-badge&logo=android&logoColor=white" alt="دانلود APK" /></a>
   &nbsp;
-  <a href="https://github.com/navidseyedain/Kula Audio Dubbing-Mobile/releases"><img src="https://img.shields.io/github/downloads/navidseyedain/Kula Audio Dubbing-Mobile/total?style=for-the-badge&logo=github&logoColor=white&color=2ea44f" alt="تعداد کل دانلودها" /></a>
+  <a href="https://github.com/kulakhmer71-lgtm/Kula-AI-Video-Describer/releases"><img src="https://img.shields.io/github/downloads/navidseyedain/Kula Audio Dubbing-Mobile/total?style=for-the-badge&logo=github&logoColor=white&color=2ea44f" alt="تعداد کل دانلودها" /></a>
 </p>
 
 <br/>
@@ -179,7 +179,7 @@
 2. **کلید رایگان Gemini API:** دریافت رایگان از [Google AI Studio](https://aistudio.google.com/).
 
 ### نصب سریع برنامه
-1. به صفحه [Releases گیت‌هاب](https://github.com/navidseyedain/Kula Audio Dubbing-Mobile/releases/latest) بروید.
+1. به صفحه [Releases گیت‌هاب](https://github.com/kulakhmer71-lgtm/Kula-AI-Video-Describer/releases/latest) بروید.
 2. فایل **`Kula Audio Dubbing-v1.2.0.apk`** را دانلود نمایید.
 3. برنامه را روی گوشی خود نصب و اجرا کنید.
 4. روی آیکون ⚙️ **تنظیمات** بزنید، کلید API خود را وارد کرده و صدای هوش مصنوعی مدنظر را انتخاب نمایید.
@@ -188,8 +188,8 @@
 ### ساخت از روی کد منبع (Build from Source)
 ```bash
 # دریافت مخزن
-git clone https://github.com/navidseyedain/Kula Audio Dubbing-Mobile.git
-cd Kula Audio Dubbing-Mobile
+git clone https://github.com/kulakhmer71-lgtm/Kula-AI-Video-Describer.git
+cd Kula-AI-Video-Describer
 
 # کامپایل و خروجی APK
 ./gradlew assembleDebug
@@ -294,5 +294,5 @@ flowchart TD
 - با تشکر از پلتفرم **Google AI Studio** برای ارائه دسترسی رایگان به کلیدهای API.
 
 <div align="center">
-  <sub>ساخته‌شده با ❤️ توسط <a href="https://github.com/navidseyedain">@Kulaorgan</a>. اگر Kula Audio Dubbing برای شما مفید بود، لطفاً با ثبت یک ⭐ در گیت‌هاب از پروژه حمایت کنید!</sub>
+  <sub>ساخته‌شده با ❤️ توسط <a href="https://github.com/kulakhmer71-lgtm">@Kulaorgan</a>. اگر Kula Audio Dubbing برای شما مفید بود، لطفاً با ثبت یک ⭐ در گیت‌هاب از پروژه حمایت کنید!</sub>
 </div>
