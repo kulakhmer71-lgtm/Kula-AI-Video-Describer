@@ -18,7 +18,7 @@ class AudioCaptureManager {
         const val SAMPLE_RATE = 16000
         const val CHANNEL_CONFIG = AudioFormat.CHANNEL_IN_MONO
         const val AUDIO_FORMAT = AudioFormat.ENCODING_PCM_16BIT
-        const val CHUNK_SIZE = 1280 // 40 ms of 16 kHz, 16-bit mono PCM
+        const val CHUNK_SIZE = 3200 // 100 ms of 16 kHz, 16-bit mono PCM; recommended for Gemini Live throughput
         private val MIN_BUFFER_SIZE = AudioRecord.getMinBufferSize(SAMPLE_RATE, CHANNEL_CONFIG, AUDIO_FORMAT)
     }
 
