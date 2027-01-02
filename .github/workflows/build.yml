@@ -68,15 +68,15 @@ jobs:
           test -n "$APKSIGNER"
           "$APKSIGNER" verify --verbose "$APK"
           mkdir -p release-output
-          cp "$APK" "release-output/Kula-Audio-Dubbing-v1.2.0-Release.apk"
+          cp "$APK" "release-output/Kula-Audio-Dubbing-v1.3-Release.apk"
           echo "Verified signed Release APK:"
           ls -lh release-output/
 
       - name: Upload official Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Kula-Audio-Dubbing-v1.2.0-Release
-          path: release-output/Kula-Audio-Dubbing-v1.2.0-Release.apk
+          name: Kula-Audio-Dubbing-v1.3-Release
+          path: release-output/Kula-Audio-Dubbing-v1.3-Release.apk
           if-no-files-found: error
           retention-days: 90
 
@@ -89,13 +89,13 @@ jobs:
       - name: Download verified Release APK
         uses: actions/download-artifact@v4
         with:
-          name: Kula-Audio-Dubbing-v1.2.0-Release
+          name: Kula-Audio-Dubbing-v1.3-Release
           path: release-output
 
       - name: Publish signed APK
         uses: softprops/action-gh-release@v2
         with:
-          files: release-output/Kula-Audio-Dubbing-v1.2.0-Release.apk
+          files: release-output/Kula-Audio-Dubbing-v1.3-Release.apk
           generate_release_notes: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
