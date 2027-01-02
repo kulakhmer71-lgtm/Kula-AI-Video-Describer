@@ -28,7 +28,7 @@
     <string name="help_content">១. បើកការកំណត់ ហើយបញ្ចូលកូនសោ Gemini API។ ២. ជ្រើសរើសភាសាដែលអ្នកចង់ស្តាប់។ ៣. កំណត់កម្រិតសំឡេងដែលបានបកប្រែ និងសំឡេងដើម។ ៤. ចាក់សំឡេងនៅក្នុងកម្មវិធីផ្សេង រួចចុចចាប់ផ្តើមបកប្រែ។ Android នឹងស្នើសុំការអនុញ្ញាតចាប់យកសំឡេង។</string>
     <string name="close">បិទ</string>
     <string name="voice_persona">សំឡេង AI</string>
-    <string name="voice_persona_desc">ជ្រើសរើសសំឡេងសម្រាប់អានការបកប្រែ។</string>
+    <string name="voice_persona_desc">បានបើកការផ្គូផ្គងសំឡេងអ្នកនិយាយដោយស្វ័យប្រវត្តិ។ សំឡេងបកប្រែនឹងព្យាយាមធ្វើតាមសំឡេង និងភេទរបស់អ្នកនិយាយដើម ដោយមិនកំណត់សំឡេង AI តែមួយទេ។</string>
     <string name="voice_puck">Puck — ស្វាហាប់ និងរួសរាយ</string>
     <string name="voice_charon">Charon — សំឡេងទាប និងជ្រៅ</string>
     <string name="voice_aoede">Aoede — ពិរោះ និងកក់ក្តៅ</string>
