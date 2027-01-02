@@ -44,6 +44,7 @@ fun MainScreen(
     val liveSubtitleText by viewModel.liveSubtitleText.collectAsState()
     val liveSourceSubtitleText by viewModel.liveSourceSubtitleText.collectAsState()
     val showDualSubtitles by viewModel.showDualSubtitles.collectAsState()
+    val dubbingMode by viewModel.dubbingMode.collectAsState()
     val targetLang by viewModel.targetLang.collectAsState()
     val targetDialect by viewModel.targetDialect.collectAsState()
     val dubbingVol by viewModel.dubbingVolume.collectAsState()
@@ -176,7 +177,7 @@ fun MainScreen(
                 }
             }
 
-            if (isConnected && (liveSubtitleText.isNotBlank() || (showDualSubtitles && liveSourceSubtitleText.isNotBlank()))) {
+            if (isConnected && dubbingMode != com.kula.audiodubbing.data.repository.UserPreferencesRepository.MODE_AUDIO_ONLY && (liveSubtitleText.isNotBlank() || (showDualSubtitles && liveSourceSubtitleText.isNotBlank()))) {
                 ElevatedCard(Modifier.fillMaxWidth()) {
                     Column(
                         Modifier.padding(18.dp),

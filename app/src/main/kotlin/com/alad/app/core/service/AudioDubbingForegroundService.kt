@@ -59,12 +59,13 @@ class AudioDubbingForegroundService : Service() {
 
     private var mediaProjection: MediaProjection? = null
     private var audioCaptureManager: AudioCaptureManager? = null
-    private var audioPlayerManager: AudioPlayerManager? = null
+    @Volatile private var audioPlayerManager: AudioPlayerManager? = null
     private var webSocketManager: KulaAudioDubbingWebSocketManager? = null
     private var activeOkHttpClient: OkHttpClient? = null
     private var settingsObservationJob: Job? = null
     private val captureMonitorHandler = Handler(Looper.getMainLooper())
     @Volatile private var hasReceivedAudio = false
+    @Volatile private var activeDubbingMode = UserPreferencesRepository.MODE_HYBRID
     private val noAudioRunnable = Runnable {
         if (DubbingSessionRepository.isDubbingRunning.value) {
             DubbingSessionRepository.setConnectionStatus(getString(R.string.capture_no_audio))
@@ -149,8 +150,10 @@ class AudioDubbingForegroundService : Service() {
         serviceScope.launch {
             try {
                 val repository = UserPreferencesRepository(applicationContext)
+                repository.migrateApiKeyToEncryptedStorage()
 
                 val apiKey = repository.apiKeyFlow.first()
+                if (apiKey.isBlank()) throw IllegalStateException("Gemini API Key is missing. Add it in Settings.")
                 val targetLang = repository.targetLangFlow.first()
                 val targetDialect = repository.targetDialectFlow.first()
                 val volumeRatio = repository.volumeRatioFlow.first()
@@ -175,14 +178,7 @@ class AudioDubbingForegroundService : Service() {
                 activeOkHttpClient = sessionClient
                 webSocketManager = KulaAudioDubbingWebSocketManager(sessionClient)
 
-                // Initialize AudioPlayerManager if not in SUBTITLE_ONLY mode
-                if (dubbingMode != UserPreferencesRepository.MODE_SUBTITLE_ONLY) {
-                    audioPlayerManager = AudioPlayerManager(applicationContext)
-                    audioPlayerManager?.start()
-                    audioPlayerManager?.setVoicePersona(voicePersona)
-                    audioPlayerManager?.setDubbingAudio(volumeRatio, isDubbingMuted)
-                    audioPlayerManager?.setOriginalMediaAudio(originalVolume, isOriginalMuted)
-                }
+                configureAudioPlayer(dubbingMode, voicePersona, volumeRatio, isDubbingMuted, originalVolume, isOriginalMuted)
 
                 webSocketManager?.onStatusChanged = { status ->
                     DubbingSessionRepository.setConnectionStatus(status)
@@ -199,8 +195,6 @@ class AudioDubbingForegroundService : Service() {
                 webSocketManager?.onTurnComplete = {
                     DubbingSessionRepository.onTurnComplete()
                 }
-
-                var activeDubbingMode = dubbingMode
 
                 webSocketManager?.onBinaryMessageReceived = { audioChunk ->
                     if (activeDubbingMode != UserPreferencesRepository.MODE_SUBTITLE_ONLY) {
@@ -240,45 +234,60 @@ class AudioDubbingForegroundService : Service() {
                         }
                     }
 
-                    // 3. Real-time voice persona timbre shaping without dropping WebSocket
-                    launch {
-                        repository.voicePersonaFlow.collect { newVoice ->
-                            audioPlayerManager?.setVoicePersona(newVoice)
-                        }
-                    }
-
-                    // 4. Real-time dubbing mode switching without dropping WebSocket
+                    // 3. Apply audio mode changes immediately, creating or releasing the player as needed.
                     launch {
                         repository.dubbingModeFlow.collect { newMode ->
-                            activeDubbingMode = newMode
+                            configureAudioPlayer(
+                                newMode,
+                                repository.voicePersonaFlow.first(),
+                                DubbingSessionRepository.dubbingVolume.value,
+                                DubbingSessionRepository.isDubbingMuted.value,
+                                DubbingSessionRepository.originalVolumeRatio.value,
+                                DubbingSessionRepository.isOriginalMuted.value
+                            )
                         }
                     }
 
-                    // 5. Reconnect WebSocket ONLY when target language or dialect genuinely changes
+                    // 4. Voice, language, dialect, and API-key changes update the actual Gemini session.
                     launch {
+                        var activeKey = apiKey
                         var activeLang = targetLang
                         var activeDialect = targetDialect
+                        var activeVoice = voicePersona
                         kotlinx.coroutines.flow.combine(
+                            repository.apiKeyFlow,
                             repository.targetLangFlow,
-                            repository.targetDialectFlow
-                        ) { lang, dialect -> Pair(lang, dialect) }.collect { (newLang, newDialect) ->
-                            if (newLang != activeLang || newDialect != activeDialect) {
-                                activeLang = newLang
-                                activeDialect = newDialect
-                                val currentKey = repository.apiKeyFlow.first()
-                                val currentVoice = repository.voicePersonaFlow.first()
-                                val currentMode = repository.dubbingModeFlow.first()
-                                webSocketManager?.disconnect()
-                                webSocketManager?.connect(
-                                    apiKey = currentKey,
-                                    sourceLang = "",
-                                    targetLang = newLang,
-                                    voicePersona = currentVoice,
-                                    dubbingMode = currentMode,
-                                    targetDialect = newDialect
-                                )
+                            repository.targetDialectFlow,
+                            repository.voicePersonaFlow
+                        ) { key, lang, dialect, voice -> listOf(key, lang, dialect, voice) }
+                            .collect { values ->
+                                val newKey = values[0]
+                                val newLang = values[1]
+                                val newDialect = values[2]
+                                val newVoice = values[3]
+                                audioPlayerManager?.setVoicePersona(newVoice)
+                                if (newKey != activeKey || newLang != activeLang ||
+                                    newDialect != activeDialect || newVoice != activeVoice) {
+                                    activeKey = newKey
+                                    activeLang = newLang
+                                    activeDialect = newDialect
+                                    activeVoice = newVoice
+                                    if (newKey.isBlank()) {
+                                        webSocketManager?.disconnect()
+                                        DubbingSessionRepository.setConnectionStatus("Gemini API Key is missing. Add it in Settings.")
+                                    } else {
+                                        webSocketManager?.disconnect()
+                                        webSocketManager?.connect(
+                                            apiKey = newKey,
+                                            sourceLang = "",
+                                            targetLang = newLang,
+                                            voicePersona = newVoice,
+                                            dubbingMode = activeDubbingMode,
+                                            targetDialect = newDialect
+                                        )
+                                    }
+                                }
                             }
-                        }
                     }
                 }
 
@@ -337,6 +346,29 @@ class AudioDubbingForegroundService : Service() {
                 stopSelf()
             }
         }
+    }
+
+    @Synchronized
+    private fun configureAudioPlayer(
+        mode: String,
+        voice: String,
+        dubbingVolume: Float,
+        dubbingMuted: Boolean,
+        originalVolume: Float,
+        originalMuted: Boolean
+    ) {
+        activeDubbingMode = mode
+        if (mode == UserPreferencesRepository.MODE_SUBTITLE_ONLY) {
+            audioPlayerManager?.stop()
+            audioPlayerManager = null
+            return
+        }
+        if (audioPlayerManager == null) {
+            audioPlayerManager = AudioPlayerManager(applicationContext).also { it.start() }
+        }
+        audioPlayerManager?.setVoicePersona(voice)
+        audioPlayerManager?.setDubbingAudio(dubbingVolume, dubbingMuted)
+        audioPlayerManager?.setOriginalMediaAudio(originalVolume, originalMuted)
     }
 
     private fun stopDubbing() {

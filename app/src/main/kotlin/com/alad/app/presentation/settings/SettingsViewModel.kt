@@ -38,6 +38,7 @@ class SettingsViewModel(private val repository: UserPreferencesRepository) : Vie
     init {
         viewModelScope.launch(exceptionHandler) {
             try {
+                repository.migrateApiKeyToEncryptedStorage()
                 _userApiKey.value = repository.apiKeyFlow.first()
                 _volumeRatio.value = repository.volumeRatioFlow.first()
                 _originalVolume.value = repository.originalVolumeFlow.first()

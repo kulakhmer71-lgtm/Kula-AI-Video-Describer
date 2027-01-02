@@ -127,7 +127,15 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
                 Log.e(TAG, "WebSocket failure", t)
                 webSocket = null
                 isSetupComplete = false
-                if (!manualDisconnect) scheduleReconnect("network failure: ${t.message}")
+                val httpCode = response?.code ?: -1
+                if (httpCode in 400..499) {
+                    // Invalid credentials, unsupported model, and quota/client errors will not
+                    // recover by retrying the same request. Wait for the user to correct settings.
+                    manualDisconnect = true
+                    onStatusChanged?.invoke("Gemini API request rejected (HTTP $httpCode). Check API key, model access, and quota.")
+                } else if (!manualDisconnect) {
+                    scheduleReconnect("network failure: ${t.message}")
+                }
             }
         })
         webSocket = newSocket
