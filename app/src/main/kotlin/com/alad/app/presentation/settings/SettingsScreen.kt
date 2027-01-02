@@ -6,6 +6,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -52,6 +53,9 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     var apiKeyVisible by remember { mutableStateOf(false) }
     var selectedSection by rememberSaveable { mutableStateOf("") }
+
+    // Android system Back follows the same one-level navigation as the toolbar arrow.
+    BackHandler(enabled = selectedSection.isNotEmpty()) { selectedSection = "" }
 
     val pageTitle = when (selectedSection) {
         "general" -> stringResource(R.string.settings_group_general)
