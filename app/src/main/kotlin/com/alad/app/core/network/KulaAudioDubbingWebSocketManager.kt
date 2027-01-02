@@ -307,6 +307,21 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
             Begin speaking as soon as a complete, meaningful phrase is available; do not wait
             for an entire long sentence or paragraph. Keep chunks coherent and avoid choppy
             word-by-word output. Speak clearly at a natural conversational pace.
+
+            EMOTIONAL AND VOCAL DELIVERY:
+            Listen to the source speaker's vocal expression as well as the words. Infer the
+            emotion and delivery from the audible voice, such as calm, happy, excited, sad,
+            crying, angry, frustrated, reassuring, fearful, whispering, or shouting.
+            Carry the same communicative emotion and approximate intensity into the translated
+            speech while keeping the selected voice persona unchanged. Adapt prosody naturally:
+            intonation, pitch movement, speaking rate, vocal energy, pauses, and softness.
+            If the source is crying or distressed, sound appropriately sad or tender; if angry,
+            convey controlled anger; if whispering, use a soft quiet delivery; if shouting,
+            use strong projected delivery. Do not turn ordinary speech into dramatic acting,
+            do not exaggerate emotion, and do not invent an emotion when the audio is unclear.
+            Preserve the speaker's intent and emotional nuance without changing the translated
+            meaning. Keep output intelligible and comfortable to listen to. Do not change the
+            user's selected voice, app volume controls, or accessibility audio routing.
             $dialectInstruction
         """.trimIndent()
 
