@@ -105,57 +105,50 @@ class AudioPlayerManager(private val context: Context) {
         }
 
         playbackJob = playerScope.launch {
-            var previousSample = 0f
             var smoothedGain = 1.0
             for (chunk in audioChannel) {
                 if (isDubbingMuted || chunk.size < 2) continue
                 try {
                     val sampleCount = chunk.size / 2
-                    val samples = IntArray(sampleCount)
                     var sumSquares = 0.0
-                    val persona = currentVoicePersona
 
+                    // Measure the original model audio without changing its voice/timbre.
                     for (i in 0 until sampleCount) {
                         val index = i * 2
                         val low = chunk[index].toInt() and 0xFF
                         val high = chunk[index + 1].toInt()
-                        val input = ((high shl 8) or low).toShort().toFloat()
-                        val shaped = when (persona) {
-                            "Charon" -> ((input * 0.70f) + (previousSample * 0.30f)) * 1.08f
-                            "Puck" -> (input * 0.85f) + ((input - previousSample) * 0.28f)
-                            "Aoede" -> (input * 0.82f) + (previousSample * 0.18f)
-                            "Fenrir" -> (input * 0.90f) + ((input - previousSample) * 0.18f)
-                            "Kore" -> (input * 0.75f) + (previousSample * 0.25f)
-                            else -> input
-                        }
-                        previousSample = shaped
-                        val sample = shaped.toInt().coerceIn(-32768, 32767)
-                        samples[i] = sample
-                        sumSquares += sample.toDouble() * sample.toDouble()
+                        val sample = ((high shl 8) or low).toShort().toDouble()
+                        sumSquares += sample * sample
                     }
 
-                    val rms = if (sampleCount > 0) sqrt(sumSquares / sampleCount) else 0.0
-                    val desiredGain = if (rms < SILENCE_RMS) {
-                        1.0
-                    } else {
-                        (TARGET_RMS / rms).coerceIn(0.55, 2.0)
-                    }
-                    // Fast attenuation for loud passages; slower recovery avoids audible pumping.
+                    val rms = sqrt(sumSquares / sampleCount)
+                    val desiredGain = if (rms < SILENCE_RMS) 1.0
+                        else (TARGET_RMS / rms).coerceIn(0.55, 1.6)
                     val smoothing = if (desiredGain < smoothedGain) 0.35 else 0.08
                     smoothedGain += (desiredGain - smoothedGain) * smoothing
 
-                    // Peak ceiling prevents clipping after level correction.
-                    val output = ByteArray(sampleCount * 2)
-                    for (i in samples.indices) {
-                        val scaled = (samples[i] * smoothedGain).toInt().coerceIn(-29490, 29490)
-                        val index = i * 2
-                        output[index] = (scaled and 0xFF).toByte()
-                        output[index + 1] = ((scaled shr 8) and 0xFF).toByte()
+                    // Avoid an extra output allocation when no gain correction is needed.
+                    val output = if (kotlin.math.abs(smoothedGain - 1.0) < 0.015) {
+                        chunk
+                    } else {
+                        ByteArray(sampleCount * 2).also { adjusted ->
+                            for (i in 0 until sampleCount) {
+                                val index = i * 2
+                                val low = chunk[index].toInt() and 0xFF
+                                val high = chunk[index + 1].toInt()
+                                val sample = ((high shl 8) or low).toShort().toInt()
+                                val scaled = (sample * smoothedGain).toInt().coerceIn(-29490, 29490)
+                                adjusted[index] = (scaled and 0xFF).toByte()
+                                adjusted[index + 1] = ((scaled shr 8) and 0xFF).toByte()
+                            }
+                        }
                     }
 
                     var offset = 0
                     while (offset < output.size) {
-                        val written = audioTrack?.write(output, offset, output.size - offset, AudioTrack.WRITE_BLOCKING) ?: 0
+                        val written = audioTrack?.write(
+                            output, offset, output.size - offset, AudioTrack.WRITE_BLOCKING
+                        ) ?: 0
                         if (written <= 0) {
                             Log.w(TAG, "AudioTrack stopped accepting PCM (write=$written)")
                             break
