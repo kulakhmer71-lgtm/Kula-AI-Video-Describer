@@ -13,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -49,7 +50,7 @@ fun SettingsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var apiKeyVisible by remember { mutableStateOf(false) }
-    var selectedSection by remember { mutableStateOf("") }
+    var selectedSection by rememberSaveable { mutableStateOf("") }
 
     val pageTitle = when (selectedSection) {
         "general" -> stringResource(R.string.settings_group_general)
