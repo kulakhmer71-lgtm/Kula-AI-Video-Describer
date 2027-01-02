@@ -68,7 +68,7 @@ fun MainScreen(
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         androidx.compose.foundation.Image(
-                            painter = painterResource(R.drawable.ic_alad_logo),
+                            painter = painterResource(R.drawable.ic_kula_audio_dubbing),
                             contentDescription = null,
                             modifier = Modifier.size(38.dp)
                         )
