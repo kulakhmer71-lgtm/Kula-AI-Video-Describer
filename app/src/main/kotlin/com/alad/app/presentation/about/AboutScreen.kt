@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kula.audiodubbing.BuildConfig
 import com.kula.audiodubbing.R
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -53,6 +54,12 @@ fun AboutScreen(onBack: () -> Unit, onOpenGuide: () -> Unit) {
         ) {
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text(stringResource(R.string.about_description), style = MaterialTheme.typography.bodyLarge, lineHeight = 26.sp)
+            Text(
+                stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.semantics { heading() }
+            )
             Button(onClick = onOpenGuide, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                 Text(stringResource(R.string.about_usage_button), fontWeight = FontWeight.Bold)
             }
