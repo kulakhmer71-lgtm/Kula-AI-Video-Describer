@@ -13,6 +13,7 @@ object AppLogRepository {
     private const val FILE_NAME = "kula-audio-dubbing.log"
     private const val RETENTION_MS = 60L * 60L * 1000L
     private const val MAX_BYTES = 512L * 1024L
+    @Volatile private var lastPruneAt = 0L
 
     private fun logFile(context: Context): File {
         val directory = File(context.applicationContext.filesDir, "diagnostics")
@@ -24,7 +25,11 @@ object AppLogRepository {
     fun record(context: Context, type: String, event: String, detail: String = "") {
         try {
             val file = logFile(context)
-            prune(file)
+            val now = System.currentTimeMillis()
+            if (now - lastPruneAt >= 60_000L) {
+                prune(file)
+                lastPruneAt = now
+            }
             val safeType = clean(type)
             val safeEvent = clean(event)
             val safeDetail = clean(detail).take(500)
@@ -78,14 +83,14 @@ object AppLogRepository {
         if (!file.exists()) return
         val cutoff = System.currentTimeMillis() - RETENTION_MS
         val retained = file.readLines(Charsets.UTF_8).filter { line ->
-            val timestamp = Regex("""ts=(\\d+)""").find(line)?.groupValues?.getOrNull(1)?.toLongOrNull()
+            val timestamp = Regex("""ts=(\d+)""").find(line)?.groupValues?.getOrNull(1)?.toLongOrNull()
             timestamp != null && timestamp >= cutoff
         }
         file.writeText(retained.joinToString("\n", postfix = if (retained.isEmpty()) "" else "\n"), Charsets.UTF_8)
     }
 
     private fun clean(value: String): String = value
-        .replace("\\n", " ")
-        .replace("\\r", " ")
+        .replace("\n", " ")
+        .replace("\r", " ")
         .replace("|", "/")
 }
