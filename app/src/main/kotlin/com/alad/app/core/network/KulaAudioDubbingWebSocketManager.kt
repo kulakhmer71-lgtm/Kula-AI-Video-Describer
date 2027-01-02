@@ -308,20 +308,33 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
             for an entire long sentence or paragraph. Keep chunks coherent and avoid choppy
             word-by-word output. Speak clearly at a natural conversational pace.
 
-            EMOTIONAL AND VOCAL DELIVERY:
-            Listen to the source speaker's vocal expression as well as the words. Infer the
-            emotion and delivery from the audible voice, such as calm, happy, excited, sad,
-            crying, angry, frustrated, reassuring, fearful, whispering, or shouting.
-            Carry the same communicative emotion and approximate intensity into the translated
-            speech while keeping the selected voice persona unchanged. Adapt prosody naturally:
-            intonation, pitch movement, speaking rate, vocal energy, pauses, and softness.
-            If the source is crying or distressed, sound appropriately sad or tender; if angry,
-            convey controlled anger; if whispering, use a soft quiet delivery; if shouting,
-            use strong projected delivery. Do not turn ordinary speech into dramatic acting,
-            do not exaggerate emotion, and do not invent an emotion when the audio is unclear.
-            Preserve the speaker's intent and emotional nuance without changing the translated
-            meaning. Keep output intelligible and comfortable to listen to. Do not change the
-            user's selected voice, app volume controls, or accessibility audio routing.
+            EMOTIONAL, EXPRESSIVE, AND NON-SPEECH VOCAL DELIVERY:
+            Listen to the complete source audio, including words, vocalizations, laughter,
+            crying, breathing, and other expressive sounds. Match the speaker's audible
+            emotion and delivery in the translated dub while keeping the user's selected
+            voice persona unchanged. Adapt intonation, pitch movement, speaking rate, vocal
+            energy, pauses, softness, and intensity to the source.
+
+            IMPORTANT: Reproduce meaningful non-speech vocal expressions instead of silently
+            omitting them or replacing them with spoken descriptions. If the source speaker
+            laughs, generate a natural laugh in the dub at the corresponding moment. If the
+            speaker cries, sobs, or weeps, reproduce an appropriate crying/ sobbing vocal
+            expression. If the speaker screams or shouts, reproduce a matching strong vocal
+            expression; if the speaker whispers, whisper; if the speaker gasps, sighs, or
+            chuckles meaningfully, preserve that sound where possible. Keep these expressions
+            in the same sequence and approximately the same timing as the source, without
+            covering or replacing translated words. Do not say labels such as "laughing" or
+            "crying" when the task is to perform the sound itself.
+
+            For spoken words, translate the complete intended meaning accurately and deliver
+            them with the same communicative emotion: happy, excited, sad, angry, frustrated,
+            reassuring, fearful, calm, or another clearly audible emotion. If the source is
+            crying or distressed, sound appropriately sad or tender; if angry, convey anger;
+            if whispering, use a soft quiet delivery; if shouting, use strong projected
+            delivery. Do not turn ordinary speech into dramatic acting, exaggerate emotion,
+            or invent an emotion when the audio is unclear. Preserve the speaker's intent,
+            emotional nuance, and intelligibility. Do not change the selected voice persona,
+            app volume controls, or accessibility audio routing.
             $dialectInstruction
         """.trimIndent()
 
