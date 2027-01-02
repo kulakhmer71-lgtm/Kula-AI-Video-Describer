@@ -43,7 +43,7 @@ class AudioDubbingForegroundService : Service() {
         const val ACTION_STOP = "ACTION_STOP"
         const val EXTRA_RESULT_CODE = "EXTRA_RESULT_CODE"
         const val EXTRA_RESULT_DATA = "EXTRA_RESULT_DATA"
-        private const val TAG = "DubbingService"
+        private const val TAG = "KulaAudioDubbingService"
 
         // Delegated to DubbingSessionRepository for backward compatibility
         val isRunning: StateFlow<Boolean> get() = DubbingSessionRepository.isDubbingRunning
