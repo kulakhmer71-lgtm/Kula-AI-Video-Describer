@@ -292,10 +292,14 @@ class AudioDubbingForegroundService : Service() {
                     appUid,
                     onAudioData = { pcmData ->
                         captureMonitorHandler.removeCallbacks(noAudioRunnable)
-                        if (!hasReceivedAudio) {
+                        val receivingStatus = getString(R.string.capture_receiving_audio)
+                        val noAudioStatus = getString(R.string.capture_no_audio)
+                        if (!hasReceivedAudio || DubbingSessionRepository.connectionStatus.value == noAudioStatus) {
                             hasReceivedAudio = true
                             captureMonitorHandler.post {
-                                DubbingSessionRepository.setConnectionStatus(getString(R.string.capture_receiving_audio))
+                                if (DubbingSessionRepository.isDubbingRunning.value) {
+                                    DubbingSessionRepository.setConnectionStatus(receivingStatus)
+                                }
                             }
                         }
                         captureMonitorHandler.postDelayed(noAudioRunnable, 8000L)
