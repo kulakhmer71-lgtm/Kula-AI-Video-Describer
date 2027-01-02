@@ -20,6 +20,7 @@ import com.kula.audiodubbing.core.audio.AudioCaptureManager
 import com.kula.audiodubbing.core.audio.AudioPlayerManager
 import com.kula.audiodubbing.core.audio.AudioUtils
 import com.kula.audiodubbing.core.network.KulaAudioDubbingWebSocketManager
+import com.kula.audiodubbing.core.logging.AppLogRepository
 import com.kula.audiodubbing.data.repository.DubbingSessionRepository
 import com.kula.audiodubbing.data.repository.UserPreferencesRepository
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -66,6 +67,8 @@ class AudioDubbingForegroundService : Service() {
     private val captureMonitorHandler = Handler(Looper.getMainLooper())
     @Volatile private var hasReceivedAudio = false
     @Volatile private var activeDubbingMode = UserPreferencesRepository.MODE_HYBRID
+    @Volatile private var capturedAudioFrames = 0
+    @Volatile private var playedTranslatedAudioFrames = 0
     private val noAudioRunnable = Runnable {
         if (DubbingSessionRepository.isDubbingRunning.value) {
             DubbingSessionRepository.setConnectionStatus(getString(R.string.capture_no_audio))
@@ -79,6 +82,7 @@ class AudioDubbingForegroundService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val action = intent?.action
+        AppLogRepository.record(applicationContext, "SERVICE", "SERVICE_COMMAND", "action=$action")
 
         when (action) {
             ACTION_START -> {
@@ -117,6 +121,9 @@ class AudioDubbingForegroundService : Service() {
             return
         }
         DubbingSessionRepository.setDubbingRunning(true)
+        AppLogRepository.record(applicationContext, "SERVICE", "DUBBING_START", "Foreground dubbing session starting")
+        capturedAudioFrames = 0
+        playedTranslatedAudioFrames = 0
         DubbingSessionRepository.setConnectionStatus("Initializing...")
         DubbingSessionRepository.clearSubtitle()
 
@@ -177,11 +184,12 @@ class AudioDubbingForegroundService : Service() {
                     .retryOnConnectionFailure(true)
                     .build()
                 activeOkHttpClient = sessionClient
-                webSocketManager = KulaAudioDubbingWebSocketManager(sessionClient)
+                webSocketManager = KulaAudioDubbingWebSocketManager(sessionClient, applicationContext)
 
                 configureAudioPlayer(dubbingMode, voicePersona, volumeRatio, isDubbingMuted, originalVolume, isOriginalMuted)
 
                 webSocketManager?.onStatusChanged = { status ->
+                    AppLogRepository.record(applicationContext, "NETWORK", "CONNECTION_STATUS", status)
                     DubbingSessionRepository.setConnectionStatus(status)
                 }
 
@@ -194,11 +202,16 @@ class AudioDubbingForegroundService : Service() {
                 }
 
                 webSocketManager?.onTurnComplete = {
+                    AppLogRepository.record(applicationContext, "TRANSLATION", "TURN_COMPLETE", "Translation response turn completed")
                     DubbingSessionRepository.onTurnComplete()
                 }
 
                 webSocketManager?.onBinaryMessageReceived = { audioChunk ->
                     if (activeDubbingMode != UserPreferencesRepository.MODE_SUBTITLE_ONLY) {
+                        playedTranslatedAudioFrames++
+                        if (playedTranslatedAudioFrames % 10 == 1) {
+                            AppLogRepository.record(applicationContext, "AUDIO_OUTPUT", "TRANSLATED_AUDIO_QUEUED_FOR_PLAYBACK", "frames=$playedTranslatedAudioFrames latestBytes=${audioChunk.size}")
+                        }
                         audioPlayerManager?.playAudioData(audioChunk)
                     }
                 }
@@ -296,6 +309,7 @@ class AudioDubbingForegroundService : Service() {
                 val appUid = applicationInfo.uid
                 hasReceivedAudio = false
                 DubbingSessionRepository.setConnectionStatus(getString(R.string.capture_waiting_audio))
+                AppLogRepository.record(applicationContext, "AUDIO_INPUT", "WAITING_FOR_SOURCE_AUDIO", "Playback capture initialized")
 
                 val projectionForCapture = mediaProjection
                     ?: throw IllegalStateException("Android playback capture permission is no longer active")
@@ -303,6 +317,10 @@ class AudioDubbingForegroundService : Service() {
                     projectionForCapture,
                     appUid,
                     onAudioData = { pcmData ->
+                        capturedAudioFrames++
+                        if (capturedAudioFrames % 25 == 1) {
+                            AppLogRepository.record(applicationContext, "AUDIO_INPUT", "SOURCE_AUDIO_CAPTURED", "frames=$capturedAudioFrames latestBytes=${pcmData.size}")
+                        }
                         captureMonitorHandler.removeCallbacks(noAudioRunnable)
                         val receivingStatus = getString(R.string.capture_receiving_audio)
                         val noAudioStatus = getString(R.string.capture_no_audio)
@@ -323,6 +341,7 @@ class AudioDubbingForegroundService : Service() {
                     },
                     onCaptureError = { reason ->
                         Log.e(TAG, "Playback capture stopped: $reason")
+                        AppLogRepository.record(applicationContext, "ERROR", "PLAYBACK_CAPTURE_ERROR", reason)
                         captureMonitorHandler.post {
                             if (DubbingSessionRepository.isDubbingRunning.value) {
                                 stopDubbing()
@@ -340,6 +359,7 @@ class AudioDubbingForegroundService : Service() {
                 captureMonitorHandler.postDelayed(noAudioRunnable, 8000L)
             } catch (e: Exception) {
                 Log.e(TAG, "Error during dubbing session startup", e)
+                AppLogRepository.record(applicationContext, "ERROR", "DUBBING_START_ERROR", "${e.javaClass.simpleName}: ${e.message}")
                 // Do not leave a failed initialization marked as an active session.
                 stopDubbing()
                 DubbingSessionRepository.setConnectionStatus("Error: ${e.message}")
@@ -373,6 +393,7 @@ class AudioDubbingForegroundService : Service() {
     }
 
     private fun stopDubbing() {
+        AppLogRepository.record(applicationContext, "SERVICE", "DUBBING_STOP", "CapturedFrames=$capturedAudioFrames playedFrames=$playedTranslatedAudioFrames")
         captureMonitorHandler.removeCallbacks(noAudioRunnable)
         hasReceivedAudio = false
         DubbingSessionRepository.resetSession()
