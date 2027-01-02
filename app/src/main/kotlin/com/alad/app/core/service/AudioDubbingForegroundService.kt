@@ -157,7 +157,6 @@ class AudioDubbingForegroundService : Service() {
                 val isDubbingMuted = repository.isDubbingMutedFlow.first()
                 val originalVolume = repository.originalVolumeFlow.first()
                 val isOriginalMuted = repository.isOriginalMutedFlow.first()
-                val voicePersona = repository.voicePersonaFlow.first()
                 val dubbingMode = repository.dubbingModeFlow.first()
                 val showDualSubtitles = repository.showDualSubtitlesFlow.first()
 
@@ -179,7 +178,6 @@ class AudioDubbingForegroundService : Service() {
                 if (dubbingMode != UserPreferencesRepository.MODE_SUBTITLE_ONLY) {
                     audioPlayerManager = AudioPlayerManager(applicationContext)
                     audioPlayerManager?.start()
-                    audioPlayerManager?.setVoicePersona(voicePersona)
                     audioPlayerManager?.setDubbingAudio(volumeRatio, isDubbingMuted)
                     audioPlayerManager?.setOriginalMediaAudio(originalVolume, isOriginalMuted)
                 }
@@ -212,7 +210,6 @@ class AudioDubbingForegroundService : Service() {
                     apiKey = apiKey,
                     sourceLang = "",
                     targetLang = targetLang,
-                    voicePersona = voicePersona,
                     dubbingMode = dubbingMode,
                     targetDialect = targetDialect
                 )
@@ -240,21 +237,14 @@ class AudioDubbingForegroundService : Service() {
                         }
                     }
 
-                    // 3. Real-time voice persona timbre shaping without dropping WebSocket
-                    launch {
-                        repository.voicePersonaFlow.collect { newVoice ->
-                            audioPlayerManager?.setVoicePersona(newVoice)
-                        }
-                    }
-
-                    // 4. Real-time dubbing mode switching without dropping WebSocket
+                    // 3. Real-time dubbing mode switching without dropping WebSocket
                     launch {
                         repository.dubbingModeFlow.collect { newMode ->
                             activeDubbingMode = newMode
                         }
                     }
 
-                    // 5. Reconnect WebSocket ONLY when target language or dialect genuinely changes
+                    // 4. Reconnect WebSocket ONLY when target language or dialect genuinely changes
                     launch {
                         var activeLang = targetLang
                         var activeDialect = targetDialect
@@ -266,14 +256,12 @@ class AudioDubbingForegroundService : Service() {
                                 activeLang = newLang
                                 activeDialect = newDialect
                                 val currentKey = repository.apiKeyFlow.first()
-                                val currentVoice = repository.voicePersonaFlow.first()
-                                val currentMode = repository.dubbingModeFlow.first()
+                                    val currentMode = repository.dubbingModeFlow.first()
                                 webSocketManager?.disconnect()
                                 webSocketManager?.connect(
                                     apiKey = currentKey,
                                     sourceLang = "",
                                     targetLang = newLang,
-                                    voicePersona = currentVoice,
                                     dubbingMode = currentMode,
                                     targetDialect = newDialect
                                 )
