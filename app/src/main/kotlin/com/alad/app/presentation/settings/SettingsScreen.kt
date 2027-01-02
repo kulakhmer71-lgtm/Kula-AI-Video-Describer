@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import com.kula.audiodubbing.R
+import com.kula.audiodubbing.data.repository.UserPreferencesRepository
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -47,6 +48,7 @@ fun SettingsScreen(
     val apiKey by viewModel.userApiKey.collectAsState()
     val selectedMode by viewModel.dubbingMode.collectAsState()
     val showDualSubtitles by viewModel.showDualSubtitles.collectAsState()
+    val selectedAiModel by viewModel.aiModel.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var apiKeyVisible by remember { mutableStateOf(false) }
@@ -55,6 +57,7 @@ fun SettingsScreen(
     val pageTitle = when (selectedSection) {
         "general" -> stringResource(R.string.settings_group_general)
         "connection" -> stringResource(R.string.settings_group_connection)
+        "model" -> stringResource(R.string.settings_group_model)
         "audio" -> stringResource(R.string.settings_group_audio)
         "translation" -> stringResource(R.string.settings_group_translation)
         "subtitles" -> stringResource(R.string.settings_group_subtitles)
@@ -85,6 +88,7 @@ fun SettingsScreen(
             if (selectedSection.isEmpty()) {
                 SettingsNavigationItem(stringResource(R.string.settings_group_general), stringResource(R.string.settings_general_summary)) { selectedSection = "general" }
                 SettingsNavigationItem(stringResource(R.string.settings_group_connection), stringResource(R.string.settings_connection_summary)) { selectedSection = "connection" }
+                SettingsNavigationItem(stringResource(R.string.settings_group_model), stringResource(R.string.settings_model_summary)) { selectedSection = "model" }
                 SettingsNavigationItem(stringResource(R.string.settings_group_audio), stringResource(R.string.settings_audio_summary)) { selectedSection = "audio" }
                 SettingsNavigationItem(stringResource(R.string.settings_group_translation), stringResource(R.string.settings_translation_summary)) { selectedSection = "translation" }
                 SettingsNavigationItem(stringResource(R.string.settings_group_subtitles), stringResource(R.string.settings_subtitles_summary)) { selectedSection = "subtitles" }
@@ -138,6 +142,18 @@ fun SettingsScreen(
                         OutlinedButton(onClick = { uriHandler.openUri("https://aistudio.google.com/app/apikey") }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                             Text(stringResource(R.string.get_api_key))
                         }
+                    }
+                    "model" -> {
+                        Text(stringResource(R.string.ai_model), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+                        Text(stringResource(R.string.ai_model_desc), style = MaterialTheme.typography.bodyMedium)
+                        ChoiceRow(
+                            stringResource(R.string.ai_model_legacy),
+                            selectedAiModel == UserPreferencesRepository.MODEL_GEMINI_35
+                        ) { viewModel.updateAiModel(UserPreferencesRepository.MODEL_GEMINI_35) }
+                        ChoiceRow(
+                            stringResource(R.string.ai_model_latest),
+                            selectedAiModel == UserPreferencesRepository.MODEL_GEMINI_4
+                        ) { viewModel.updateAiModel(UserPreferencesRepository.MODEL_GEMINI_4) }
                     }
                     "audio" -> {
                         Text(stringResource(R.string.voice_persona), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
