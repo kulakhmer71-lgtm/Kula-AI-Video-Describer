@@ -82,6 +82,16 @@
     <string name="widget_hide_subtitles_overlay">លាក់ផ្ទាំងអក្សរបកប្រែ</string>
     <string name="subtitles_heading">អក្សរបកប្រែ</string>
     <string name="app_tagline">ការបញ្ចូលសំឡេង AI ផ្ទាល់</string>
+    <string name="welcome_morning">អរុណសួស្តី! សូមស្វាគមន៍មកកាន់កម្មវិធី កូឡា បញ្ចូលសំឡេង។</string>
+    <string name="welcome_noon">សួស្តីពេលថ្ងៃត្រង់! សូមស្វាគមន៍មកកាន់កម្មវិធី កូឡា បញ្ចូលសំឡេង។</string>
+    <string name="welcome_afternoon">សួស្តីពេលរសៀល! សូមស្វាគមន៍មកកាន់កម្មវិធី កូឡា បញ្ចូលសំឡេង។</string>
+    <string name="welcome_evening">សាយណ្ហសួស្តី! សូមស្វាគមន៍មកកាន់កម្មវិធី កូឡា បញ្ចូលសំឡេង។</string>
+    <string name="welcome_night">រាត្រីសួស្តី! សូមស្វាគមន៍មកកាន់កម្មវិធី កូឡា បញ្ចូលសំឡេង។</string>
+    <string name="thank_you_title">សូមអរគុណ!</string>
+    <string name="goodbye_day">សូមអរគុណដែលបានប្រើប្រាស់កម្មវិធី កូឡា បញ្ចូលសំឡេង។ សូមជូនពរឱ្យអ្នកមានថ្ងៃដ៏ល្អ និងជួបតែសំណាងល្អ។ ជួបគ្នាម្តងទៀត!</string>
+    <string name="goodbye_night">សូមអរគុណដែលបានប្រើប្រាស់កម្មវិធី កូឡា បញ្ចូលសំឡេង។ សូមឱ្យអ្នកគេងលក់ស្រួល និងមានរាត្រីដ៏សុខសាន្ត។ រាត្រីសួស្តី!</string>
+    <string name="exit_app">ចាកចេញ</string>
+    <string name="stay_in_app">បន្តប្រើកម្មវិធី</string>
     <string name="muted_state">បានបិទសំឡេង</string>
     <string name="volume_percent">%1$d ភាគរយ</string>
     <string name="notification_channel_description">ចាប់យក និងបកប្រែសំឡេង ខណៈពេលកម្មវិធីកំពុងដំណើរការ។</string>
