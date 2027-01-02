@@ -172,7 +172,8 @@ class AudioDubbingForegroundService : Service() {
                 DubbingSessionRepository.setShowDualSubtitles(showDualSubtitles)
 
                 val sessionClient = OkHttpClient.Builder()
-                    .pingInterval(30, TimeUnit.SECONDS)
+                    .connectTimeout(20, TimeUnit.SECONDS)
+                    .pingInterval(20, TimeUnit.SECONDS)
                     .retryOnConnectionFailure(true)
                     .build()
                 activeOkHttpClient = sessionClient
