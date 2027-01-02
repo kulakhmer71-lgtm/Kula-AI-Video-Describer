@@ -29,7 +29,8 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
         val sourceLang: String,
         val targetLang: String,
         val dubbingMode: String,
-        val targetDialect: String
+        val targetDialect: String,
+        val modelId: String
     )
 
     companion object {
@@ -64,7 +65,8 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
         sourceLang: String,
         targetLang: String,
         dubbingMode: String = "HYBRID",
-        targetDialect: String = ""
+        targetDialect: String = "",
+        modelId: String = "gemini-3.5-live-translate-preview"
     ) {
         // A user-requested new connection (for example, changing target language)
         // starts a fresh session. Internal reconnects use openSocket() and preserve the handle.
@@ -73,7 +75,12 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
         reconnectJob = null
         retryAttempt = 0
         sessionResumptionHandle = null
-        connectionConfig = ConnectionConfig(apiKey, sourceLang, targetLang, dubbingMode, targetDialect)
+        val safeModelId = if (modelId == "gemini-4-live-translate") {
+            "gemini-4-live-translate"
+        } else {
+            "gemini-3.5-live-translate-preview"
+        }
+        connectionConfig = ConnectionConfig(apiKey, sourceLang, targetLang, dubbingMode, targetDialect, safeModelId)
         synchronized(audioLock) { pendingAudio.clear() }
         openSocket(resumeHandle = null)
     }
@@ -297,7 +304,7 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
         """.trimIndent()
 
         val setup = JSONObject().apply {
-            put("model", "models/gemini-3.5-live-translate-preview")
+            put("model", "models/${config.modelId}")
             put("generationConfig", JSONObject().apply {
                 put("responseModalities", JSONArray().put("AUDIO"))
                 put("translationConfig", JSONObject().apply {
@@ -316,7 +323,7 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
             })
         }
 
-        Log.d(TAG, "Sending Gemini setup (resume=${!resumeHandle.isNullOrBlank()})")
+        Log.d(TAG, "Sending Gemini setup for ${config.modelId} (resume=${!resumeHandle.isNullOrBlank()})")
         if (!socket.send(JSONObject().put("setup", setup).toString())) {
             Log.w(TAG, "Gemini setup could not be queued on WebSocket")
         }
