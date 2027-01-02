@@ -60,7 +60,7 @@
     <string name="language_khmer">Khmer (ភាសាខ្មែរ)</string>
     <string name="help">Help</string>
     <string name="app_logo_description">Kula Audio Dubbing logo</string>
-    <string name="permission_audio_required">Microphone permission is required to start dubbing.</string>
+    <string name="permission_audio_required">Android audio-capture permission is required. This app captures supported playback audio only; it does not record from the microphone.</string>
     <string name="permission_capture_denied">Audio capture permission was not granted.</string>
     <string name="notification_dubbing_active">Kula Audio Dubbing is translating audio.</string>
     <string name="notification_channel_name">Live dubbing</string>
@@ -123,4 +123,8 @@
     <string name="about_creator_telegram">Contact the app creator — @Kulaorgan</string>
     <string name="about_group_telegram">Join CBTA Team Community — Telegram Group</string>
     <string name="about_channel_telegram">Follow Cambodian Blind Tech Access — Telegram Channel</string>
+    <string name="capture_waiting_audio">Waiting for audio from the selected app…</string>
+    <string name="capture_receiving_audio">Receiving audio from the selected app</string>
+    <string name="capture_no_audio">No playback audio detected. Check that media is playing and that the source app allows audio capture.</string>
+    <string name="capture_error">Playback audio capture stopped. Please start dubbing again.</string>
 </resources>
