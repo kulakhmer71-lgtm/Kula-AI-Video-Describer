@@ -128,4 +128,10 @@
     <string name="capture_no_audio">No playback audio detected. Check that media is playing and that the source app allows audio capture.</string>
     <string name="capture_error">Playback audio capture stopped. Please start dubbing again.</string>
     <string name="audio_input_level">Captured audio level: %1$d percent</string>
+    <string name="settings_group_model">AI model</string>
+    <string name="settings_model_summary">Choose which Gemini live translation model to use.</string>
+    <string name="ai_model">Gemini live translation model</string>
+    <string name="ai_model_desc">The free tier has usage quotas and may be unavailable for some API projects. Google may use content sent through the free tier to improve its products. Paid API usage is billed by audio time.</string>
+    <string name="ai_model_legacy">Gemini 3.5 Live Translate — existing model</string>
+    <string name="ai_model_latest">Gemini 4 Live Translate — newer model</string>
 </resources>
