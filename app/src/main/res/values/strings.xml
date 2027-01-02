@@ -127,4 +127,5 @@
     <string name="capture_receiving_audio">Receiving audio from the selected app</string>
     <string name="capture_no_audio">No playback audio detected. Check that media is playing and that the source app allows audio capture.</string>
     <string name="capture_error">Playback audio capture stopped. Please start dubbing again.</string>
+    <string name="audio_input_level">Captured audio level: %1$d percent</string>
 </resources>
