@@ -128,4 +128,17 @@
     <string name="capture_no_audio">No playback audio detected. Check that media is playing and that the source app allows audio capture.</string>
     <string name="capture_error">Playback audio capture stopped. Please start dubbing again.</string>
     <string name="audio_input_level">Captured audio level: %1$d percent</string>
+    <string name="log_open_button">Diagnostic logs</string>
+    <string name="log_title">Application diagnostic logs</string>
+    <string name="log_retention_note">Events from audio capture, network connection, translation, translated audio playback, errors, and recovery are recorded. Logs are kept for one hour. Audio and translation text are not stored, and API keys are never recorded.</string>
+    <string name="log_export">Export log file</string>
+    <string name="log_refresh">Refresh logs</string>
+    <string name="log_clear">Clear logs</string>
+    <string name="log_content_heading">Recent events</string>
+    <string name="log_clear_confirm_title">Clear diagnostic logs?</string>
+    <string name="log_clear_confirm_message">The current log will be cleared. A new log will start immediately after clearing.</string>
+    <string name="log_clear_confirm">Clear</string>
+    <string name="log_export_success">Log file exported successfully.</string>
+    <string name="log_export_failed">Could not export the log file.</string>
+    <string name="cancel">Cancel</string>
 </resources>
