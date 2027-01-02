@@ -368,4 +368,15 @@ class ALADWebSocketManager(private val client: OkHttpClient) {
         oldSocket?.close(1000, "User requested stop")
         onStatusChanged?.invoke("Disconnected")
     }
+
+    /** Permanently releases this session manager when the foreground service stops. */
+    fun dispose() {
+        disconnect()
+        reconnectScope.cancel()
+        onBinaryMessageReceived = null
+        onTextMessageReceived = null
+        onSourceTextReceived = null
+        onTurnComplete = null
+        onStatusChanged = null
+    }
 }
