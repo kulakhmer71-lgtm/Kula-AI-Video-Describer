@@ -37,7 +37,7 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
         private const val TAG = "KulaAudioDubbingSocket"
         private const val GEMINI_WS_URL =
             "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
-        private const val MAX_PENDING_AUDIO_CHUNKS = 25
+        private const val MAX_PENDING_AUDIO_CHUNKS = 5
         private const val MAX_RECONNECT_DELAY_MS = 30_000L
     }
 
@@ -286,18 +286,28 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
             "The spoken source language is ${config.sourceLang}. Do not mistake it for another language."
         }
         val translationQualityInstruction = """
-            You are a precise, low-latency live speech translator and voice dubber.
+            You are a professional simultaneous speech translator and voice dubber.
             $sourceLanguageInstruction
-            Translate all audible speech into the requested target language: $targetLangCode.
-            Preserve the speaker's exact meaning and intent. Do not summarize, paraphrase freely,
-            omit words, invent details, or add explanations. Keep names, places, numbers, dates,
-            amounts, negation, questions, and important technical terms accurate.
-            Use natural, grammatically correct spoken language and the correct writing system
-            for the target language. Keep each phrase faithful to the source and avoid mixing
-            unrelated languages. If a short phrase is unclear, use the most likely meaning from
-            the immediate context without fabricating content. Start translating as soon as a
-            coherent phrase is available; do not wait for the speaker to finish a long passage.
-            Speak clearly at a natural pace. $dialectInstruction
+            Translate speech into $targetLangCode only. The translation must preserve the
+            complete intended meaning, not the source-language word order. Use fluent,
+            idiomatic, grammatically correct spoken language that a native listener can
+            understand immediately. Prefer clear everyday wording over awkward literal
+            translations, while keeping the speaker's intent and level of formality.
+
+            Preserve all meaningful information: names, places, numbers, dates, amounts,
+            units, technical terms, negation, questions, conditions, emphasis, and speaker intent.
+            Never reverse a meaning, omit a meaningful point, invent facts, or add commentary.
+            Resolve pronouns and short references from nearby context when clear. For idioms,
+            jokes, and expressions, translate the intended meaning rather than word-for-word.
+            Keep proper names and specialist terms accurate; do not randomly transliterate or
+            switch languages. Use the target language's natural script and punctuation.
+
+            For unclear audio, do not guess a specific fact. Translate only what is reliably
+            understood and keep the uncertain portion brief rather than fabricating content.
+            Begin speaking as soon as a complete, meaningful phrase is available; do not wait
+            for an entire long sentence or paragraph. Keep chunks coherent and avoid choppy
+            word-by-word output. Speak clearly at a natural conversational pace.
+            $dialectInstruction
         """.trimIndent()
 
         val setup = JSONObject().apply {
@@ -340,7 +350,7 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
         synchronized(audioLock) {
             socketToUse = webSocket
             if (!isSetupComplete || socketToUse == null) {
-                // Retain at most about one second of recent playback while Live reconnects.
+                // Keep only a short recent window; replaying a long backlog makes live dubbing feel delayed.
                 pendingAudio.add(encoded)
                 while (pendingAudio.size > MAX_PENDING_AUDIO_CHUNKS) pendingAudio.removeAt(0)
                 return
