@@ -45,7 +45,6 @@ fun SettingsScreen(
     val hideKeyLabel = stringResource(R.string.hide)
     val dualSubtitleLabel = stringResource(R.string.dual_subtitles)
     val apiKey by viewModel.userApiKey.collectAsState()
-    val selectedVoice by viewModel.voicePersona.collectAsState()
     val selectedMode by viewModel.dubbingMode.collectAsState()
     val showDualSubtitles by viewModel.showDualSubtitles.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -142,16 +141,7 @@ fun SettingsScreen(
                     }
                     "audio" -> {
                         Text(stringResource(R.string.voice_persona), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
-                        Text(stringResource(R.string.voice_persona_desc), style = MaterialTheme.typography.bodySmall)
-                        listOf(
-                            "Puck" to R.string.voice_puck,
-                            "Charon" to R.string.voice_charon,
-                            "Aoede" to R.string.voice_aoede,
-                            "Fenrir" to R.string.voice_fenrir,
-                            "Kore" to R.string.voice_kore
-                        ).forEach { (id, label) ->
-                            ChoiceRow(stringResource(label), selectedVoice == id) { viewModel.updateVoicePersona(id) }
-                        }
+                        Text(stringResource(R.string.voice_persona_desc), style = MaterialTheme.typography.bodyMedium)
                     }
                     "translation" -> {
                         Text(stringResource(R.string.dubbing_mode), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
