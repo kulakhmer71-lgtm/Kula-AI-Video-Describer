@@ -10,8 +10,8 @@
 <p><strong>Real-time AI vocal dubbing & dual live subtitles for any Android app, powered by Google's Gemini 3.5 Live Translate.</strong></p>
 
 <p>
-  <a href="https://github.com/kulakhmer71-lgtm/Kula-AI-Video-Describer/stargazers"><img src="https://img.shields.io/github/stars/navidseyedain/Kula Audio Dubbing-Mobile?style=for-the-badge&color=FFD700" alt="Stars"></a>
-  <a href="https://github.com/kulakhmer71-lgtm/Kula-AI-Video-Describer/releases/latest"><img src="https://img.shields.io/github/v/release/navidseyedain/Kula Audio Dubbing-Mobile?style=for-the-badge&color=blue" alt="Latest Release"></a>
+  <a href="https://github.com/kulakhmer71-lgtm/Kula-AI-Video-Describer/stargazers"><img src="https://img.shields.io/github/stars/kulakhmer71-lgtm/Kula-AI-Video-Describer?style=for-the-badge&color=FFD700" alt="Stars"></a>
+  <a href="https://github.com/kulakhmer71-lgtm/Kula-AI-Video-Describer/releases/latest"><img src="https://img.shields.io/github/v/release/kulakhmer71-lgtm/Kula-AI-Video-Describer?style=for-the-badge&color=blue" alt="Latest Release"></a>
   <a href="https://developer.android.com/"><img src="https://img.shields.io/badge/Android-10%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android"></a>
   <a href="https://kotlinlang.org/"><img src="https://img.shields.io/badge/Kotlin-1.9%2B-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin"></a>
   <a href="https://aistudio.google.com/"><img src="https://img.shields.io/badge/Powered%20By-Gemini%203.5%20Live-00C896?style=for-the-badge&logo=google&logoColor=white" alt="Gemini"></a>
@@ -27,7 +27,7 @@
 <p>
   <a href="https://github.com/kulakhmer71-lgtm/Kula-AI-Video-Describer/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v1.2.0_Release-FF5722?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" /></a>
   &nbsp;
-  <a href="https://github.com/kulakhmer71-lgtm/Kula-AI-Video-Describer/releases"><img src="https://img.shields.io/github/downloads/navidseyedain/Kula Audio Dubbing-Mobile/total?style=for-the-badge&logo=github&logoColor=white&color=2ea44f" alt="Total Downloads" /></a>
+  <a href="https://github.com/kulakhmer71-lgtm/Kula-AI-Video-Describer/releases"><img src="https://img.shields.io/github/downloads/kulakhmer71-lgtm/Kula-AI-Video-Describer/total?style=for-the-badge&logo=github&logoColor=white&color=2ea44f" alt="Total Downloads" /></a>
 </p>
 
 <br/>
@@ -186,7 +186,7 @@ The **v1.2.0 release** represents a massive leap forward in audio fidelity, cust
 
 ### Quick Installation
 1. Go to the [Releases](https://github.com/kulakhmer71-lgtm/Kula-AI-Video-Describer/releases/latest) page.
-2. Download **`Kula Audio Dubbing-v1.2.0.apk`**.
+2. Download **`Kula-Audio-Dubbing-v1.2.0-Release.apk`**.
 3. Install the APK on your device.
 4. Open the app, tap ⚙️ **Settings**, paste your **Gemini API Key**, and choose your favorite **Voice Persona**.
 5. Select your target language and dialect on the main screen, tap **Start Dubbing**, and enjoy!
