@@ -34,7 +34,7 @@ import com.kula.audiodubbing.R
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-fun AboutScreen(onBack: () -> Unit, onOpenGuide: () -> Unit) {
+fun AboutScreen(onBack: () -> Unit, onOpenGuide: () -> Unit, onOpenLogs: () -> Unit) {
     val uriHandler = LocalUriHandler.current
     Scaffold(
         topBar = {
@@ -63,6 +63,9 @@ fun AboutScreen(onBack: () -> Unit, onOpenGuide: () -> Unit) {
             )
             Button(onClick = onOpenGuide, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                 Text(stringResource(R.string.about_usage_button), fontWeight = FontWeight.Bold)
+            }
+            Button(onClick = onOpenLogs, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                Text(stringResource(R.string.log_open_button), fontWeight = FontWeight.Bold)
             }
             Text(stringResource(R.string.about_contact_heading), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
             Button(onClick = { uriHandler.openUri("https://t.me/Kulaorgan") }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
