@@ -19,7 +19,7 @@ import androidx.core.app.NotificationCompat
 import com.kula.audiodubbing.core.audio.AudioCaptureManager
 import com.kula.audiodubbing.core.audio.AudioPlayerManager
 import com.kula.audiodubbing.core.audio.AudioUtils
-import com.kula.audiodubbing.core.network.ALADWebSocketManager
+import com.kula.audiodubbing.core.network.KulaAudioDubbingWebSocketManager
 import com.kula.audiodubbing.data.repository.DubbingSessionRepository
 import com.kula.audiodubbing.data.repository.UserPreferencesRepository
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -60,7 +60,7 @@ class AudioDubbingForegroundService : Service() {
     private var mediaProjection: MediaProjection? = null
     private var audioCaptureManager: AudioCaptureManager? = null
     private var audioPlayerManager: AudioPlayerManager? = null
-    private var webSocketManager: ALADWebSocketManager? = null
+    private var webSocketManager: KulaAudioDubbingWebSocketManager? = null
     private var activeOkHttpClient: OkHttpClient? = null
     private var settingsObservationJob: Job? = null
     private val captureMonitorHandler = Handler(Looper.getMainLooper())
@@ -173,7 +173,7 @@ class AudioDubbingForegroundService : Service() {
                     .retryOnConnectionFailure(true)
                     .build()
                 activeOkHttpClient = sessionClient
-                webSocketManager = ALADWebSocketManager(sessionClient)
+                webSocketManager = KulaAudioDubbingWebSocketManager(sessionClient)
 
                 // Initialize AudioPlayerManager if not in SUBTITLE_ONLY mode
                 if (dubbingMode != UserPreferencesRepository.MODE_SUBTITLE_ONLY) {
