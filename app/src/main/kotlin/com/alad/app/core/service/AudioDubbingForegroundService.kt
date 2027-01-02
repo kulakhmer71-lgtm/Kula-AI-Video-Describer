@@ -36,7 +36,7 @@ import java.util.concurrent.TimeUnit
 class AudioDubbingForegroundService : Service() {
 
     companion object {
-        private const val CHANNEL_ID = "alad_dubbing_channel"
+        private const val CHANNEL_ID = "kula_audio_dubbing_channel"
         private const val NOTIFICATION_ID = 101
 
         const val ACTION_START = "ACTION_START"
@@ -61,6 +61,13 @@ class AudioDubbingForegroundService : Service() {
     private var audioPlayerManager: AudioPlayerManager? = null
     private var webSocketManager: ALADWebSocketManager? = null
     private var settingsObservationJob: Job? = null
+    private val captureMonitorHandler = Handler(Looper.getMainLooper())
+    @Volatile private var hasReceivedAudio = false
+    private val noAudioRunnable = Runnable {
+        if (DubbingSessionRepository.isDubbingRunning.value) {
+            DubbingSessionRepository.setConnectionStatus(getString(R.string.capture_no_audio))
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -275,17 +282,46 @@ class AudioDubbingForegroundService : Service() {
 
                 audioCaptureManager = AudioCaptureManager()
                 val appUid = applicationInfo.uid
+                hasReceivedAudio = false
+                DubbingSessionRepository.setConnectionStatus(getString(R.string.capture_waiting_audio))
 
-                mediaProjection?.let { projection ->
-                    audioCaptureManager?.startCapture(projection, appUid) { pcmData ->
+                val projectionForCapture = mediaProjection
+                    ?: throw IllegalStateException("Android playback capture permission is no longer active")
+                val captureStarted = audioCaptureManager?.startCapture(
+                    projectionForCapture,
+                    appUid,
+                    onAudioData = { pcmData ->
+                        captureMonitorHandler.removeCallbacks(noAudioRunnable)
+                        if (!hasReceivedAudio) {
+                            hasReceivedAudio = true
+                            captureMonitorHandler.post {
+                                DubbingSessionRepository.setConnectionStatus(getString(R.string.capture_receiving_audio))
+                            }
+                        }
+                        captureMonitorHandler.postDelayed(noAudioRunnable, 8000L)
+
                         webSocketManager?.sendAudioData(pcmData)
-
-                        // Process RMS and smoothed amplitude via decoupled AudioUtils
                         val currentAmp = DubbingSessionRepository.audioAmplitude.value
                         val newAmp = AudioUtils.processPcmAmplitude(pcmData, currentAmp)
                         DubbingSessionRepository.setAudioAmplitude(newAmp)
+                    },
+                    onCaptureError = { reason ->
+                        Log.e(TAG, "Playback capture stopped: $reason")
+                        captureMonitorHandler.post {
+                            if (DubbingSessionRepository.isDubbingRunning.value) {
+                                stopDubbing()
+                                DubbingSessionRepository.setConnectionStatus(getString(R.string.capture_error))
+                                stopForeground(STOP_FOREGROUND_REMOVE)
+                                stopSelf()
+                            }
+                        }
                     }
+                ) ?: false
+
+                if (!captureStarted) {
+                    throw IllegalStateException(getString(R.string.capture_error))
                 }
+                captureMonitorHandler.postDelayed(noAudioRunnable, 8000L)
             } catch (e: Exception) {
                 Log.e(TAG, "Error during dubbing session startup", e)
                 // Do not leave a failed initialization marked as an active session.
@@ -298,6 +334,8 @@ class AudioDubbingForegroundService : Service() {
     }
 
     private fun stopDubbing() {
+        captureMonitorHandler.removeCallbacks(noAudioRunnable)
+        hasReceivedAudio = false
         DubbingSessionRepository.resetSession()
 
         audioCaptureManager?.stopCapture()
