@@ -2,7 +2,6 @@ package com.kula.audiodubbing.core.audio
 
 import android.content.Context
 import android.media.AudioAttributes
-import android.media.AudioFocusRequest
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
@@ -21,7 +20,6 @@ import kotlin.math.sqrt
 class AudioPlayerManager(private val context: Context) {
     private var audioTrack: AudioTrack? = null
     private var audioManager: AudioManager? = null
-    private var focusRequest: AudioFocusRequest? = null
     private val playerScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val audioChannel = Channel<ByteArray>(capacity = 12, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     private var playbackJob: Job? = null
@@ -54,27 +52,14 @@ class AudioPlayerManager(private val context: Context) {
         try {
             initialMusicVolume = audioManager?.getStreamVolume(AudioManager.STREAM_MUSIC) ?: -1
             maxMusicVolume = audioManager?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) ?: 15
-            if (initialMusicVolume <= 0) initialMusicVolume = (maxMusicVolume * 0.7f).toInt().coerceAtLeast(1)
         } catch (e: Exception) {
             Log.w(TAG, "Could not query STREAM_MUSIC volume", e)
         }
 
         val audioAttributes = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_ASSISTANT)
+            .setUsage(AudioAttributes.USAGE_MEDIA)
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
             .build()
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-                .setAudioAttributes(audioAttributes)
-                .setAcceptsDelayedFocusGain(true)
-                .setOnAudioFocusChangeListener { }
-                .build()
-            audioManager?.requestAudioFocus(focusRequest!!)
-        } else {
-            @Suppress("DEPRECATION")
-            audioManager?.requestAudioFocus({ }, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-        }
 
         try {
             val minBufferSize = AudioTrack.getMinBufferSize(SAMPLE_RATE, CHANNEL_CONFIG, AUDIO_FORMAT)
@@ -205,12 +190,6 @@ class AudioPlayerManager(private val context: Context) {
         playbackJob = null
         audioChannel.close()
         playerScope.cancel()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            focusRequest?.let { audioManager?.abandonAudioFocusRequest(it) }
-        } else {
-            @Suppress("DEPRECATION")
-            audioManager?.abandonAudioFocus { }
-        }
         try {
             audioTrack?.pause()
             audioTrack?.flush()
@@ -220,7 +199,6 @@ class AudioPlayerManager(private val context: Context) {
             Log.w(TAG, "Error stopping audioTrack", e)
         }
         audioTrack = null
-        focusRequest = null
         audioManager = null
     }
 }
