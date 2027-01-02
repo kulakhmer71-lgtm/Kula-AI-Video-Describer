@@ -431,7 +431,7 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
         """.trimIndent()
 
         val setup = JSONObject().apply {
-            put("model", "models/gemini-4-live-translate")
+            put("model", "models/gemini-3.5-live-translate-preview")
             put("generationConfig", JSONObject().apply {
                 put("responseModalities", JSONArray().put("AUDIO"))
                 put("speechConfig", JSONObject().apply {
