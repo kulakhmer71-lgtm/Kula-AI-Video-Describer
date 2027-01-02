@@ -34,10 +34,10 @@ class ALADWebSocketManager(private val client: OkHttpClient) {
     )
 
     companion object {
-        private const val TAG = "ALADWebSocketManager"
+        private const val TAG = "KulaAudioDubbingSocket"
         private const val GEMINI_WS_URL =
             "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
-        private const val MAX_PENDING_AUDIO_CHUNKS = 8
+        private const val MAX_PENDING_AUDIO_CHUNKS = 25
         private const val MAX_RECONNECT_DELAY_MS = 30_000L
     }
 
@@ -119,7 +119,6 @@ class ALADWebSocketManager(private val client: OkHttpClient) {
                 if (code == 1007) sessionResumptionHandle = null
                 webSocket = null
                 isSetupComplete = false
-                synchronized(audioLock) { pendingAudio.clear() }
                 if (!manualDisconnect) scheduleReconnect("server closed: $code $reason")
             }
 
@@ -128,7 +127,6 @@ class ALADWebSocketManager(private val client: OkHttpClient) {
                 Log.e(TAG, "WebSocket failure", t)
                 webSocket = null
                 isSetupComplete = false
-                synchronized(audioLock) { pendingAudio.clear() }
                 if (!manualDisconnect) scheduleReconnect("network failure: ${t.message}")
             }
         })
@@ -256,7 +254,6 @@ class ALADWebSocketManager(private val client: OkHttpClient) {
             val oldSocket = webSocket
             webSocket = null
             isSetupComplete = false
-            synchronized(audioLock) { pendingAudio.clear() }
             oldSocket?.close(1000, "Reconnecting Live session")
             openSocket(sessionResumptionHandle)
         }
@@ -335,14 +332,9 @@ class ALADWebSocketManager(private val client: OkHttpClient) {
         synchronized(audioLock) {
             socketToUse = webSocket
             if (!isSetupComplete || socketToUse == null) {
-                // Retain only a very short tail while a connection is opening; never build an
-                // unbounded queue of stale audio during a network outage.
-                if (socketToUse != null) {
-                    pendingAudio.add(encoded)
-                    if (pendingAudio.size > MAX_PENDING_AUDIO_CHUNKS) {
-                        pendingAudio.removeAt(0)
-                    }
-                }
+                // Retain at most about one second of recent playback while Live reconnects.
+                pendingAudio.add(encoded)
+                while (pendingAudio.size > MAX_PENDING_AUDIO_CHUNKS) pendingAudio.removeAt(0)
                 return
             }
         }
