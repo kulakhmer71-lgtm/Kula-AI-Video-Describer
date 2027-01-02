@@ -2,6 +2,7 @@ package com.kula.audiodubbing.core.audio
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
@@ -25,6 +26,7 @@ class AudioPlayerManager(private val context: Context) {
     private var playbackJob: Job? = null
     private var initialMusicVolume: Int = -1
     private var maxMusicVolume: Int = 15
+    private var audioFocusRequest: AudioFocusRequest? = null
 
     companion object {
         private const val TAG = "AudioPlayerManager"
@@ -56,12 +58,27 @@ class AudioPlayerManager(private val context: Context) {
             Log.w(TAG, "Could not query STREAM_MUSIC volume", e)
         }
 
+        // Route translated speech through Android's separate accessibility volume stream.
+        // Original media remains on STREAM_MUSIC.
         val audioAttributes = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_MEDIA)
+            .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
             .build()
 
         try {
+            // Request transient ducking focus so hardware volume keys control this speech stream.
+            val focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                .setAudioAttributes(audioAttributes)
+                .setOnAudioFocusChangeListener { change ->
+                    Log.d(TAG, "Accessibility audio focus changed: $change")
+                }
+                .setWillPauseWhenDucked(false)
+                .build()
+            audioFocusRequest = focusRequest
+            val focusResult = audioManager?.requestAudioFocus(focusRequest)
+                ?: AudioManager.AUDIOFOCUS_REQUEST_FAILED
+            Log.d(TAG, "Accessibility audio focus request result=$focusResult")
+
             val minBufferSize = AudioTrack.getMinBufferSize(SAMPLE_RATE, CHANNEL_CONFIG, AUDIO_FORMAT)
             check(minBufferSize > 0) { "Invalid AudioTrack buffer size: $minBufferSize" }
             val audioFormat = AudioFormat.Builder()
@@ -168,9 +185,11 @@ class AudioPlayerManager(private val context: Context) {
 
     fun setOriginalMediaAudio(volumeRatio: Float, isMuted: Boolean) {
         try {
-            val baseVol = if (initialMusicVolume > 0) initialMusicVolume else (maxMusicVolume * 0.7f).toInt()
+            // The original-volume slider is a percentage of the full media stream range.
+            // Do not multiply it by the device's previous volume; that made 30% of a
+            // 30% starting level become only 9% of maximum.
             val targetVolume = if (isMuted) 0 else
-                (baseVol * volumeRatio.coerceIn(0f, 1f)).toInt().coerceIn(0, maxMusicVolume)
+                (maxMusicVolume * volumeRatio.coerceIn(0f, 1f)).toInt().coerceIn(0, maxMusicVolume)
             audioManager?.setStreamVolume(AudioManager.STREAM_MUSIC, targetVolume, 0)
         } catch (e: Exception) {
             Log.w(TAG, "Error adjusting STREAM_MUSIC volume", e)
@@ -199,6 +218,14 @@ class AudioPlayerManager(private val context: Context) {
             Log.w(TAG, "Error stopping audioTrack", e)
         }
         audioTrack = null
+        try {
+            audioFocusRequest?.let { request ->
+                audioManager?.abandonAudioFocusRequest(request)
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Error abandoning accessibility audio focus", e)
+        }
+        audioFocusRequest = null
         audioManager = null
     }
 }
