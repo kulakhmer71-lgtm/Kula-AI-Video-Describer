@@ -161,7 +161,7 @@ fun MainScreen(
                             fontWeight = FontWeight.Medium
                         )
                         LinearProgressIndicator(
-                            progress = { audioAmplitude.coerceIn(0f, 1f) },
+                            progress = audioAmplitude.coerceIn(0f, 1f),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .semantics {
