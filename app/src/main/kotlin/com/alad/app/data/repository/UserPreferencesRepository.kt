@@ -34,6 +34,11 @@ class UserPreferencesRepository(private val context: Context) {
         val VOICE_PERSONA = stringPreferencesKey("voice_persona")
         val DUBBING_MODE = stringPreferencesKey("dubbing_mode")
         val SHOW_DUAL_SUBTITLES = booleanPreferencesKey("show_dual_subtitles")
+        val AI_MODEL = stringPreferencesKey("ai_model")
+
+        const val MODEL_GEMINI_35 = "gemini-3.5-live-translate-preview"
+        const val MODEL_GEMINI_4 = "gemini-4-live-translate"
+        const val DEFAULT_AI_MODEL = MODEL_GEMINI_35
 
         const val MODE_HYBRID = "HYBRID"               // Voice dubbing + Live subtitles
         const val MODE_AUDIO_ONLY = "AUDIO_ONLY"       // Voice dubbing only
@@ -84,6 +89,10 @@ class UserPreferencesRepository(private val context: Context) {
     val voicePersonaFlow: Flow<String> = context.dataStore.data.map { it[VOICE_PERSONA] ?: "Puck" }.distinctUntilChanged()
     val dubbingModeFlow: Flow<String> = context.dataStore.data.map { it[DUBBING_MODE] ?: MODE_HYBRID }.distinctUntilChanged()
     val showDualSubtitlesFlow: Flow<Boolean> = context.dataStore.data.map { it[SHOW_DUAL_SUBTITLES] ?: true }.distinctUntilChanged()
+    val aiModelFlow: Flow<String> = context.dataStore.data.map {
+        val saved = it[AI_MODEL] ?: DEFAULT_AI_MODEL
+        if (saved == MODEL_GEMINI_4) MODEL_GEMINI_4 else MODEL_GEMINI_35
+    }.distinctUntilChanged()
 
     suspend fun updateWsUrl(url: String) { context.dataStore.edit { it[WS_URL] = url } }
     suspend fun updateApiKey(key: String) { context.dataStore.edit { it[API_KEY] = key } }
@@ -97,4 +106,8 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun updateVoicePersona(voice: String) { context.dataStore.edit { it[VOICE_PERSONA] = voice } }
     suspend fun updateDubbingMode(mode: String) { context.dataStore.edit { it[DUBBING_MODE] = mode } }
     suspend fun updateShowDualSubtitles(show: Boolean) { context.dataStore.edit { it[SHOW_DUAL_SUBTITLES] = show } }
+    suspend fun updateAiModel(modelId: String) {
+        val safeModel = if (modelId == MODEL_GEMINI_4) MODEL_GEMINI_4 else MODEL_GEMINI_35
+        context.dataStore.edit { it[AI_MODEL] = safeModel }
+    }
 }
