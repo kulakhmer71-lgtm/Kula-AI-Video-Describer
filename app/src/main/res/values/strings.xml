@@ -28,7 +28,7 @@
     <string name="help_content">1. Open Settings and enter your Gemini API key. 2. Choose the language you want to hear. 3. Adjust the translated voice and original audio volumes. 4. Play audio in another app and tap Start dubbing. Android will ask you to approve audio capture.</string>
     <string name="close">Close</string>
     <string name="voice_persona">AI voice</string>
-    <string name="voice_persona_desc">Choose the voice used for translated speech.</string>
+    <string name="voice_persona_desc">Automatic speaker matching is enabled. Translated speech follows the source speaker’s perceived voice and gender; no single fixed AI voice is selected.</string>
     <string name="voice_puck">Puck — energetic and friendly</string>
     <string name="voice_charon">Charon — deep and resonant</string>
     <string name="voice_aoede">Aoede — melodic and warm</string>
