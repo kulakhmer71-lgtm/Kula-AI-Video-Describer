@@ -39,6 +39,8 @@ fun MainScreen(
     onDisconnectClicked: () -> Unit
 ) {
     val isConnected by viewModel.isConnected.collectAsState()
+    val statusMessage by viewModel.statusMessage.collectAsState()
+    val audioAmplitude by viewModel.audioAmplitude.collectAsState()
     val liveSubtitleText by viewModel.liveSubtitleText.collectAsState()
     val liveSourceSubtitleText by viewModel.liveSourceSubtitleText.collectAsState()
     val showDualSubtitles by viewModel.showDualSubtitles.collectAsState()
@@ -142,9 +144,30 @@ fun MainScreen(
                         }
                         Spacer(Modifier.width(10.dp))
                         Text(
-                            if (isConnected) stringResource(R.string.status_connected)
+                            if (isConnected) statusMessage.ifBlank { stringResource(R.string.status_connected) }
                             else stringResource(R.string.status_disconnected),
                             style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                    if (isConnected) {
+                        val levelPercent = (audioAmplitude.coerceIn(0f, 1f) * 100f).toInt()
+                        Text(
+                            stringResource(R.string.audio_input_level, levelPercent),
+                            modifier = Modifier.semantics {
+                                contentDescription = context.getString(R.string.audio_input_level, levelPercent)
+                                heading()
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Medium
+                        )
+                        LinearProgressIndicator(
+                            progress = { audioAmplitude.coerceIn(0f, 1f) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .semantics {
+                                    contentDescription = context.getString(R.string.audio_input_level, levelPercent)
+                                    progressBarRangeInfo = ProgressBarRangeInfo(audioAmplitude.coerceIn(0f, 1f), 0f..1f)
+                                }
                         )
                     }
                 }
