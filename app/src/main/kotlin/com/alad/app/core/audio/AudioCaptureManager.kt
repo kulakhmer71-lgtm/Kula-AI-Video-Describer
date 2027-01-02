@@ -5,7 +5,6 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioPlaybackCaptureConfiguration
 import android.media.AudioRecord
-import android.media.MediaRecorder
 import android.media.projection.MediaProjection
 import android.util.Log
 
@@ -15,18 +14,23 @@ class AudioCaptureManager {
     private var captureThread: Thread? = null
 
     companion object {
-        private const val TAG = "AudioCaptureManager"
+        private const val TAG = "KulaAudioCapture"
         const val SAMPLE_RATE = 16000
         const val CHANNEL_CONFIG = AudioFormat.CHANNEL_IN_MONO
         const val AUDIO_FORMAT = AudioFormat.ENCODING_PCM_16BIT
-        val MIN_BUFFER_SIZE = AudioRecord.getMinBufferSize(SAMPLE_RATE, CHANNEL_CONFIG, AUDIO_FORMAT)
         const val CHUNK_SIZE = 1280 // 40 ms of 16 kHz, 16-bit mono PCM
+        private val MIN_BUFFER_SIZE = AudioRecord.getMinBufferSize(SAMPLE_RATE, CHANNEL_CONFIG, AUDIO_FORMAT)
     }
 
     @SuppressLint("MissingPermission")
     @Synchronized
-    fun startCapture(mediaProjection: MediaProjection, appUid: Int, onAudioData: (ByteArray) -> Unit) {
-        if (isRecording) return
+    fun startCapture(
+        mediaProjection: MediaProjection,
+        appUid: Int,
+        onAudioData: (ByteArray) -> Unit,
+        onCaptureError: (String) -> Unit
+    ): Boolean {
+        if (isRecording) return true
 
         try {
             val configBuilder = AudioPlaybackCaptureConfiguration.Builder(mediaProjection)
@@ -42,7 +46,8 @@ class AudioCaptureManager {
                 .setChannelMask(CHANNEL_CONFIG)
                 .build()
 
-            val bufferSize = maxOf(MIN_BUFFER_SIZE, CHUNK_SIZE * 4)
+            val safeMinBuffer = MIN_BUFFER_SIZE.takeIf { it > 0 } ?: CHUNK_SIZE * 4
+            val bufferSize = maxOf(safeMinBuffer, CHUNK_SIZE * 4)
             val recorder = AudioRecord.Builder()
                 .setAudioFormat(format)
                 .setAudioPlaybackCaptureConfig(configBuilder.build())
@@ -50,16 +55,14 @@ class AudioCaptureManager {
                 .build()
 
             if (recorder.state != AudioRecord.STATE_INITIALIZED) {
-                Log.e(TAG, "AudioRecord failed to initialize (state=${recorder.state})")
                 recorder.release()
-                return
+                throw IllegalStateException("Android could not initialize playback audio capture")
             }
 
             recorder.startRecording()
             if (recorder.recordingState != AudioRecord.RECORDSTATE_RECORDING) {
-                Log.e(TAG, "AudioRecord did not enter recording state")
                 recorder.release()
-                return
+                throw IllegalStateException("Android did not start playback audio capture")
             }
 
             audioRecord = recorder
@@ -67,6 +70,7 @@ class AudioCaptureManager {
             captureThread = Thread({
                 android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO)
                 val buffer = ByteArray(CHUNK_SIZE)
+                var failure: String? = null
                 try {
                     while (isRecording) {
                         val read = recorder.read(buffer, 0, buffer.size, AudioRecord.READ_BLOCKING)
@@ -76,32 +80,45 @@ class AudioCaptureManager {
                                     onAudioData(buffer.copyOf(read))
                                 } catch (callbackError: Exception) {
                                     Log.e(TAG, "Audio frame callback failed", callbackError)
+                                    failure = "Audio frame processing failed"
+                                    break
                                 }
                             }
                             read == 0 -> Unit
                             read == AudioRecord.ERROR_DEAD_OBJECT -> {
-                                Log.e(TAG, "AudioRecord became unavailable")
+                                failure = "Android playback audio capture became unavailable"
                                 break
                             }
                             else -> {
-                                if (isRecording) Log.e(TAG, "AudioRecord read failed: $read")
+                                if (isRecording) failure = "Android playback audio capture read failed ($read)"
                                 break
                             }
                         }
                     }
                 } catch (e: Exception) {
-                    if (isRecording) Log.e(TAG, "Audio capture loop failed", e)
+                    if (isRecording) {
+                        Log.e(TAG, "Audio capture loop failed", e)
+                        failure = e.message ?: "Audio capture stopped unexpectedly"
+                    }
                 } finally {
                     isRecording = false
+                    if (failure != null) {
+                        Log.e(TAG, failure!!)
+                        onCaptureError(failure!!)
+                    }
                 }
             }, "KulaAudioCapture").apply { start() }
 
-            Log.d(TAG, "Audio playback capture started")
+            Log.d(TAG, "Android playback audio capture started (16 kHz mono PCM)")
+            return true
         } catch (e: Exception) {
             isRecording = false
-            Log.e(TAG, "Error starting capture", e)
             audioRecord?.release()
             audioRecord = null
+            val message = e.message ?: "Unable to start Android playback audio capture"
+            Log.e(TAG, "Could not start playback capture", e)
+            onCaptureError(message)
+            return false
         }
     }
 
@@ -116,7 +133,7 @@ class AudioCaptureManager {
         }
 
         try {
-            captureThread?.join(600)
+            if (captureThread !== Thread.currentThread()) captureThread?.join(800)
         } catch (e: InterruptedException) {
             Thread.currentThread().interrupt()
         }
@@ -128,6 +145,6 @@ class AudioCaptureManager {
             Log.w(TAG, "Error releasing AudioRecord", e)
         }
         audioRecord = null
-        Log.d(TAG, "Audio playback capture stopped")
+        Log.d(TAG, "Android playback audio capture stopped")
     }
 }
