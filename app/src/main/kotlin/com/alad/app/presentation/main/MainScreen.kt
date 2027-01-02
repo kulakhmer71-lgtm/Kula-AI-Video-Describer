@@ -21,6 +21,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kula.audiodubbing.R
@@ -31,6 +32,7 @@ import com.kula.audiodubbing.ui.theme.*
 @Composable
 fun MainScreen(
     viewModel: MainViewModel,
+    currentHour: Int,
     onNavigateToSettings: () -> Unit,
     onConnectClicked: () -> Unit,
     onDisconnectClicked: () -> Unit
@@ -87,11 +89,11 @@ fun MainScreen(
                     }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
+                    containerColor = Color.Transparent
                 )
             )
         },
-        containerColor = MaterialTheme.colorScheme.background
+        containerColor = Color.Transparent
     ) { insets ->
         Column(
             modifier = Modifier
@@ -101,6 +103,23 @@ fun MainScreen(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            val welcomeResource = when (currentHour) {
+                in 5..11 -> R.string.welcome_morning
+                12 -> R.string.welcome_noon
+                in 13..17 -> R.string.welcome_afternoon
+                in 18..20 -> R.string.welcome_evening
+                else -> R.string.welcome_night
+            }
+            Text(
+                text = stringResource(welcomeResource),
+                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
+                    .semantics { heading() },
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
+
             ElevatedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
