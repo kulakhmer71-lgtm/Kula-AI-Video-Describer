@@ -90,11 +90,12 @@ class MainActivity : AppCompatActivity() {
                         .background(Brush.verticalGradient(timePalette.backgroundGradient)),
                     color = Color.Transparent
                 ) {
-                    val backStack = remember { mutableStateListOf("MAIN") }
+                    var screenPath by rememberSaveable { mutableStateOf("MAIN") }
+                    val backStack = screenPath.split("|")
                     val currentScreen = backStack.last()
                     BackHandler {
                         when {
-                            backStack.size > 1 -> backStack.removeAt(backStack.lastIndex)
+                            backStack.size > 1 -> screenPath = screenPath.substringBeforeLast("|")
                             showExitDialog -> showExitDialog = false
                             else -> showExitDialog = true
                         }
@@ -134,7 +135,7 @@ class MainActivity : AppCompatActivity() {
                             MainScreen(
                                 viewModel = mainViewModel,
                                 currentHour = currentHour,
-                                onNavigateToSettings = { if (backStack.lastOrNull() != "SETTINGS") backStack.add("SETTINGS") },
+                                onNavigateToSettings = { if (backStack.lastOrNull() != "SETTINGS") screenPath = "$screenPath|SETTINGS" },
                                 onConnectClicked = { checkPermissionsAndConnect() },
                                 onDisconnectClicked = { stopDubbingService() }
                             )
@@ -145,16 +146,16 @@ class MainActivity : AppCompatActivity() {
                             )
                             SettingsScreen(
                                 viewModel = settingsViewModel,
-                                onBack = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) },
-                                onNavigateToAbout = { if (backStack.lastOrNull() != "ABOUT") backStack.add("ABOUT") }
+                                onBack = { if (backStack.size > 1) screenPath = screenPath.substringBeforeLast("|") },
+                                onNavigateToAbout = { if (backStack.lastOrNull() != "ABOUT") screenPath = "$screenPath|ABOUT" }
                             )
                         }
                         "ABOUT" -> AboutScreen(
-                            onBack = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) },
-                            onOpenGuide = { if (backStack.lastOrNull() != "GUIDE") backStack.add("GUIDE") }
+                            onBack = { if (backStack.size > 1) screenPath = screenPath.substringBeforeLast("|") },
+                            onOpenGuide = { if (backStack.lastOrNull() != "GUIDE") screenPath = "$screenPath|GUIDE" }
                         )
                         "GUIDE" -> UsageGuideScreen(
-                            onBack = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) }
+                            onBack = { if (backStack.size > 1) screenPath = screenPath.substringBeforeLast("|") }
                         )
                     }
                 }
