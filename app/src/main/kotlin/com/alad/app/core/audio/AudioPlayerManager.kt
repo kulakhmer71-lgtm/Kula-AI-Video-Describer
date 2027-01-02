@@ -17,6 +17,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.launch
 import kotlin.math.sqrt
+import com.kula.audiodubbing.core.logging.AppLogRepository
 
 class AudioPlayerManager(private val context: Context) {
     private var audioTrack: AudioTrack? = null
@@ -49,6 +50,7 @@ class AudioPlayerManager(private val context: Context) {
     @Synchronized
     fun start() {
         if (playbackJob?.isActive == true) return
+        AppLogRepository.record(context, "AUDIO_OUTPUT", "PLAYER_START", "Initializing translated speech playback")
         audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
         try {
@@ -78,6 +80,7 @@ class AudioPlayerManager(private val context: Context) {
             val focusResult = audioManager?.requestAudioFocus(focusRequest)
                 ?: AudioManager.AUDIOFOCUS_REQUEST_FAILED
             Log.d(TAG, "Accessibility audio focus request result=$focusResult")
+            AppLogRepository.record(context, "AUDIO_OUTPUT", "AUDIO_FOCUS_REQUEST", "result=$focusResult")
 
             val minBufferSize = AudioTrack.getMinBufferSize(SAMPLE_RATE, CHANNEL_CONFIG, AUDIO_FORMAT)
             check(minBufferSize > 0) { "Invalid AudioTrack buffer size: $minBufferSize" }
@@ -97,8 +100,10 @@ class AudioPlayerManager(private val context: Context) {
             track.setVolume(currentVolume)
             track.play()
             audioTrack = track
+            AppLogRepository.record(context, "AUDIO_OUTPUT", "PLAYER_READY", "AudioTrack initialized at 24 kHz mono")
         } catch (e: Exception) {
             Log.e(TAG, "Could not initialize audio playback", e)
+            AppLogRepository.record(context, "ERROR", "PLAYER_INITIALIZATION_FAILED", "${e.javaClass.simpleName}: ${e.message}")
             audioTrack?.release()
             audioTrack = null
             throw e
@@ -151,12 +156,14 @@ class AudioPlayerManager(private val context: Context) {
                         ) ?: 0
                         if (written <= 0) {
                             Log.w(TAG, "AudioTrack stopped accepting PCM (write=$written)")
+                            AppLogRepository.record(context, "ERROR", "AUDIOTRACK_WRITE_FAILED", "writeResult=$written")
                             break
                         }
                         offset += written
                     }
                 } catch (e: Exception) {
                     Log.e(TAG, "Error processing/writing audio chunk", e)
+                    AppLogRepository.record(context, "ERROR", "AUDIO_PLAYBACK_CHUNK_ERROR", "${e.javaClass.simpleName}: ${e.message}")
                 }
             }
         }
@@ -211,6 +218,7 @@ class AudioPlayerManager(private val context: Context) {
             Log.w(TAG, "Error stopping audioTrack", e)
         }
         audioTrack = null
+        AppLogRepository.record(context, "AUDIO_OUTPUT", "PLAYER_STOP", "Translated audio player released")
         try {
             audioFocusRequest?.let { request ->
                 audioManager?.abandonAudioFocusRequest(request)
