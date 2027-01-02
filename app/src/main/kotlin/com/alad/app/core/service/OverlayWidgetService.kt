@@ -59,6 +59,7 @@ import com.kula.audiodubbing.ui.theme.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import java.util.Calendar
 
 class OverlayWidgetService : LifecycleService() {
 
@@ -119,7 +120,7 @@ class OverlayWidgetService : LifecycleService() {
         controllerComposeView = ComposeView(this).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
-                ALADTheme {
+                ALADTheme(Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
                     FloatingControllerCapsule(
                         onDrag = { dx, dy ->
                             controllerParams?.let { p ->
@@ -155,7 +156,7 @@ class OverlayWidgetService : LifecycleService() {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             visibility = View.GONE
             setContent {
-                ALADTheme {
+                ALADTheme(Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
                     FloatingCinemaSubtitles(
                         onDrag = { dx, dy ->
                             subtitleParams?.let { p ->
