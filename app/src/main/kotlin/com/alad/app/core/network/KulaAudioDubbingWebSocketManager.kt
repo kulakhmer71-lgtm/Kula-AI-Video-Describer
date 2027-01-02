@@ -1,5 +1,6 @@
 package com.kula.audiodubbing.core.network
 
+import android.content.Context
 import android.util.Base64
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
@@ -17,12 +18,13 @@ import okhttp3.WebSocketListener
 import okio.ByteString
 import org.json.JSONArray
 import org.json.JSONObject
+import com.kula.audiodubbing.core.logging.AppLogRepository
 
 /**
  * Owns one Gemini Live connection and recovers it when the server or network closes it.
  * The latest session-resumption handle is retained and used for automatic reconnection.
  */
-class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
+class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient, private val appContext: Context) {
 
     private data class ConnectionConfig(
         val apiKey: String,
@@ -54,6 +56,8 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
     private var reconnectJob: Job? = null
     private var setupWatchdogJob: Job? = null
     private var retryAttempt = 0
+    @Volatile private var audioFramesSent = 0
+    @Volatile private var translatedAudioFramesReceived = 0
 
     var onBinaryMessageReceived: ((ByteArray) -> Unit)? = null
     var onTextMessageReceived: ((String) -> Unit)? = null
@@ -72,6 +76,7 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
         // A user-requested new connection (for example, changing target language)
         // starts a fresh session. Internal reconnects use openSocket() and preserve the handle.
         manualDisconnect = false
+        AppLogRepository.record(appContext, "NETWORK", "CONNECT_REQUEST", "targetLanguage=$targetLang voice=$voicePersona mode=$dubbingMode")
         reconnectJob?.cancel()
         reconnectJob = null
         setupWatchdogJob?.cancel()
@@ -97,6 +102,7 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
             override fun onOpen(socket: WebSocket, response: Response) {
                 if (!isCurrent(socket)) return
                 Log.d(TAG, "Gemini Live WebSocket opened")
+                AppLogRepository.record(appContext, "NETWORK", "WEBSOCKET_OPEN", "HTTP response received")
                 sendGeminiSetup(socket, config, resumeHandle)
             }
 
@@ -118,6 +124,7 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
             override fun onClosed(socket: WebSocket, code: Int, reason: String) {
                 if (!isCurrent(socket)) return
                 Log.w(TAG, "WebSocket closed: code=$code reason=$reason")
+                AppLogRepository.record(appContext, "NETWORK", "WEBSOCKET_CLOSED", "code=$code reason=$reason")
                 setupWatchdogJob?.cancel()
                 setupWatchdogJob = null
                 // If a resume handle is rejected, retry with a clean session.
@@ -130,6 +137,7 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
             override fun onFailure(socket: WebSocket, t: Throwable, response: Response?) {
                 if (!isCurrent(socket)) return
                 Log.e(TAG, "WebSocket failure", t)
+                AppLogRepository.record(appContext, "ERROR", "WEBSOCKET_FAILURE", "HTTP/WebSocket failure: ${t.javaClass.simpleName}: ${t.message}")
                 setupWatchdogJob?.cancel()
                 setupWatchdogJob = null
                 webSocket = null
@@ -199,6 +207,7 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
                 setupWatchdogJob?.cancel()
                 setupWatchdogJob = null
                 Log.d(TAG, "Gemini setup complete; audio streaming is ready")
+                AppLogRepository.record(appContext, "NETWORK", "GEMINI_SETUP_COMPLETE", "Live audio stream ready")
                 onStatusChanged?.invoke("Gemini Ready")
                 val queued = synchronized(audioLock) {
                     val copy = pendingAudio.toList()
@@ -214,12 +223,14 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
                 val outputTranscription = serverContent.optJSONObject("outputTranscription")
                     ?: serverContent.optJSONObject("output_transcription")
                 outputTranscription?.optString("text", "")?.takeIf { it.isNotBlank() }?.let {
+                    AppLogRepository.record(appContext, "TRANSLATION", "OUTPUT_TEXT_RECEIVED", "characters=${it.length}")
                     onTextMessageReceived?.invoke(it)
                 }
 
                 val inputTranscription = serverContent.optJSONObject("inputTranscription")
                     ?: serverContent.optJSONObject("input_transcription")
                 inputTranscription?.optString("text", "")?.takeIf { it.isNotBlank() }?.let {
+                    AppLogRepository.record(appContext, "TRANSLATION", "SOURCE_TRANSCRIPTION_RECEIVED", "characters=${it.length}")
                     onSourceTextReceived?.invoke(it)
                 }
 
@@ -236,7 +247,12 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
                             ?: part.optJSONObject("inline_data")
                         val base64Data = inlineData?.optString("data", "").orEmpty()
                         if (base64Data.isNotBlank()) {
-                            onBinaryMessageReceived?.invoke(Base64.decode(base64Data, Base64.DEFAULT))
+                            val audioBytes = Base64.decode(base64Data, Base64.DEFAULT)
+                            translatedAudioFramesReceived++
+                            if (translatedAudioFramesReceived % 10 == 1) {
+                                AppLogRepository.record(appContext, "AUDIO_OUTPUT", "TRANSLATED_AUDIO_RECEIVED", "frames=$translatedAudioFramesReceived latestBytes=${audioBytes.size}")
+                            }
+                            onBinaryMessageReceived?.invoke(audioBytes)
                         }
                     }
                 }
@@ -251,6 +267,7 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
                 val message = error?.optString("message", "Unknown API error") ?: "Unknown API error"
                 val code = error?.optInt("code", -1) ?: -1
                 Log.e(TAG, "Gemini API error (HTTP/code=$code): $message")
+                AppLogRepository.record(appContext, "ERROR", "GEMINI_API_ERROR", "code=$code message=$message")
                 val lowerMessage = message.lowercase()
                 val rejectedResume = !sessionResumptionHandle.isNullOrBlank() &&
                     (lowerMessage.contains("resume") || lowerMessage.contains("session handle") || lowerMessage.contains("resumption"))
@@ -292,6 +309,7 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
             .coerceAtMost(MAX_RECONNECT_DELAY_MS)
         val delayMs = requestedDelayMs ?: backoff
         Log.w(TAG, "Scheduling Live API reconnect in ${delayMs}ms ($reason)")
+        AppLogRepository.record(appContext, "NETWORK", "RECONNECT_SCHEDULED", "delayMs=$delayMs reason=$reason")
         onStatusChanged?.invoke("Reconnecting...")
         reconnectJob = reconnectScope.launch {
             delay(delayMs)
@@ -465,6 +483,10 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
 
     fun sendAudioData(pcmData: ByteArray) {
         if (pcmData.isEmpty()) return
+        audioFramesSent++
+        if (audioFramesSent % 25 == 1) {
+            AppLogRepository.record(appContext, "AUDIO_INPUT", "CAPTURE_AUDIO_BATCH_SENT", "frames=$audioFramesSent latestBytes=${pcmData.size}")
+        }
         val encoded = Base64.encodeToString(pcmData, Base64.NO_WRAP)
         val socketToUse: WebSocket?
         synchronized(audioLock) {
@@ -491,6 +513,7 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
         )
         if (!socket.send(payload.toString())) {
             Log.w(TAG, "WebSocket rejected an audio frame")
+            AppLogRepository.record(appContext, "ERROR", "AUDIO_FRAME_SEND_REJECTED", "WebSocket send returned false")
             if (isCurrent(socket) && !manualDisconnect) scheduleReconnect("WebSocket rejected an audio frame")
         }
     }
@@ -507,6 +530,7 @@ class KulaAudioDubbingWebSocketManager(private val client: OkHttpClient) {
         val oldSocket = webSocket
         webSocket = null
         oldSocket?.close(1000, "User requested stop")
+        AppLogRepository.record(appContext, "NETWORK", "DISCONNECTED", "Session disconnected")
         onStatusChanged?.invoke("Disconnected")
     }
 
