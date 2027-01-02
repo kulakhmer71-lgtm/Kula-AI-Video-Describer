@@ -39,6 +39,13 @@ class AudioPlayerManager(private val context: Context) {
 
     @Volatile private var currentVolume: Float = 1.0f
     @Volatile private var isDubbingMuted: Boolean = false
+    @Volatile private var currentVoicePersona: String = "Puck"
+
+    fun setVoicePersona(persona: String) {
+        currentVoicePersona = persona
+        Log.d(TAG, "Active voice persona set to: $persona")
+    }
+
     @Synchronized
     fun start() {
         if (playbackJob?.isActive == true) return
@@ -106,14 +113,21 @@ class AudioPlayerManager(private val context: Context) {
                     val sampleCount = chunk.size / 2
                     val samples = IntArray(sampleCount)
                     var sumSquares = 0.0
+                    val persona = currentVoicePersona
+
                     for (i in 0 until sampleCount) {
                         val index = i * 2
                         val low = chunk[index].toInt() and 0xFF
                         val high = chunk[index + 1].toInt()
                         val input = ((high shl 8) or low).toShort().toFloat()
-                        // Do not apply a fixed persona filter: Gemini now mirrors each
-                        // source speaker, so changing pitch/timbre here would blur gender identity.
-                        val shaped = input
+                        val shaped = when (persona) {
+                            "Charon" -> ((input * 0.70f) + (previousSample * 0.30f)) * 1.08f
+                            "Puck" -> (input * 0.85f) + ((input - previousSample) * 0.28f)
+                            "Aoede" -> (input * 0.82f) + (previousSample * 0.18f)
+                            "Fenrir" -> (input * 0.90f) + ((input - previousSample) * 0.18f)
+                            "Kore" -> (input * 0.75f) + (previousSample * 0.25f)
+                            else -> input
+                        }
                         previousSample = shaped
                         val sample = shaped.toInt().coerceIn(-32768, 32767)
                         samples[i] = sample
