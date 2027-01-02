@@ -14,9 +14,15 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.delay
+import java.util.Calendar
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -30,6 +36,7 @@ import com.kula.audiodubbing.presentation.settings.SettingsViewModel
 import com.kula.audiodubbing.presentation.settings.SettingsViewModelFactory
 import com.kula.audiodubbing.presentation.about.AboutScreen
 import com.kula.audiodubbing.presentation.about.UsageGuideScreen
+import com.kula.audiodubbing.ui.theme.LocalTimePalette
 
 class MainActivity : AppCompatActivity() {
 
@@ -65,15 +72,58 @@ class MainActivity : AppCompatActivity() {
         val repository = UserPreferencesRepository(applicationContext)
         
         setContent {
-            com.kula.audiodubbing.ui.theme.ALADTheme {
+            var currentHour by rememberSaveable { mutableIntStateOf(Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) }
+            var showExitDialog by rememberSaveable { mutableStateOf(false) }
+
+            LaunchedEffect(Unit) {
+                while (true) {
+                    currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+                    delay(30_000L)
+                }
+            }
+
+            com.kula.audiodubbing.ui.theme.ALADTheme(hour = currentHour) {
+                val timePalette = LocalTimePalette.current
                 Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Brush.verticalGradient(timePalette.backgroundGradient)),
+                    color = Color.Transparent
                 ) {
                     val backStack = remember { mutableStateListOf("MAIN") }
                     val currentScreen = backStack.last()
-                    BackHandler(enabled = backStack.size > 1) {
-                        backStack.removeAt(backStack.lastIndex)
+                    BackHandler {
+                        when {
+                            backStack.size > 1 -> backStack.removeAt(backStack.lastIndex)
+                            showExitDialog -> showExitDialog = false
+                            else -> showExitDialog = true
+                        }
+                    }
+
+                    if (showExitDialog) {
+                        val goodbyeMessage = if (currentHour >= 21 || currentHour < 5) {
+                            getString(R.string.goodbye_night)
+                        } else {
+                            getString(R.string.goodbye_day)
+                        }
+                        androidx.compose.material3.AlertDialog(
+                            onDismissRequest = { showExitDialog = false },
+                            title = { androidx.compose.material3.Text(getString(R.string.thank_you_title)) },
+                            text = { androidx.compose.material3.Text(goodbyeMessage) },
+                            confirmButton = {
+                                androidx.compose.material3.TextButton(onClick = {
+                                    showExitDialog = false
+                                    finish()
+                                }) {
+                                    androidx.compose.material3.Text(getString(R.string.exit_app))
+                                }
+                            },
+                            dismissButton = {
+                                androidx.compose.material3.TextButton(onClick = { showExitDialog = false }) {
+                                    androidx.compose.material3.Text(getString(R.string.stay_in_app))
+                                }
+                            }
+                        )
                     }
                     
                     when (currentScreen) {
@@ -83,6 +133,7 @@ class MainActivity : AppCompatActivity() {
                             )
                             MainScreen(
                                 viewModel = mainViewModel,
+                                currentHour = currentHour,
                                 onNavigateToSettings = { if (backStack.lastOrNull() != "SETTINGS") backStack.add("SETTINGS") },
                                 onConnectClicked = { checkPermissionsAndConnect() },
                                 onDisconnectClicked = { stopDubbingService() }
