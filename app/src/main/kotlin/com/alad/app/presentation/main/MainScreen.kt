@@ -146,7 +146,10 @@ fun MainScreen(
                         Text(
                             if (isConnected) statusMessage.ifBlank { stringResource(R.string.status_connected) }
                             else stringResource(R.string.status_disconnected),
-                            style = MaterialTheme.typography.bodyMedium
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.semantics {
+                                liveRegion = LiveRegionMode.Polite
+                            }
                         )
                     }
                     if (isConnected) {
@@ -407,7 +410,10 @@ private fun VolumeControl(
                 onClick = onMute,
                 modifier = Modifier
                     .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
-                    .semantics { contentDescription = muteLabel }
+                    .semantics {
+                        contentDescription = muteLabel
+                        stateDescription = accessibleState
+                    }
             ) {
                 Icon(
                     if (muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
