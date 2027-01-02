@@ -128,4 +128,17 @@
     <string name="capture_no_audio">មិនទាន់រកឃើញសំឡេងចាក់ចេញទេ។ សូមពិនិត្យថាមានការចាក់មេឌៀ និងកម្មវិធីប្រភពអនុញ្ញាតឱ្យចាប់យកសំឡេង។</string>
     <string name="capture_error">ការចាប់យកសំឡេងពីកម្មវិធីផ្សេងបានឈប់។ សូមចាប់ផ្តើមបកប្រែម្ដងទៀត។</string>
     <string name="audio_input_level">កម្រិតសំឡេងដែលចាប់បាន៖ %1$d ភាគរយ</string>
+    <string name="log_open_button">កំណត់ហេតុដំណើរការកម្មវិធី</string>
+    <string name="log_title">កំណត់ហេតុបច្ចេកទេសកម្មវិធី</string>
+    <string name="log_retention_note">កត់ត្រាព្រឹត្តិការណ៍នៃការចាប់យកសំឡេង ការតភ្ជាប់បណ្តាញ ការបកប្រែ ការចាក់សំឡេងបកប្រែ កំហុស និងការតភ្ជាប់ឡើងវិញ។ កំណត់ហេតុរក្សាទុកត្រឹមមួយម៉ោងចុងក្រោយ។ កម្មវិធីមិនរក្សាទុកសំឡេង ឬអត្ថបទបកប្រែទេ ហើយក៏មិនកត់ត្រា API Key ដែរ។</string>
+    <string name="log_export">នាំចេញឯកសារកំណត់ហេតុ</string>
+    <string name="log_refresh">ធ្វើបច្ចុប្បន្នភាពកំណត់ហេតុ</string>
+    <string name="log_clear">សម្អាតកំណត់ហេតុ</string>
+    <string name="log_content_heading">ព្រឹត្តិការណ៍ថ្មីៗ</string>
+    <string name="log_clear_confirm_title">សម្អាតកំណត់ហេតុឬ?</string>
+    <string name="log_clear_confirm_message">កំណត់ហេតុបច្ចុប្បន្ននឹងត្រូវសម្អាត។ កំណត់ហេតុថ្មីនឹងចាប់ផ្តើមភ្លាមៗបន្ទាប់ពីសម្អាត។</string>
+    <string name="log_clear_confirm">សម្អាត</string>
+    <string name="log_export_success">បាននាំចេញឯកសារកំណត់ហេតុដោយជោគជ័យ។</string>
+    <string name="log_export_failed">មិនអាចនាំចេញឯកសារកំណត់ហេតុបានទេ។</string>
+    <string name="cancel">បោះបង់</string>
 </resources>
