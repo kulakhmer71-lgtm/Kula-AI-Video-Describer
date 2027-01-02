@@ -159,6 +159,7 @@ class AudioDubbingForegroundService : Service() {
                 val isOriginalMuted = repository.isOriginalMutedFlow.first()
                 val dubbingMode = repository.dubbingModeFlow.first()
                 val showDualSubtitles = repository.showDualSubtitlesFlow.first()
+                val aiModel = repository.aiModelFlow.first()
 
                 // Sync repository values into the active session
                 DubbingSessionRepository.setDubbingVolume(volumeRatio)
@@ -211,7 +212,8 @@ class AudioDubbingForegroundService : Service() {
                     sourceLang = "",
                     targetLang = targetLang,
                     dubbingMode = dubbingMode,
-                    targetDialect = targetDialect
+                    targetDialect = targetDialect,
+                    modelId = aiModel
                 )
 
                 // Dynamic observation for audio controls and settings
@@ -248,25 +250,30 @@ class AudioDubbingForegroundService : Service() {
                     launch {
                         var activeLang = targetLang
                         var activeDialect = targetDialect
+                        var activeModel = aiModel
                         kotlinx.coroutines.flow.combine(
                             repository.targetLangFlow,
-                            repository.targetDialectFlow
-                        ) { lang, dialect -> Pair(lang, dialect) }.collect { (newLang, newDialect) ->
-                            if (newLang != activeLang || newDialect != activeDialect) {
-                                activeLang = newLang
-                                activeDialect = newDialect
-                                val currentKey = repository.apiKeyFlow.first()
+                            repository.targetDialectFlow,
+                            repository.aiModelFlow
+                        ) { lang, dialect, model -> Triple(lang, dialect, model) }
+                            .collect { (newLang, newDialect, newModel) ->
+                                if (newLang != activeLang || newDialect != activeDialect || newModel != activeModel) {
+                                    activeLang = newLang
+                                    activeDialect = newDialect
+                                    activeModel = newModel
+                                    val currentKey = repository.apiKeyFlow.first()
                                     val currentMode = repository.dubbingModeFlow.first()
-                                webSocketManager?.disconnect()
-                                webSocketManager?.connect(
-                                    apiKey = currentKey,
-                                    sourceLang = "",
-                                    targetLang = newLang,
-                                    dubbingMode = currentMode,
-                                    targetDialect = newDialect
-                                )
+                                    webSocketManager?.disconnect()
+                                    webSocketManager?.connect(
+                                        apiKey = currentKey,
+                                        sourceLang = "",
+                                        targetLang = newLang,
+                                        dubbingMode = currentMode,
+                                        targetDialect = newDialect,
+                                        modelId = newModel
+                                    )
+                                }
                             }
-                        }
                     }
                 }
 
