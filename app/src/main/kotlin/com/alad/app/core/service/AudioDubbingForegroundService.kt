@@ -30,6 +30,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.cancel
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
@@ -60,6 +61,7 @@ class AudioDubbingForegroundService : Service() {
     private var audioCaptureManager: AudioCaptureManager? = null
     private var audioPlayerManager: AudioPlayerManager? = null
     private var webSocketManager: ALADWebSocketManager? = null
+    private var activeOkHttpClient: OkHttpClient? = null
     private var settingsObservationJob: Job? = null
     private val captureMonitorHandler = Handler(Looper.getMainLooper())
     @Volatile private var hasReceivedAudio = false
@@ -166,12 +168,12 @@ class AudioDubbingForegroundService : Service() {
                 DubbingSessionRepository.setOriginalMuted(isOriginalMuted)
                 DubbingSessionRepository.setShowDualSubtitles(showDualSubtitles)
 
-                val okHttpClient = OkHttpClient.Builder()
-                    .pingInterval(15, TimeUnit.SECONDS)
+                val sessionClient = OkHttpClient.Builder()
+                    .pingInterval(30, TimeUnit.SECONDS)
                     .retryOnConnectionFailure(true)
                     .build()
-
-                webSocketManager = ALADWebSocketManager(okHttpClient)
+                activeOkHttpClient = sessionClient
+                webSocketManager = ALADWebSocketManager(sessionClient)
 
                 // Initialize AudioPlayerManager if not in SUBTITLE_ONLY mode
                 if (dubbingMode != UserPreferencesRepository.MODE_SUBTITLE_ONLY) {
@@ -348,8 +350,19 @@ class AudioDubbingForegroundService : Service() {
         audioPlayerManager?.stop()
         audioPlayerManager = null
 
-        webSocketManager?.disconnect()
+        webSocketManager?.dispose()
         webSocketManager = null
+
+        activeOkHttpClient?.let { client ->
+            try {
+                client.dispatcher.cancelAll()
+                client.connectionPool.evictAll()
+                client.dispatcher.executorService.shutdown()
+            } catch (e: Exception) {
+                Log.w(TAG, "Error releasing network client", e)
+            }
+        }
+        activeOkHttpClient = null
 
         settingsObservationJob?.cancel()
         settingsObservationJob = null
@@ -363,10 +376,12 @@ class AudioDubbingForegroundService : Service() {
     }
 
     override fun onDestroy() {
-        super.onDestroy()
-        if (DubbingSessionRepository.isDubbingRunning.value) {
+        captureMonitorHandler.removeCallbacks(noAudioRunnable)
+        if (DubbingSessionRepository.isDubbingRunning.value || mediaProjection != null || audioCaptureManager != null || audioPlayerManager != null || webSocketManager != null) {
             stopDubbing()
         }
+        serviceScope.cancel()
+        super.onDestroy()
     }
 
     private fun createNotificationChannel() {
