@@ -3,19 +3,19 @@
 </div>
 
 <div align="center">
-  <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="ALAD Logo" width="120" />
+  <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Kula Audio Dubbing logo" width="120" />
 
-<h1>🎙️ ALAD — AI Live Audio Dubbing (Mobile)</h1>
+<h1>🎙️ Kula Audio Dubbing — AI Live Audio Dubbing (Mobile)</h1>
 
 <p><strong>Real-time AI vocal dubbing & dual live subtitles for any Android app, powered by Google's Gemini 3.5 Live Translate.</strong></p>
 
 <p>
-  <a href="https://github.com/navidseyedain/ALAD-Mobile/stargazers"><img src="https://img.shields.io/github/stars/navidseyedain/ALAD-Mobile?style=for-the-badge&color=FFD700" alt="Stars"></a>
-  <a href="https://github.com/navidseyedain/ALAD-Mobile/releases/latest"><img src="https://img.shields.io/github/v/release/navidseyedain/ALAD-Mobile?style=for-the-badge&color=blue" alt="Latest Release"></a>
+  <a href="https://github.com/navidseyedain/Kula Audio Dubbing-Mobile/stargazers"><img src="https://img.shields.io/github/stars/navidseyedain/Kula Audio Dubbing-Mobile?style=for-the-badge&color=FFD700" alt="Stars"></a>
+  <a href="https://github.com/navidseyedain/Kula Audio Dubbing-Mobile/releases/latest"><img src="https://img.shields.io/github/v/release/navidseyedain/Kula Audio Dubbing-Mobile?style=for-the-badge&color=blue" alt="Latest Release"></a>
   <a href="https://developer.android.com/"><img src="https://img.shields.io/badge/Android-10%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android"></a>
   <a href="https://kotlinlang.org/"><img src="https://img.shields.io/badge/Kotlin-1.9%2B-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin"></a>
   <a href="https://aistudio.google.com/"><img src="https://img.shields.io/badge/Powered%20By-Gemini%203.5%20Live-00C896?style=for-the-badge&logo=google&logoColor=white" alt="Gemini"></a>
-  <a href="https://github.com/navidseyedain/ALAD-Mobile?tab=readme-ov-file#%EF%B8%8F-78-supported-languages"><img src="https://img.shields.io/badge/Languages-78-blueviolet?style=for-the-badge" alt="78 Languages"></a>
+  <a href="https://github.com/navidseyedain/Kula Audio Dubbing-Mobile?tab=readme-ov-file#%EF%B8%8F-78-supported-languages"><img src="https://img.shields.io/badge/Languages-78-blueviolet?style=for-the-badge" alt="78 Languages"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT License"></a>
 </p>
 
@@ -25,9 +25,9 @@
 </p>
 
 <p>
-  <a href="https://github.com/navidseyedain/ALAD-Mobile/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v1.2.0_Release-FF5722?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" /></a>
+  <a href="https://github.com/navidseyedain/Kula Audio Dubbing-Mobile/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v1.2.0_Release-FF5722?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" /></a>
   &nbsp;
-  <a href="https://github.com/navidseyedain/ALAD-Mobile/releases"><img src="https://img.shields.io/github/downloads/navidseyedain/ALAD-Mobile/total?style=for-the-badge&logo=github&logoColor=white&color=2ea44f" alt="Total Downloads" /></a>
+  <a href="https://github.com/navidseyedain/Kula Audio Dubbing-Mobile/releases"><img src="https://img.shields.io/github/downloads/navidseyedain/Kula Audio Dubbing-Mobile/total?style=for-the-badge&logo=github&logoColor=white&color=2ea44f" alt="Total Downloads" /></a>
 </p>
 
 <br/>
@@ -36,11 +36,11 @@
 
 ---
 
-## 🌍 What is ALAD Mobile?
+## 🌍 What is Kula Audio Dubbing?
 
-**ALAD (AI Live Audio Dubbing)** is a native Android application that completely eliminates language barriers on mobile devices. Working seamlessly in the background, ALAD captures internal system audio directly from any active app (YouTube, Netflix, Spotify, Podcasts, Twitch, etc.), streams it to Google's **Gemini 3.5 Live Translate** model via high-speed WebSockets, and plays back fluid, natural translated speech in real time while displaying simultaneous dual-language subtitles.
+**Kula Audio Dubbing (AI Live Audio Dubbing)** is a native Android application that completely eliminates language barriers on mobile devices. Working seamlessly in the background, Kula Audio Dubbing captures internal system audio directly from any active app (YouTube, Netflix, Spotify, Podcasts, Twitch, etc.), streams it to Google's **Gemini 3.5 Live Translate** model via high-speed WebSockets, and plays back fluid, natural translated speech in real time while displaying simultaneous dual-language subtitles.
 
-Unlike traditional subtitle apps or delayed translators, ALAD delivers **zero-lag vocal dubbing** — you *listen* to the content naturally without having to stare at the screen.
+Unlike traditional subtitle apps or delayed translators, Kula Audio Dubbing delivers **zero-lag vocal dubbing** — you *listen* to the content naturally without having to stare at the screen.
 
 > **Key Use Cases:**
 > - 🎬 **Movies & Series:** Watch foreign cinema (Korean, Japanese, Turkish, Spanish, etc.) and hear real-time spoken translation in your native language.
@@ -101,7 +101,7 @@ Unlike traditional subtitle apps or delayed translators, ALAD delivers **zero-la
     <p>Video demo is available above. Download the APK to experience real-time AI dubbing on your phone!</p>
   </video>
   <br/>
-  <p><sub>💡 <i>Watch ALAD live-dubbing an English YouTube tech keynote into Persian in real time.</i></sub></p>
+  <p><sub>💡 <i>Watch Kula Audio Dubbing live-dubbing an English YouTube tech keynote into Persian in real time.</i></sub></p>
 </div>
 
 ---
@@ -185,8 +185,8 @@ The **v1.2.0 release** represents a massive leap forward in audio fidelity, cust
 2. **Gemini API Key:** Get a free API key from [Google AI Studio](https://aistudio.google.com/).
 
 ### Quick Installation
-1. Go to the [Releases](https://github.com/navidseyedain/ALAD-Mobile/releases/latest) page.
-2. Download **`ALAD-v1.2.0.apk`**.
+1. Go to the [Releases](https://github.com/navidseyedain/Kula Audio Dubbing-Mobile/releases/latest) page.
+2. Download **`Kula Audio Dubbing-v1.2.0.apk`**.
 3. Install the APK on your device.
 4. Open the app, tap ⚙️ **Settings**, paste your **Gemini API Key**, and choose your favorite **Voice Persona**.
 5. Select your target language and dialect on the main screen, tap **Start Dubbing**, and enjoy!
@@ -194,8 +194,8 @@ The **v1.2.0 release** represents a massive leap forward in audio fidelity, cust
 ### Build from Source
 ```bash
 # Clone the repository
-git clone https://github.com/navidseyedain/ALAD-Mobile.git
-cd ALAD-Mobile
+git clone https://github.com/navidseyedain/Kula Audio Dubbing-Mobile.git
+cd Kula Audio Dubbing-Mobile
 
 # Build debug or release APK using Gradle
 ./gradlew assembleDebug
@@ -205,7 +205,7 @@ cd ALAD-Mobile
 
 ## 🧠 System Architecture & Workflow
 
-ALAD uses an asynchronous, reactive event-driven streaming pipeline designed for sub-second dubbing latency:
+Kula Audio Dubbing uses an asynchronous, reactive event-driven streaming pipeline designed for sub-second dubbing latency:
 
 ```mermaid
 flowchart TD
@@ -302,5 +302,5 @@ Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for more details
 - **Google AI Studio** for generous free developer tier access.
 
 <div align="center">
-  <sub>Made with ❤️ by <a href="https://github.com/navidseyedain">Navid Seyedain</a>. If ALAD helped you, please consider giving it a ⭐!</sub>
+  <sub>Made with ❤️ by <a href="https://github.com/navidseyedain">@Kulaorgan</a>. If Kula Audio Dubbing helped you, please consider giving it a ⭐!</sub>
 </div>
