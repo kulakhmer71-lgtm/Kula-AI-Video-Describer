@@ -82,6 +82,16 @@
     <string name="widget_hide_subtitles_overlay">Hide subtitle window</string>
     <string name="subtitles_heading">Subtitles</string>
     <string name="app_tagline">AI live audio dubbing</string>
+    <string name="welcome_morning">Good morning! Welcome to Kula Audio Dubbing.</string>
+    <string name="welcome_noon">Good afternoon! Welcome to Kula Audio Dubbing.</string>
+    <string name="welcome_afternoon">Good afternoon! Welcome to Kula Audio Dubbing.</string>
+    <string name="welcome_evening">Good evening! Welcome to Kula Audio Dubbing.</string>
+    <string name="welcome_night">Good evening! Welcome to Kula Audio Dubbing.</string>
+    <string name="thank_you_title">Thank you!</string>
+    <string name="goodbye_day">Thank you for using Kula Audio Dubbing. We wish you a wonderful day and all the best. See you again!</string>
+    <string name="goodbye_night">Thank you for using Kula Audio Dubbing. Sleep well and have a peaceful night. Good night!</string>
+    <string name="exit_app">Exit</string>
+    <string name="stay_in_app">Stay in the app</string>
     <string name="muted_state">Muted</string>
     <string name="volume_percent">%1$d percent</string>
     <string name="notification_channel_description">Captures and translates audio while the app is running.</string>
