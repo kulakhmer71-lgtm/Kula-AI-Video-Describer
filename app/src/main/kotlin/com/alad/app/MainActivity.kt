@@ -48,9 +48,11 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK && result.data != null) {
+            AppLogRepository.record(applicationContext, "PERMISSION", "PLAYBACK_CAPTURE_PERMISSION_GRANTED", "Android MediaProjection permission granted")
             startDubbingService(result.resultCode, result.data!!)
             mainViewModel.updateStatus("Connected")
         } else {
+            AppLogRepository.record(applicationContext, "PERMISSION", "PLAYBACK_CAPTURE_PERMISSION_DENIED", "Android MediaProjection permission denied")
             Toast.makeText(this, getString(R.string.permission_capture_denied), Toast.LENGTH_SHORT).show()
             mainViewModel.updateStatus("Disconnected")
         }
@@ -61,8 +63,10 @@ class MainActivity : AppCompatActivity() {
     ) { permissions ->
         val audioGranted = permissions[Manifest.permission.RECORD_AUDIO] == true
         if (audioGranted) {
+            AppLogRepository.record(applicationContext, "PERMISSION", "RECORD_AUDIO_PERMISSION_GRANTED", "Android permission granted")
             launchScreenCapture()
         } else {
+            AppLogRepository.record(applicationContext, "PERMISSION", "RECORD_AUDIO_PERMISSION_DENIED", "Android permission denied")
             Toast.makeText(this, getString(R.string.permission_audio_required), Toast.LENGTH_SHORT).show()
             mainViewModel.updateStatus("Disconnected")
         }
