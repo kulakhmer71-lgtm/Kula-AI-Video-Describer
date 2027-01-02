@@ -35,9 +35,6 @@ class SettingsViewModel(private val repository: UserPreferencesRepository) : Vie
     private val _showDualSubtitles = MutableStateFlow(true)
     val showDualSubtitles: StateFlow<Boolean> = _showDualSubtitles.asStateFlow()
 
-    private val _aiModel = MutableStateFlow(UserPreferencesRepository.DEFAULT_AI_MODEL)
-    val aiModel: StateFlow<String> = _aiModel.asStateFlow()
-
     init {
         viewModelScope.launch(exceptionHandler) {
             try {
@@ -47,7 +44,6 @@ class SettingsViewModel(private val repository: UserPreferencesRepository) : Vie
                 _voicePersona.value = repository.voicePersonaFlow.first()
                 _dubbingMode.value = repository.dubbingModeFlow.first()
                 _showDualSubtitles.value = repository.showDualSubtitlesFlow.first()
-                _aiModel.value = repository.aiModelFlow.first()
             } catch (e: Exception) {
                 Log.e("SettingsViewModel", "Failed to load preferences", e)
             }
@@ -75,17 +71,6 @@ class SettingsViewModel(private val repository: UserPreferencesRepository) : Vie
         }
     }
 
-    fun updateAiModel(modelId: String) {
-        _aiModel.value = if (modelId == UserPreferencesRepository.MODEL_GEMINI_4) {
-            UserPreferencesRepository.MODEL_GEMINI_4
-        } else {
-            UserPreferencesRepository.MODEL_GEMINI_35
-        }
-        viewModelScope.launch(exceptionHandler) {
-            repository.updateAiModel(_aiModel.value)
-        }
-    }
-
     fun updateShowDualSubtitles(show: Boolean) {
         _showDualSubtitles.value = show
         viewModelScope.launch(exceptionHandler) {
@@ -101,7 +86,6 @@ class SettingsViewModel(private val repository: UserPreferencesRepository) : Vie
                 repository.updateVoicePersona(_voicePersona.value)
                 repository.updateDubbingMode(_dubbingMode.value)
                 repository.updateShowDualSubtitles(_showDualSubtitles.value)
-                repository.updateAiModel(_aiModel.value)
             } catch (e: Exception) {
                 Log.e("SettingsViewModel", "Failed to save preferences", e)
             }
